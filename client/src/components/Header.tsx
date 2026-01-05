@@ -191,19 +191,124 @@ export function Header() {
                 </span>
               </Link>
 
-              {/* Marketplace */}
-              <Link href="/laundromat-listings">
-                <span 
-                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
-                    isActive('/laundromat-listings') || isActive('/listings')
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                  }`}
-                  data-testid="link-nav-marketplace"
-                >
-                  Marketplace
-                </span>
-              </Link>
+              {/* Listings Dropdown */}
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger 
+                      className={`px-3 py-2 text-sm font-medium ${
+                        isActive('/laundromat-listings') || isActive('/listings') || isActive('/list-on-washbizhub')
+                          ? 'text-foreground'
+                          : 'text-muted-foreground'
+                      }`}
+                      data-testid="button-nav-listings"
+                    >
+                      Listings
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[340px] p-4">
+                        <div className="mb-3">
+                          <h4 className="text-sm font-semibold text-foreground">Laundromat Marketplace</h4>
+                          <p className="text-xs text-muted-foreground">Buy & sell laundromats</p>
+                        </div>
+                        <div className="space-y-1">
+                          <Link href="/laundromat-listings">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-listings-browse">
+                              <Search className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">Browse Laundromats</p>
+                                <p className="text-xs text-muted-foreground">Find businesses for sale</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/list-on-washbizhub">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-listings-sell">
+                              <Building2 className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Sell Your Laundromat</p>
+                                <p className="text-xs text-muted-foreground">List your business</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/brokers">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-listings-brokers">
+                              <Users className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Broker Directory</p>
+                                <p className="text-xs text-muted-foreground">Find a business broker</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
+
+              {/* Equipment Dropdown */}
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger 
+                      className={`px-3 py-2 text-sm font-medium ${
+                        isActive('/equipment-marketplace') || isActive('/list-equipment') || isActive('/aadvantage-equipment')
+                          ? 'text-foreground'
+                          : 'text-muted-foreground'
+                      }`}
+                      data-testid="button-nav-equipment"
+                    >
+                      Equipment
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[340px] p-4">
+                        <div className="mb-3">
+                          <h4 className="text-sm font-semibold text-foreground">Equipment Center</h4>
+                          <p className="text-xs text-muted-foreground">Buy, sell & finance equipment</p>
+                        </div>
+                        <div className="space-y-1">
+                          <Link href="/equipment-marketplace">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-equipment-marketplace">
+                              <Wrench className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">Equipment Marketplace</p>
+                                <p className="text-xs text-muted-foreground">Used washers, dryers & parts</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/list-equipment">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-equipment-list">
+                              <Building2 className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Sell Equipment</p>
+                                <p className="text-xs text-muted-foreground">List your equipment free</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/equipment-funding">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-equipment-funding">
+                              <DollarSign className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Equipment Financing</p>
+                                <p className="text-xs text-muted-foreground">Fund your equipment purchase</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/aadvantage-equipment">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer border-t border-border/50 mt-2 pt-2" data-testid="link-equipment-aadvantage">
+                              <Wrench className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">AAdvantage Laundry</p>
+                                <p className="text-xs text-muted-foreground">New equipment nationwide</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
 
               {/* Funding Dropdown */}
               <NavigationMenu>

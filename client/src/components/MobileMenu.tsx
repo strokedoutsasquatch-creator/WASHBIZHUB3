@@ -38,49 +38,50 @@ interface MenuSection {
 
 const mobileSections: MenuSection[] = [
   {
-    id: "buy",
-    title: "Buy",
-    icon: ShoppingBag,
+    id: "listings",
+    title: "Listings",
+    icon: Building2,
     items: [
-      { href: "/laundromat-listings", label: "Laundromats for Sale", icon: Building2, featured: true },
+      { href: "/laundromat-listings", label: "Browse Laundromats", icon: Search, featured: true },
+      { href: "/list-on-washbizhub", label: "Sell Your Laundromat", icon: Building2, featured: true },
+      { href: "/brokers", label: "Broker Directory", icon: Users },
       { href: "/cleanbi-explorer", label: "CLEANBI Explorer", icon: MapPin, featured: true },
-      { href: "/brokers", label: "Find a Broker", icon: Users },
-      { href: "/calculators", label: "Calculator Suite", icon: Calculator, featured: true },
-      { href: "/valuation-calculator", label: "Valuation", icon: DollarSign },
-      { href: "/roi-calculator", label: "ROI Calculator", icon: TrendingUp },
+    ]
+  },
+  {
+    id: "equipment",
+    title: "Equipment",
+    icon: Package,
+    items: [
+      { href: "/equipment-marketplace", label: "Equipment Marketplace", icon: Package, featured: true },
+      { href: "/list-equipment", label: "Sell Equipment", icon: Tag, featured: true },
+      { href: "/equipment-funding", label: "Equipment Financing", icon: DollarSign, featured: true },
+      { href: "/aadvantage-equipment", label: "AAdvantage Laundry", icon: Package, featured: true },
+    ]
+  },
+  {
+    id: "funding",
+    title: "Funding",
+    icon: Landmark,
+    items: [
       { href: "/funding", label: "Funding Marketplace", icon: Landmark, featured: true },
       { href: "/equipment-funding", label: "Equipment Financing", icon: Package, featured: true },
-      { href: "/funding-wizard", label: "Funding Wizard", icon: Briefcase },
+      { href: "/funding-wizard", label: "Funding Wizard", icon: Briefcase, featured: true },
       { href: "/funding?tab=startup", label: "Startup Funding", icon: PiggyBank },
       { href: "/funding?tab=acquisitions", label: "SBA Loans", icon: Briefcase },
     ]
   },
   {
-    id: "operate",
-    title: "Operate",
-    icon: Monitor,
+    id: "tools",
+    title: "Tools",
+    icon: Calculator,
     items: [
+      { href: "/calculators", label: "All Calculators", icon: Calculator, featured: true },
+      { href: "/valuation-calculator", label: "Valuation Calculator", icon: DollarSign, featured: true },
+      { href: "/roi-calculator", label: "ROI Calculator", icon: TrendingUp },
       { href: "/pos-command-center", label: "POS System", icon: Monitor, featured: true },
-      { href: "/operator-dashboard", label: "Operator Dashboard", icon: LayoutDashboard, featured: true },
-      { href: "/machine-booking", label: "Machine Booking", icon: Calendar },
+      { href: "/operator-dashboard", label: "Operator Dashboard", icon: LayoutDashboard },
       { href: "/service-guy-ai", label: "Service Guy AI", icon: Bot, featured: true },
-      { href: "/design-studio-pro", label: "Design Studio", icon: Palette },
-      { href: "/seo-command-center", label: "SEO Dashboard", icon: TrendingUp, featured: true },
-      { href: "/utility-calculator", label: "Utility Calculator", icon: Zap },
-    ]
-  },
-  {
-    id: "sell",
-    title: "Sell",
-    icon: Tag,
-    items: [
-      { href: "/list-on-washbizhub", label: "List Your Business", icon: Sparkles, featured: true },
-      { href: "/valuation-calculator", label: "Get Valuation", icon: DollarSign, featured: true },
-      { href: "/brokers", label: "Connect with Brokers", icon: Users },
-      { href: "/equipment", label: "Equipment Hub", icon: Package, featured: true },
-      { href: "/aadvantage-equipment", label: "AAdvantage Equipment", icon: Package, featured: true },
-      { href: "/equipment-for-sale", label: "Equipment for Sale", icon: Package },
-      { href: "/directory", label: "Vendor Directory", icon: LayoutGrid },
     ]
   },
   {
@@ -93,10 +94,10 @@ const mobileSections: MenuSection[] = [
       { href: "/blog", label: "Blog", icon: BookOpen },
       { href: "/template-vault", label: "Template Vault", icon: Bookmark },
       { href: "/laundromat-expert", label: "Laundromat Expert AI", icon: Sparkles, featured: true },
-      { href: "/consultation", label: "Consultations", icon: Users },
-      { href: "/get-started", label: "New to Laundromats?", icon: GraduationCap, featured: true },
+      { href: "/consultation", label: "Talk to Larry", icon: Users, featured: true },
       { href: "/forum", label: "Community Forum", icon: Users, featured: true },
-      { href: "/network", label: "Member Network", icon: Users },
+      { href: "/get-started", label: "Getting Started", icon: GraduationCap },
+      { href: "/directory", label: "Vendor Directory", icon: LayoutGrid },
     ]
   },
 ];
