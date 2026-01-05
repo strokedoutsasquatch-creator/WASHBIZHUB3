@@ -376,6 +376,15 @@ export function Header() {
                               </div>
                             </div>
                           </Link>
+                          <Link href="/aadvantage-equipment">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-resource-aadvantage">
+                              <Wrench className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">AAdvantage Equipment</p>
+                                <p className="text-xs text-muted-foreground">Commercial laundry sales</p>
+                              </div>
+                            </div>
+                          </Link>
                           <Link href="/larry-larsen">
                             <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-resource-consultation">
                               <Phone className="w-4 h-4 text-muted-foreground" />

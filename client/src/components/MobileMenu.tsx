@@ -76,6 +76,7 @@ const mobileSections: MenuSection[] = [
       { href: "/valuation-calculator", label: "Get Valuation", icon: DollarSign, featured: true },
       { href: "/brokers", label: "Connect with Brokers", icon: Users },
       { href: "/equipment", label: "Equipment Hub", icon: Package, featured: true },
+      { href: "/aadvantage-equipment", label: "AAdvantage Equipment", icon: Package, featured: true },
       { href: "/equipment-for-sale", label: "Equipment for Sale", icon: Package },
       { href: "/directory", label: "Vendor Directory", icon: LayoutGrid },
     ]
