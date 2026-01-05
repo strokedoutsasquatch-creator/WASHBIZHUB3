@@ -15,7 +15,7 @@ import {
   Calculator, Briefcase, Target, Lightbulb, GraduationCap
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { LarryLarsenAuthorCard } from "@/components/EEATComponents";
+import { AuthorBox, LARRY_LARSEN } from "@/components/EEATComponents";
 import dexterImage from "@assets/Dexter-Newport_Laundry_1764784750639.png";
 
 const EXPERIENCE_LEVELS = [
@@ -462,7 +462,7 @@ export default function GetStartedPage() {
 
             {/* EEAT / Larry Card */}
             <div className="space-y-6">
-              <LarryLarsenAuthorCard />
+              <AuthorBox author={LARRY_LARSEN} />
               
               <Card className="bg-gradient-to-br from-[#0A1628] to-[#1a2942]">
                 <CardContent className="pt-6">
