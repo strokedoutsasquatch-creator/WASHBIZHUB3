@@ -376,6 +376,8 @@ const Classifieds = lazy(() => import("@/pages/classifieds"));
 const ClassifiedsSubmit = lazy(() => import("@/pages/classifieds-submit"));
 const EquipmentHub = lazy(() => import("@/pages/equipment-hub"));
 const AAdvantageEquipment = lazy(() => import("@/pages/aadvantage-equipment"));
+const EquipmentFunding = lazy(() => import("@/pages/equipment-funding"));
+const GetStarted = lazy(() => import("@/pages/get-started"));
 const IndustryEventsHub = lazy(() => import("@/pages/industry-events").then(m => ({ default: m.IndustryEventsHub })));
 const IndustryEventDetail = lazy(() => import("@/pages/industry-events").then(m => ({ default: m.IndustryEventDetail })));
 const EquipmentBlogList = lazy(() => import("@/pages/equipment-blog").then(m => ({ default: m.EquipmentBlogList })));
@@ -1768,6 +1770,21 @@ function Router() {
       <Route path="/dexter-equipment">
         <Suspense fallback={<LoadingFallback />}>
           <AAdvantageEquipment />
+        </Suspense>
+      </Route>
+      <Route path="/equipment-funding">
+        <Suspense fallback={<LoadingFallback />}>
+          <EquipmentFunding />
+        </Suspense>
+      </Route>
+      <Route path="/get-started">
+        <Suspense fallback={<LoadingFallback />}>
+          <GetStarted />
+        </Suspense>
+      </Route>
+      <Route path="/new-to-laundromats">
+        <Suspense fallback={<LoadingFallback />}>
+          <GetStarted />
         </Suspense>
       </Route>
       <Route path="/parts-inventory">

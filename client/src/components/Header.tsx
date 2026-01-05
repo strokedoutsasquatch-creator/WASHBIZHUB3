@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { 
   LogIn, LogOut, User, ChevronDown, Settings as SettingsIcon, 
   Search, Calculator, LayoutDashboard, DollarSign, Building2, 
-  Users, Bell, Bookmark, FileText, BookOpen, Wrench, Phone, MessageSquare
+  Users, Bell, Bookmark, FileText, BookOpen, Wrench, Phone, MessageSquare,
+  GraduationCap
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -206,20 +207,61 @@ export function Header() {
                 </span>
               </Link>
 
-              {/* Funding */}
-              <Link href="/funding">
-                <span 
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
-                    isActive('/funding')
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                  }`}
-                  data-testid="link-nav-funding"
-                >
-                  <DollarSign className="w-4 h-4" />
-                  Funding
-                </span>
-              </Link>
+              {/* Funding Dropdown */}
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger 
+                      className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium ${
+                        isActive('/funding') || isActive('/equipment-funding') || isActive('/funding-wizard')
+                          ? 'text-foreground'
+                          : 'text-muted-foreground'
+                      }`}
+                      data-testid="button-nav-funding"
+                    >
+                      <DollarSign className="w-4 h-4" />
+                      Funding
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[320px] p-4">
+                        <div className="mb-3">
+                          <h4 className="text-sm font-semibold text-foreground">Funding Solutions</h4>
+                          <p className="text-xs text-muted-foreground">Financing for every stage</p>
+                        </div>
+                        <div className="space-y-1">
+                          <Link href="/funding">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-all">
+                              <DollarSign className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">Funding Marketplace</p>
+                                <p className="text-xs text-muted-foreground">All lending partners</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <a href="https://go.mypartner.io/business-financing/?ref=001Qk00000KW1FBIA1" target="_blank" rel="noopener noreferrer">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-equipment">
+                              <Wrench className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">Equipment Financing</p>
+                                <p className="text-xs text-muted-foreground">Washer & dryer loans</p>
+                              </div>
+                            </div>
+                          </a>
+                          <Link href="/funding-wizard">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-wizard">
+                              <Calculator className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Funding Wizard</p>
+                                <p className="text-xs text-muted-foreground">Get matched to lenders</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
 
               {/* Calculators Dropdown */}
               <NavigationMenu>
@@ -391,6 +433,15 @@ export function Header() {
                               <div>
                                 <p className="text-sm font-medium">Expert Consultation</p>
                                 <p className="text-xs text-muted-foreground">Talk to Larry Larsen</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/get-started">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-resource-get-started">
+                              <GraduationCap className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">New to Laundromats?</p>
+                                <p className="text-xs text-muted-foreground">Free consultation</p>
                               </div>
                             </div>
                           </Link>

@@ -49,6 +49,8 @@ const mobileSections: MenuSection[] = [
       { href: "/valuation-calculator", label: "Valuation", icon: DollarSign },
       { href: "/roi-calculator", label: "ROI Calculator", icon: TrendingUp },
       { href: "/funding", label: "Funding Marketplace", icon: Landmark, featured: true },
+      { href: "/equipment-funding", label: "Equipment Financing", icon: Package, featured: true },
+      { href: "/funding-wizard", label: "Funding Wizard", icon: Briefcase },
       { href: "/funding?tab=startup", label: "Startup Funding", icon: PiggyBank },
       { href: "/funding?tab=acquisitions", label: "SBA Loans", icon: Briefcase },
     ]
@@ -92,6 +94,7 @@ const mobileSections: MenuSection[] = [
       { href: "/template-vault", label: "Template Vault", icon: Bookmark },
       { href: "/laundromat-expert", label: "Laundromat Expert AI", icon: Sparkles, featured: true },
       { href: "/consultation", label: "Consultations", icon: Users },
+      { href: "/get-started", label: "New to Laundromats?", icon: GraduationCap, featured: true },
       { href: "/forum", label: "Community Forum", icon: Users, featured: true },
       { href: "/network", label: "Member Network", icon: Users },
     ]

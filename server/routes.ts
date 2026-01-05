@@ -7876,6 +7876,116 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
     }
   });
 
+  // POST /api/leads/get-started - Get Into The Business Consultation Request
+  app.post("/api/leads/get-started", async (req, res) => {
+    try {
+      const getStartedSchema = z.object({
+        firstName: z.string().min(2, "First name required"),
+        lastName: z.string().optional(),
+        email: z.string().email("Valid email is required"),
+        phone: z.string().optional(),
+        state: z.string().optional(),
+        experienceLevel: z.string().optional(),
+        investmentRange: z.string().optional(),
+        timeline: z.string().optional(),
+        goals: z.string().optional(),
+        questions: z.string().optional()
+      });
+      
+      const validationResult = getStartedSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: validationResult.error.flatten().fieldErrors 
+        });
+      }
+      
+      const data = validationResult.data;
+      const fullName = `${data.firstName}${data.lastName ? ' ' + data.lastName : ''}`;
+
+      // Subscribe to newsletter
+      const existing = await storage.getEmailSubscriber(data.email);
+      if (!existing) {
+        await storage.createEmailSubscriber({
+          email: data.email,
+          firstName: data.firstName || null,
+          source: 'get_started_consultation',
+          status: 'active',
+        });
+      }
+
+      // Send notification email to consult@washbizhub.com
+      const { Resend } = await import("resend");
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      
+      await resend.emails.send({
+        from: "WashBizHub <notifications@washbizhub.com>",
+        to: "consult@washbizhub.com",
+        replyTo: data.email,
+        subject: `NEW PROSPECT: ${fullName} - ${data.experienceLevel || 'Unknown Level'} - ${data.investmentRange || 'Budget TBD'}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #0A1628 0%, #1a2744 100%); padding: 20px; border-radius: 8px 8px 0 0;">
+              <h1 style="color: #C8A661; margin: 0; font-size: 24px;">🎯 New Laundromat Prospect</h1>
+              <p style="color: #ffffff; margin: 5px 0 0 0; opacity: 0.8;">Get Into The Business Consultation Request</p>
+            </div>
+            <div style="background: #f8f9fa; padding: 25px; border: 1px solid #e9ecef;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057; width: 140px;">Name:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${fullName}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Email:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6;"><a href="mailto:${data.email}" style="color: #0066cc;">${data.email}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Phone:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6;"><a href="tel:${data.phone}" style="color: #0066cc;">${data.phone || 'Not provided'}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">State/Region:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${data.state || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Experience Level:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529; font-weight: bold;">${data.experienceLevel || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Investment Budget:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529; font-weight: bold;">${data.investmentRange || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Timeline:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${data.timeline || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057; vertical-align: top;">Goals:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${data.goals || 'Not provided'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; font-weight: bold; color: #495057; vertical-align: top;">Questions:</td>
+                  <td style="padding: 10px 0; color: #212529;">${data.questions || 'No questions submitted'}</td>
+                </tr>
+              </table>
+            </div>
+            <div style="background: #0A1628; padding: 15px; border-radius: 0 0 8px 8px; text-align: center;">
+              <p style="color: #C8A661; margin: 0; font-size: 12px;">WashBizHub - The #1 Laundromat Resource Platform</p>
+            </div>
+          </div>
+        `
+      });
+
+      // Log the lead
+      console.log(`[GET STARTED LEAD] ${fullName} | ${data.experienceLevel} | ${data.investmentRange} | ${data.email}`);
+
+      res.json({ success: true, message: "Consultation request submitted successfully" });
+    } catch (error: any) {
+      console.error('Get started lead error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // POST /api/affiliate-click - Track affiliate link clicks for funding partners
   app.post("/api/affiliate-click", async (req, res) => {
     try {

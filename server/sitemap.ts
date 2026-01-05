@@ -141,6 +141,13 @@ export function registerSitemapRoutes(app: Express) {
       // FUNDING PAGES (0.8-0.9) - ENHANCED SEO/AEO/EEAT
       // ============================================================================
       { loc: '/funding', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/equipment-funding', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding-wizard', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/get-started', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/new-to-laundromats', lastmod: today, changefreq: 'weekly', priority: 0.85 },
+      { loc: '/aadvantage-equipment', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/aadvantage', lastmod: today, changefreq: 'weekly', priority: 0.85 },
+      { loc: '/dexter-equipment', lastmod: today, changefreq: 'weekly', priority: 0.85 },
       { loc: '/sba-loans', lastmod: today, changefreq: 'weekly', priority: 0.9 },
       { loc: '/equipment-financing', lastmod: today, changefreq: 'weekly', priority: 0.85 },
       { loc: '/real-estate-financing', lastmod: today, changefreq: 'weekly', priority: 0.85 },

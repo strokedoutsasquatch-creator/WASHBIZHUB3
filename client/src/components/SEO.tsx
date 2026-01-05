@@ -174,7 +174,7 @@ export function SEO({
   description,
   canonicalUrl,
   ogType = "website",
-  ogImage = "/washbizhub-og-image.png",
+  ogImage = "/washbizhub-og-image.jpg",
   keywords = [],
   structuredData,
   breadcrumbs = [],
@@ -201,7 +201,7 @@ export function SEO({
   const baseUrl = import.meta.env.VITE_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://washbizhub.com');
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
   const canonical = canonicalUrl ? `${baseUrl}${canonicalUrl}` : `${baseUrl}${currentPath}`;
-  const safeOgImage = ogImage || "/washbizhub-og-image.png";
+  const safeOgImage = ogImage || "/washbizhub-og-image.jpg";
   const ogImageUrl = safeOgImage.startsWith("http") ? safeOgImage : `${baseUrl}${safeOgImage}`;
   const currentDate = new Date().toISOString();
 
@@ -212,7 +212,7 @@ export function SEO({
     "name": "WashBizHub",
     "alternateName": "The #1 Laundromat Resource & Educational Hub",
     "url": baseUrl,
-    "logo": `${baseUrl}/washbizhub-logo.png`,
+    "logo": `${baseUrl}/washbizhub-logo.jpg`,
     "description": "The #1 laundromat resource for owners, operators, brokers, investors, buyers, sellers, vendors. US & Global listings, CLEANBI analyzer, Chrome extension, valuations, competition analysis, courses, calculators, funding.",
     "sameAs": [
       "https://www.facebook.com/washbizhub1",
