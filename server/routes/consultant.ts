@@ -92,7 +92,7 @@ ${data.message}
     const htmlContent = `
 <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 600px; margin: 0 auto;">
   <div style="background: linear-gradient(135deg, #0A1628 0%, #1e3a5f 100%); padding: 24px; border-radius: 8px 8px 0 0;">
-    <h1 style="color: #C8A661; margin: 0; font-size: 24px;">🎯 New Consultation Inquiry</h1>
+    <h1 style="color: #C8A661; margin: 0; font-size: 24px;">New Consultation Inquiry</h1>
   </div>
   <div style="background: #fff; padding: 24px; border: 1px solid #e5e5e5; border-top: none; border-radius: 0 0 8px 8px;">
     <h2 style="color: #0A1628; margin-top: 0;">From: ${data.firstName} ${data.lastName}</h2>
@@ -122,10 +122,10 @@ ${data.message}
   </div>
 </div>`;
 
-    console.log('📧 Consultation Inquiry received:', data.email);
+    console.log('[Consultation] Inquiry received:', data.email);
     
     await sendConsultationEmail(
-      `🎯 New Consultation Inquiry: ${data.firstName} ${data.lastName} - ${data.businessName}`,
+      `[New Consultation Inquiry] ${data.firstName} ${data.lastName} - ${data.businessName}`,
       htmlContent,
       textContent
     );
@@ -156,7 +156,7 @@ router.post('/consultation', async (req, res) => {
     };
 
     const textContent = `
-🎯 NEW LARRY LARSEN CONSULTATION REQUEST
+NEW LARRY LARSEN CONSULTATION REQUEST
 
 Package: ${packageNames[data.packageType] || data.packageType}
 Consultation Type: ${data.consultationType}
@@ -182,7 +182,7 @@ Submitted: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
     const htmlContent = `
 <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 600px; margin: 0 auto;">
   <div style="background: linear-gradient(135deg, #0A1628 0%, #C8A661 100%); padding: 24px; border-radius: 8px 8px 0 0;">
-    <h1 style="color: #fff; margin: 0; font-size: 24px;">🎯 Larry Larsen Consultation Request</h1>
+    <h1 style="color: #fff; margin: 0; font-size: 24px;">Larry Larsen Consultation Request</h1>
     <p style="color: #fff; opacity: 0.9; margin: 8px 0 0;">${packageNames[data.packageType] || data.packageType}</p>
   </div>
   <div style="background: #fff; padding: 24px; border: 1px solid #e5e5e5; border-top: none; border-radius: 0 0 8px 8px;">
@@ -223,10 +223,10 @@ Submitted: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
   </div>
 </div>`;
 
-    console.log('📧 Larry Larsen Consultation Request:', data.email, data.packageType);
+    console.log('[Consultation] Larry Larsen Request:', data.email, data.packageType);
     
     await sendConsultationEmail(
-      `🎯 Larry Larsen Consultation: ${data.name} - ${packageNames[data.packageType] || data.packageType}`,
+      `[Larry Larsen Consultation] ${data.name} - ${packageNames[data.packageType] || data.packageType}`,
       htmlContent,
       textContent
     );
