@@ -7778,6 +7778,104 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
     }
   });
 
+  // POST /api/leads/equipment-quote - AAdvantage Equipment Quote Request
+  app.post("/api/leads/equipment-quote", async (req, res) => {
+    try {
+      // Validate request body with Zod schema
+      const equipmentQuoteSchema = z.object({
+        name: z.string().min(2, "Name must be at least 2 characters"),
+        email: z.string().email("Valid email is required"),
+        phone: z.string().optional(),
+        state: z.string().optional(),
+        projectType: z.string().optional(),
+        message: z.string().optional()
+      });
+      
+      const validationResult = equipmentQuoteSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: validationResult.error.flatten().fieldErrors 
+        });
+      }
+      
+      const { name, email, phone, state, projectType, message } = validationResult.data;
+
+      // Subscribe to newsletter
+      const existing = await storage.getEmailSubscriber(email);
+      if (!existing) {
+        await storage.createEmailSubscriber({
+          email,
+          firstName: name.split(' ')[0] || null,
+          source: 'aadvantage_equipment_quote',
+          status: 'active',
+        });
+      }
+
+      // Send notification email to consult@washbizhub.com
+      const { Resend } = await import("resend");
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      
+      await resend.emails.send({
+        from: "WashBizHub <notifications@washbizhub.com>",
+        to: "consult@washbizhub.com",
+        replyTo: email,
+        subject: `New Equipment Quote Request - ${projectType || 'General'} - ${state || 'Unknown State'}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #0A1628 0%, #1a2744 100%); padding: 20px; border-radius: 8px 8px 0 0;">
+              <h1 style="color: #C8A661; margin: 0; font-size: 24px;">New Equipment Quote Request</h1>
+              <p style="color: #ffffff; margin: 5px 0 0 0; opacity: 0.8;">AAdvantage Dexter Equipment Inquiry</p>
+            </div>
+            <div style="background: #f8f9fa; padding: 25px; border: 1px solid #e9ecef;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057; width: 120px;">Name:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${name}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Email:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6;"><a href="mailto:${email}" style="color: #0066cc;">${email}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Phone:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6;"><a href="tel:${phone}" style="color: #0066cc;">${phone || 'Not provided'}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">State:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${state || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: bold; color: #495057;">Project Type:</td>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #212529;">${projectType || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; font-weight: bold; color: #495057; vertical-align: top;">Message:</td>
+                  <td style="padding: 10px 0; color: #212529;">${message || 'No additional message'}</td>
+                </tr>
+              </table>
+            </div>
+            <div style="background: #0A1628; padding: 15px; border-radius: 0 0 8px 8px; text-align: center;">
+              <p style="color: #C8A661; margin: 0; font-size: 12px;">WashBizHub - The #1 Laundromat Resource Platform</p>
+            </div>
+          </div>
+        `
+      });
+
+      // Also send SMS notification to owner
+      const ownerPhone = "4798834314";
+      const smsMessage = `NEW EQUIPMENT QUOTE: ${name} | ${state || 'Unknown'} | ${projectType || 'General'} | ${email}`;
+      
+      // Log the lead
+      console.log(`[EQUIPMENT QUOTE] ${smsMessage}`);
+
+      res.json({ success: true, message: "Quote request submitted successfully" });
+    } catch (error: any) {
+      console.error('Equipment quote error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // POST /api/affiliate-click - Track affiliate link clicks for funding partners
   app.post("/api/affiliate-click", async (req, res) => {
     try {

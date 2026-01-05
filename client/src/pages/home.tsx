@@ -12,6 +12,7 @@ import {
   FileText, Wrench, ShoppingBag, BookOpen, MessageSquare,
   Shield, Zap, Award, Target, ChevronRight, Play, Phone
 } from "lucide-react";
+import heroImage from "@assets/big_dexter_laundromat_1765733391377.jpg";
 
 interface Listing {
   id: string;
@@ -89,11 +90,28 @@ export default function Home() {
       />
 
       <div className="min-h-screen bg-background">
-        {/* HERO SECTION */}
-        <section className="relative bg-[#0A1628] pt-24 pb-20 overflow-hidden" data-testid="section-hero">
-          <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5" />
-          <div className="absolute top-20 right-20 w-96 h-96 bg-[#C8A661]/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-20 left-20 w-64 h-64 bg-[#C8A661]/5 rounded-full blur-3xl" />
+        {/* HERO SECTION - Premium Obsidian Glass with Laundromat Image */}
+        <section className="relative min-h-[80vh] pt-24 pb-20 overflow-hidden" data-testid="section-hero">
+          {/* Professional Laundromat Background */}
+          <div className="absolute inset-0">
+            <div 
+              className="absolute inset-0 bg-no-repeat"
+              style={{ 
+                backgroundImage: `url(${heroImage})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center center'
+              }}
+              role="img"
+              aria-label="Modern laundromat interior with professional Dexter equipment"
+            />
+            {/* Dark Obsidian Glass Overlay for text readability */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0A1628]/90 via-[#0A1628]/85 to-[#0A1628]/95" />
+            {/* Subtle gold accent glow */}
+            <div 
+              className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[400px]"
+              style={{ background: 'radial-gradient(ellipse at center, rgba(200,166,97,0.1) 0%, transparent 70%)' }}
+            />
+          </div>
           
           <div className="relative max-w-6xl mx-auto px-6 lg:px-8">
             <div className="text-center max-w-4xl mx-auto">
