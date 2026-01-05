@@ -2534,9 +2534,6 @@ function AppContent() {
         <script type="application/ld+json">
           {JSON.stringify(softwareApplicationSchema)}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify(faqPageSchema)}
-        </script>
       </Helmet>
       <div className="min-h-screen flex flex-col">
         <Suspense fallback={null}>

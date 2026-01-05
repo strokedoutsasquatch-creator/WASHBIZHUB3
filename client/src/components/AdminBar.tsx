@@ -84,26 +84,86 @@ interface EditContext {
 }
 
 function getEditContext(pathname: string): EditContext | null {
+  // Laundromat listings
   if (pathname.startsWith('/laundromat-listings/') && pathname !== '/laundromat-listings') {
     const slug = pathname.replace('/laundromat-listings/', '');
     return { type: 'listing', label: 'Edit Listing', editUrl: `/admin/listings/edit/${slug}` };
   }
+  if (pathname.startsWith('/listing/')) {
+    const id = pathname.replace('/listing/', '');
+    return { type: 'listing', label: 'Edit Listing', editUrl: `/listing-form?edit=${id}` };
+  }
+  
+  // Blog posts
   if (pathname.startsWith('/blog/') && pathname !== '/blog') {
     const slug = pathname.replace('/blog/', '');
     return { type: 'post', label: 'Edit Post', editUrl: `/admin/blog/edit/${slug}` };
   }
+  if (pathname === '/blog') {
+    return { type: 'blog', label: 'Manage Blog', editUrl: '/admin/blog' };
+  }
+  
+  // Courses
   if (pathname.startsWith('/courses/') && pathname !== '/courses') {
     return { type: 'course', label: 'Edit Course', editUrl: `/admin/courses` };
   }
-  if (pathname === '/') {
-    return { type: 'page', label: 'Edit Homepage', editUrl: '/admin/settings' };
+  if (pathname === '/courses') {
+    return { type: 'courses', label: 'Manage Courses', editUrl: '/admin/courses' };
   }
-  if (pathname === '/directory') {
-    return { type: 'directory', label: 'Manage Directory', editUrl: '/admin/marketplace' };
+  
+  // Forum
+  if (pathname.startsWith('/forum/topic/')) {
+    const topicId = pathname.replace('/forum/topic/', '');
+    return { type: 'topic', label: 'Moderate Topic', editUrl: `/admin/forum?topic=${topicId}` };
   }
   if (pathname === '/forum') {
     return { type: 'forum', label: 'Moderate Forum', editUrl: '/admin/forum' };
   }
+  
+  // Equipment & Marketplace
+  if (pathname.startsWith('/equipment/')) {
+    const id = pathname.replace('/equipment/', '');
+    return { type: 'equipment', label: 'Edit Equipment', editUrl: `/list-equipment?edit=${id}` };
+  }
+  if (pathname === '/marketplace' || pathname === '/equipment-marketplace') {
+    return { type: 'marketplace', label: 'Manage Marketplace', editUrl: '/admin/marketplace' };
+  }
+  
+  // Directory
+  if (pathname === '/directory' || pathname === '/vendor-directory') {
+    return { type: 'directory', label: 'Manage Directory', editUrl: '/admin/marketplace' };
+  }
+  
+  // Buy laundromat pages
+  if (pathname === '/buy-laundromat') {
+    return { type: 'listings', label: 'Manage Listings', editUrl: '/admin/marketplace' };
+  }
+  
+  // Homepage
+  if (pathname === '/') {
+    return { type: 'page', label: 'Edit Homepage', editUrl: '/admin/settings' };
+  }
+  
+  // Newsletter
+  if (pathname === '/newsletter') {
+    return { type: 'newsletter', label: 'Manage Newsletter', editUrl: '/admin/newsletter' };
+  }
+  
+  // Promo codes
+  if (pathname === '/pricing') {
+    return { type: 'promo', label: 'Manage Promos', editUrl: '/admin/promo-codes' };
+  }
+  
+  // Analytics
+  if (pathname === '/admin') {
+    return { type: 'analytics', label: 'View Analytics', editUrl: '/admin/analytics' };
+  }
+  
+  // Resources/Templates
+  if (pathname === '/templates' || pathname === '/vault') {
+    return { type: 'resources', label: 'Manage Resources', editUrl: '/admin/resources' };
+  }
+  
   return null;
 }
 
