@@ -49,9 +49,13 @@ async function logActivity(type: string, description: string, email?: string, me
 import { securityHeaders, sanitizeInput, corsMiddleware, authRateLimiter } from "./security-middleware";
 import { globalRateLimiter, aiRateLimiter, exportRateLimiter } from "./middleware/rate-limit";
 import { auditLogMiddleware } from "./middleware/audit-log";
+import { registerSeoMiddleware } from "./seo-middleware";
 
 const app = express();
 app.set('trust proxy', 1);
+
+// Register SEO middleware for canonical URLs, redirects, and headers
+registerSeoMiddleware(app);
 
 // Enable gzip compression for all responses (major performance boost)
 app.use(compression({
