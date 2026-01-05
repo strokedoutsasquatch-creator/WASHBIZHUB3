@@ -157,7 +157,7 @@ const getJourneyPrompts = (journey: JourneyType) => {
         { icon: BarChart3, label: "CLEANBI Value", prompt: "How does a high CLEANBI score affect sale price?" },
         { icon: Handshake, label: "Vendor", prompt: "How do I become a WashBizHub vendor partner?" },
         { icon: Users, label: "Affiliate", prompt: "What affiliate programs are available?" },
-        { icon: Megaphone, label: "Advertise", prompt: "How do I advertise to 73K laundromat owners?" },
+        { icon: Megaphone, label: "Advertise", prompt: "How do I advertise to 74K laundromat owners?" },
       ];
     default:
       return DEFAULT_PROMPTS;
@@ -173,7 +173,7 @@ const getWelcomeMessage = (journey: JourneyType): string => {
     case 'operate':
       return "**Let's Optimize Your Operations**\n\nI'll help you maximize profitability using data-driven insights from 18,375+ laundromats in our CLA benchmarks.\n\n**I can help you:**\n• 📈 Increase revenue by 20%+\n• 💲 Optimize vend pricing\n• 🔧 Equipment ROI decisions\n• ⚡ Reduce utility costs\n\nWhat's your biggest challenge?";
     case 'partner':
-      return "**Welcome, Industry Partner**\n\nI can help you connect with our community of 73,000+ laundromat professionals.\n\n**Available opportunities:**\n• 📋 List laundromats for sale\n• 🏪 Equipment marketplace\n• 🤝 Vendor partnerships\n• 📣 Advertising to owners\n\nHow can I help you grow?";
+      return "**Welcome, Industry Partner**\n\nI can help you connect with our community of 74,000+ laundromat professionals.\n\n**Available opportunities:**\n• 📋 List laundromats for sale\n• 🏪 Equipment marketplace\n• 🤝 Vendor partnerships\n• 📣 Advertising to owners\n\nHow can I help you grow?";
     default:
       return "**Ask Larry & Nick — Your Laundromat Experts**\n\nI'm powered by *The Laundromat Bible* — combining Nick Kremers' 3rd-generation expertise with Larry Larsen's 50+ years of due diligence wisdom.\n\n**What I can help with:**\n• 📊 **CLEANBI Scoring** — A/B/C location grades\n• ⚠️ **Larry's Trap Alerts** — Avoid costly mistakes\n• 🔧 **Sasquatch Diagnostics** — Equipment expertise\n• 💰 **Valuations** — EBITDA multiples & deal analysis\n\n*\"If the seller can't produce 12 months of utility bills, walk away.\"* — Larry Larsen";
   }
@@ -500,29 +500,19 @@ export const AIChatWidget = memo(function AIChatWidget() {
         className="fixed bottom-6 left-6 z-50 group"
         data-testid="button-open-chat"
       >
-        <div className="relative bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] px-5 py-3 rounded-2xl shadow-2xl border border-amber-500/30 flex items-center gap-3 transition-all duration-300 hover:shadow-amber-500/20 hover:border-amber-500/50 hover:scale-105 active:scale-95 overflow-hidden">
-          {/* Premium shimmer effect */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
-          
+        <div className="relative bg-[#0f1729] px-4 py-3 rounded-xl shadow-lg border border-[#C8A661]/30 flex items-center gap-3 transition-all duration-200 hover:border-[#C8A661]/60 hover:shadow-[#C8A661]/10 hover:shadow-xl">
           <div className="relative flex items-center gap-3">
-            {/* Premium icon with gold ring */}
+            {/* Clean professional icon */}
             <div className="relative">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 p-0.5 shadow-lg shadow-amber-500/25">
-                <div className="w-full h-full rounded-[10px] bg-[#0f172a] flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-amber-400" />
-                </div>
+              <div className="w-10 h-10 rounded-lg bg-[#C8A661] flex items-center justify-center">
+                <MessageCircle className="w-5 h-5 text-[#0f1729]" />
               </div>
-              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#0f172a] animate-pulse" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#0f1729]" />
             </div>
             
             <div className="flex flex-col items-start">
-              <span className="text-sm font-bold text-white tracking-wide">WashBizHub AI</span>
-              <div className="flex items-center gap-1.5">
-                <Badge variant="outline" className="h-4 px-1.5 text-[9px] font-semibold bg-amber-500/20 text-amber-400 border-amber-500/40">
-                  CLEANBI™
-                </Badge>
-                <span className="text-[10px] font-medium text-slate-400">Powered</span>
-              </div>
+              <span className="text-sm font-semibold text-white">Ask Larry</span>
+              <span className="text-[10px] text-white/50">Expert advice</span>
             </div>
           </div>
         </div>
@@ -539,28 +529,21 @@ export const AIChatWidget = memo(function AIChatWidget() {
       )}
       data-testid="widget-ai-chat"
     >
-      {/* Premium Header */}
-      <div className="flex items-center justify-between p-4 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] border-b border-amber-500/20">
+      {/* Professional Header */}
+      <div className="flex items-center justify-between p-4 bg-[#0f1729] border-b border-[#C8A661]/20">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 p-0.5 shadow-lg shadow-amber-500/25">
-              <div className="w-full h-full rounded-[10px] bg-[#0f172a] flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-amber-400" />
-              </div>
+            <div className="w-10 h-10 rounded-lg bg-[#C8A661] flex items-center justify-center">
+              <MessageCircle className="w-5 h-5 text-[#0f1729]" />
             </div>
-            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#0f172a] animate-pulse" />
+            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#0f1729]" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-white flex items-center gap-2">
-              WashBizHub AI
+            <h3 className="font-semibold text-base text-white flex items-center gap-2">
+              Ask Larry
               {quotaInfo && getTierBadge(quotaInfo.tier, isTrialActive)}
             </h3>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="h-4 px-1.5 text-[9px] font-semibold bg-amber-500/20 text-amber-400 border-amber-500/40">
-                CLEANBI™
-              </Badge>
-              {userJourney && getJourneyBadge(userJourney)}
-            </div>
+            <span className="text-xs text-white/50">Laundromat expert advice</span>
           </div>
         </div>
         <div className="flex items-center gap-1">

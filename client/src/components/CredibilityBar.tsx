@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 const stats = [
   {
     icon: Users,
-    value: "73,000+",
+    value: "74,000+",
     label: "Industry Professionals",
     color: "text-blue-500"
   },

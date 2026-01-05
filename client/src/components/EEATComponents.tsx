@@ -54,7 +54,7 @@ export const NICK_KREMERS: AuthorData = {
   image: "/authors/nick-kremers.jpg",
   credentials: [
     "3rd Generation Laundromat Operator",
-    "73,000+ Member Community Leader",
+    "74,000+ Member Community Leader",
     "WashBizHub Founder",
     "CLEANBI System Creator"
   ],
@@ -256,7 +256,7 @@ export const TrustBar = memo(function TrustBar({
   className = ''
 }: TrustBarProps) {
   const trustSignals = [
-    { icon: Users, value: "73,000+", label: "Industry Professionals" },
+    { icon: Users, value: "74,000+", label: "Industry Professionals" },
     { icon: Building, value: "50+", label: "Expert Tools" },
     { icon: Award, value: "Larry Larsen", label: "50+ Years Experience" },
     { icon: Shield, value: "Verified", label: "Data & Analysis" }
@@ -267,7 +267,7 @@ export const TrustBar = memo(function TrustBar({
       <div className={`flex items-center justify-center gap-6 text-sm text-muted-foreground ${className}`} data-testid="trust-minimal">
         <span className="flex items-center gap-1">
           <Users className="w-4 h-4 text-[#C8A661]" />
-          73,000+ professionals
+          74,000+ professionals
         </span>
         <span className="flex items-center gap-1">
           <Shield className="w-4 h-4 text-[#C8A661]" />
@@ -477,7 +477,7 @@ export const IndustryAuthority = memo(function IndustryAuthority() {
     { name: "Coin Laundry Association", abbr: "CLA" },
     { name: "Larry Larsen Partnership", abbr: "Expert" },
     { name: "Blue Whale Equipment", abbr: "Partner" },
-    { name: "73K+ Community", abbr: "Trust" }
+    { name: "74K+ Community", abbr: "Trust" }
   ];
   
   return (

@@ -75,7 +75,7 @@ export default function Home() {
     <>
       <SEO
         title="Laundromats for Sale | Buy, Sell & Analyze | WashBizHub"
-        description="Browse laundromats for sale nationwide. Use CLEANBI location scoring, access SBA funding, calculate ROI, and connect with 73,000+ industry professionals."
+        description="Browse laundromats for sale nationwide. Use CLEANBI location scoring, access SBA funding, calculate ROI, and connect with 74,000+ industry professionals."
         canonicalUrl="/"
         ogType="website"
         keywords={[
@@ -117,7 +117,7 @@ export default function Home() {
             <div className="text-center max-w-4xl mx-auto">
               <Badge variant="outline" className="mb-6 border-[#C8A661]/40 text-[#C8A661] bg-[#C8A661]/10" data-testid="badge-hero">
                 <Users className="w-3 h-3 mr-1.5" />
-                73,000+ Industry Professionals
+                74,000+ Industry Professionals
               </Badge>
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight" data-testid="text-hero-title">
@@ -688,7 +688,7 @@ export default function Home() {
               Ready to Find Your Next Opportunity?
             </h2>
             <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-              Join 73,000+ industry professionals using WashBizHub to make smarter laundromat investments.
+              Join 74,000+ industry professionals using WashBizHub to make smarter laundromat investments.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/cleanbi-explorer">

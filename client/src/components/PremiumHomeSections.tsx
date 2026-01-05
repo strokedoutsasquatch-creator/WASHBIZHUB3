@@ -585,7 +585,7 @@ export function MarketplaceSection() {
                     List Your Business
                   </h3>
                   <p className="text-xs text-gray-600 mb-4 leading-relaxed">
-                    Reach 73,000+ laundromat owners and operators
+                    Reach 74,000+ laundromat owners and operators
                   </p>
                   <Link href="/list-your-laundromat">
                     <Button variant="outline" className="w-full border-[#1e3a5f] text-[#1e3a5f] hover:bg-[#1e3a5f] hover:text-white" data-testid="button-list-your-business">
@@ -1366,7 +1366,7 @@ export const CTASection = memo(function CTASection() {
             transition={{ duration: 0.5, delay: 0.1 }}
           >
             <PremiumBadge variant="elite" size="lg" animated className="mb-6">
-              Join 73,000+ Professionals
+              Join 74,000+ Professionals
             </PremiumBadge>
           </motion.div>
           

@@ -1,15 +1,24 @@
 import { memo } from "react";
 import { Link } from "wouter";
-import { ExternalLink, Facebook, Twitter, MapPin, Building2, Phone, Mail, MessageCircle, Shield, UserCheck } from "lucide-react";
+import { ExternalLink, Facebook, Twitter, MapPin, Building2, Phone, Mail, MessageCircle, Shield, UserCheck, FileText, Scale, Lock, Cookie, AlertCircle } from "lucide-react";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { LazyImage } from "@/components/LazyImage";
 import logoUrl from "@assets/WBH_LOGO_TRANSPARENT_1766327248095.png";
-import nycSkyline from "@assets/City_Lights_54_1765330986805.png";
+import laundryHeroImage from "@assets/AdobeStock_711286802_1767591275671.jpeg";
 import whatsappQR from "@assets/image_1765639493747.png";
 
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "consult@washbizhub.com";
 const OWNER_EMAIL = "nick@washbizhub.com";
 const OWNER_PHONE = "479-883-4314";
+
+const legalLinks = [
+  { href: "/privacy", label: "Privacy Policy", testId: "link-footer-privacy" },
+  { href: "/terms", label: "Terms of Service", testId: "link-footer-terms" },
+  { href: "/legal-disclaimer", label: "Legal Disclaimer", testId: "link-footer-legal" },
+  { href: "/cookie-policy", label: "Cookie Policy", testId: "link-footer-cookies" },
+  { href: "/accessibility", label: "Accessibility", testId: "link-footer-accessibility" },
+  { href: "/dmca", label: "DMCA", testId: "link-footer-dmca" },
+];
 
 const productsLinks = [
   { href: "/cleanbi-explorer", label: "CLEANBI™ Explorer", testId: "link-footer-cleanbi-explorer", featured: true },
@@ -63,7 +72,7 @@ function FooterComponent() {
           <div className="max-w-7xl mx-auto px-4 py-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
               <div data-testid="stat-community">
-                <div className="text-2xl md:text-3xl font-bold text-[#d4af37]">73K+</div>
+                <div className="text-2xl md:text-3xl font-bold text-[#d4af37]">74K+</div>
                 <div className="text-xs text-white/50 uppercase tracking-wider mt-1">Community</div>
               </div>
               <div data-testid="stat-analyses">
@@ -108,7 +117,7 @@ function FooterComponent() {
                   data-testid="link-footer-facebook-group"
                 >
                   <Facebook className="h-4 w-4" />
-                  Join 73K+ Community
+                  Join 74K+ Community
                 </a>
                 <div className="flex items-center gap-3">
                   <a
@@ -351,53 +360,49 @@ function FooterComponent() {
             >
               {CONTACT_EMAIL}
             </a>
-            <div className="flex flex-wrap gap-4 text-sm">
-              <Link href="/privacy">
-                <span className="text-white/40 hover:text-white/70 transition-colors cursor-pointer" data-testid="link-footer-privacy">
-                  Privacy
-                </span>
-              </Link>
-              <Link href="/terms">
-                <span className="text-white/40 hover:text-white/70 transition-colors cursor-pointer" data-testid="link-footer-terms">
-                  Terms
-                </span>
-              </Link>
-              <Link href="/legal-disclaimer">
-                <span className="text-white/40 hover:text-white/70 transition-colors cursor-pointer" data-testid="link-footer-legal-disclaimer">
-                  Legal Disclaimer
-                </span>
-              </Link>
+            <p className="text-white/30 text-xs">
+              Consultations by appointment only
+            </p>
+          </div>
+        </div>
+
+        {/* Laundry Hero Banner with Legal Links */}
+        <div className="relative h-48 md:h-56 overflow-hidden border-t border-white/10">
+          <img 
+            src={laundryHeroImage} 
+            alt="Professional laundry services" 
+            className="absolute inset-0 w-full h-full object-cover object-top opacity-20"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/98 via-[#09090b]/85 to-[#09090b]/98" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-[#09090b]/95" />
+          <div className="relative h-full flex flex-col items-center justify-center px-4">
+            <div className="text-center mb-6">
+              <p className="text-white/70 text-sm max-w-xl">
+                Serving <span className="text-[#d4af37] font-bold">74,000+</span> laundromat professionals across{" "}
+                <span className="text-[#d4af37] font-bold">220+ countries</span>
+              </p>
+            </div>
+            
+            {/* Legal Links Grid */}
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 max-w-2xl">
+              {legalLinks.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span 
+                    className="text-white/40 hover:text-[#d4af37] text-xs transition-colors cursor-pointer"
+                    data-testid={link.testId}
+                  >
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
               <a 
                 href="/sitemap.xml"
-                className="text-white/40 hover:text-white/70 transition-colors"
+                className="text-white/40 hover:text-[#d4af37] text-xs transition-colors"
                 data-testid="link-footer-sitemap"
               >
                 Sitemap
               </a>
-            </div>
-          </div>
-        </div>
-
-        {/* NYC Skyline Enterprise Banner */}
-        <div className="relative h-32 md:h-40 overflow-hidden border-t border-white/10">
-          <img 
-            src={nycSkyline} 
-            alt="Nationwide coverage across major cities" 
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0f1d30]/95 via-[#0f1d30]/80 to-[#0f1d30]/95" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f1d30] via-transparent to-[#0f1d30]/90" />
-          <div className="relative h-full flex items-center justify-center">
-            <div className="text-center px-4">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Building2 className="h-5 w-5 text-[#d4af37]" />
-                <span className="text-[#d4af37] font-semibold tracking-wide text-sm uppercase">Enterprise Coverage</span>
-                <Building2 className="h-5 w-5 text-[#d4af37]" />
-              </div>
-              <p className="text-white/70 text-sm max-w-xl">
-                Serving <span className="text-[#d4af37] font-bold">73,000+</span> laundromat professionals across{" "}
-                <span className="text-[#d4af37] font-bold">220+ countries</span> with enterprise-grade tools
-              </p>
             </div>
           </div>
         </div>

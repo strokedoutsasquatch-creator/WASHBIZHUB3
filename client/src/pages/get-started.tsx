@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { LarryLarsenAuthorCard } from "@/components/EEATComponents";
-import dexterImage from "@assets/big_dexter_laundromat.png";
+import dexterImage from "@assets/Dexter-Newport_Laundry_1764784750639.png";
 
 const EXPERIENCE_LEVELS = [
   { value: "complete-beginner", label: "Complete Beginner - Never owned a business" },
