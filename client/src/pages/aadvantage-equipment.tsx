@@ -31,7 +31,18 @@ const EQUIPMENT_BRANDS = [
   { name: "Econ-O-Wash", logo: "EO", description: "Cost-effective laundry equipment" },
 ];
 
-const COVERAGE_STATES = [
+const US_STATES = [
+  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut",
+  "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa",
+  "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan",
+  "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire",
+  "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio",
+  "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
+  "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia",
+  "Wisconsin", "Wyoming"
+];
+
+const FEATURED_REGIONS = [
   { abbr: "TX", name: "Texas", color: "from-red-600 to-orange-600" },
   { abbr: "LA", name: "Louisiana", color: "from-purple-600 to-pink-600" },
   { abbr: "OK", name: "Oklahoma", color: "from-green-600 to-teal-600" },
@@ -105,9 +116,9 @@ export default function AAdvantageEquipment() {
     {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
-      "name": "AAdvantage Laundry Systems",
-      "description": "Leading commercial laundry equipment distributor serving Texas, Louisiana, Oklahoma, and Arkansas. Authorized dealer for Dexter, Continental Girbau, Maytag, and more.",
-      "areaServed": ["Texas", "Louisiana", "Oklahoma", "Arkansas"],
+      "name": "AAdvantage Laundry Systems - Part of EVI Industries",
+      "description": "Nationwide commercial laundry equipment distributor and part of EVI Industries. Authorized dealer for Dexter, Continental Girbau, Maytag, and more serving all 50 states.",
+      "areaServed": "United States",
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "name": "Commercial Laundry Equipment",
@@ -130,7 +141,7 @@ export default function AAdvantageEquipment() {
           "name": "What states does AAdvantage Laundry Systems serve?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "AAdvantage Laundry Systems serves Texas, Louisiana, Oklahoma, and Arkansas with commercial laundry equipment sales, installation, and service."
+            "text": "AAdvantage Laundry Systems, part of EVI Industries, serves all 50 US states with commercial laundry equipment sales, installation, and service. Regional offices in Texas, Louisiana, Oklahoma, and Arkansas provide local support."
           }
         },
         {
@@ -156,19 +167,19 @@ export default function AAdvantageEquipment() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Commercial Laundry Equipment | Dexter Dealer TX LA OK AR"
-        description="Get quotes on Dexter, Continental Girbau, Maytag commercial washers and dryers. AAdvantage serves Texas, Louisiana, Oklahoma, Arkansas laundromats."
+        title="Commercial Laundry Equipment | Dexter Dealer Nationwide"
+        description="Get quotes on Dexter, Continental Girbau, Maytag commercial washers and dryers. AAdvantage (EVI Industries) serves laundromats nationwide."
         canonicalUrl="/aadvantage-equipment"
         ogType="website"
         keywords={[
           "commercial laundry equipment",
-          "Dexter washer dealer Texas",
+          "Dexter washer dealer",
           "laundromat equipment supplier",
           "Continental Girbau distributor",
-          "commercial washer dryer Texas",
+          "commercial washer dryer",
           "laundromat equipment financing",
           "Dexter laundry equipment",
-          "coin laundry equipment Texas"
+          "EVI Industries laundry"
         ]}
         structuredData={structuredData}
         breadcrumbs={[
@@ -201,12 +212,12 @@ export default function AAdvantageEquipment() {
                 WashBizHub Preferred Partner
               </Badge>
               <h1 className="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight" data-testid="text-hero-title">
-                Commercial Laundry Equipment for
-                <span className="text-[#C8A661]"> Texas, Louisiana, Oklahoma & Arkansas</span>
+                Commercial Laundry Equipment
+                <span className="text-[#C8A661]"> Nationwide</span>
               </h1>
               <p className="text-lg text-gray-300 mb-8">
-                AAdvantage Laundry Systems is the leading distributor for Dexter, Continental Girbau, 
-                Maytag Commercial, and top equipment brands. Get factory-direct pricing, expert installation, 
+                AAdvantage Laundry Systems, part of EVI Industries, is the leading distributor for Dexter, Continental Girbau, 
+                Maytag Commercial, and top equipment brands. Serving all 50 states with factory-direct pricing, expert installation, 
                 and 24/7 service support.
               </p>
               
@@ -294,12 +305,10 @@ export default function AAdvantageEquipment() {
                         <SelectTrigger data-testid="select-state">
                           <SelectValue placeholder="Select state" />
                         </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="TX">Texas</SelectItem>
-                          <SelectItem value="LA">Louisiana</SelectItem>
-                          <SelectItem value="OK">Oklahoma</SelectItem>
-                          <SelectItem value="AR">Arkansas</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                        <SelectContent className="max-h-60">
+                          {US_STATES.map((state) => (
+                            <SelectItem key={state} value={state}>{state}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -437,7 +446,7 @@ export default function AAdvantageEquipment() {
         <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-[#0A1628] mb-4">Ready to Upgrade Your Laundromat?</h2>
           <p className="text-[#0A1628]/80 mb-8 text-lg">
-            Get a free equipment quote from AAdvantage Laundry Systems. Serving Texas, Louisiana, Oklahoma, and Arkansas.
+            Get a free equipment quote from AAdvantage Laundry Systems (EVI Industries). Serving all 50 states nationwide.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <a href={AFFILIATE_LINK} target="_blank" rel="noopener noreferrer">
