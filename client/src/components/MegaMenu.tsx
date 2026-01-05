@@ -297,15 +297,13 @@ function MobileMenuContent({ onClose }: { onClose: () => void }) {
       {/* Primary CTAs for Mobile */}
       <div className="p-4 space-y-3 border-b border-white/10">
         <Link href="/list-your-laundromat" onClick={onClose}>
-          <Button className="w-full bg-[#d4af37] hover:bg-[#c49f2f] text-black font-semibold h-12" data-testid="mobile-list-cta">
-            <Plus className="h-5 w-5 mr-2" />
-            List Your Laundromat
+          <Button className="w-full bg-transparent hover:bg-[#C8A661]/10 text-[#C8A661] font-medium border border-[#C8A661]/50 hover:border-[#C8A661] h-12" data-testid="mobile-list-cta">
+            List Your Business
           </Button>
         </Link>
         <Link href="/consultation" onClick={onClose}>
-          <Button variant="outline" className="w-full border-[#d4af37]/50 text-[#d4af37] hover:bg-[#d4af37]/10 h-12" data-testid="mobile-consult-cta">
-            <Phone className="h-5 w-5 mr-2" />
-            Book Strategy Session with Larry
+          <Button variant="outline" className="w-full border-[#C8A661]/50 text-[#C8A661] hover:bg-[#C8A661]/10 h-12" data-testid="mobile-consult-cta">
+            Book Strategy Session
           </Button>
         </Link>
       </div>
@@ -523,11 +521,10 @@ export function MegaMenu() {
                 {/* Primary CTA - Desktop */}
                 <Link href="/list-your-laundromat" className="hidden lg:block">
                   <Button 
-                    className="bg-[#d4af37] hover:bg-[#c49f2f] text-black font-semibold border border-[#d4af37]"
+                    className="bg-transparent hover:bg-[#C8A661]/10 text-[#C8A661] font-medium border border-[#C8A661]/50 hover:border-[#C8A661]"
                     data-testid="button-list-laundromat"
                   >
-                    <Plus className="h-4 w-4 mr-1.5" />
-                    List Laundromat
+                    List Your Business
                   </Button>
                 </Link>
                 
