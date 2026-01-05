@@ -12000,20 +12000,21 @@ IMPORTANT DISCLAIMER TO INCLUDE:
       // CRITICAL: Only increment quota AFTER successful generation
       if (user) {
         await storage.incrementAiUsage(user.id);
-
-        // Send SMS notification to owner (async, non-blocking)
-        notifyAIChatMessage({
-          userEmail: user.email,
-          message: message,
-          timestamp: new Date().toLocaleString('en-US', { 
-            timeZone: 'America/Chicago',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          }),
-        }).catch(err => console.error('Failed to send chat notification:', err));
       }
+
+      // Send SMS + Email notification to owner for ALL chat messages (guests & users)
+      const userIdentifier = user?.email || `Guest (${guestSessionId?.substring(0, 8) || 'anonymous'})`;
+      notifyAIChatMessage({
+        userEmail: userIdentifier,
+        message: message,
+        timestamp: new Date().toLocaleString('en-US', { 
+          timeZone: 'America/Chicago',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+      }).catch(err => console.error('Failed to send chat notification:', err));
 
       // Return response with tier-aware quota information
       const quotaData = user ? {
