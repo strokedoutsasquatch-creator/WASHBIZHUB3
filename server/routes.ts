@@ -5173,6 +5173,11 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
       const seoDescription = validated.tagline || validated.description?.substring(0, 160) || 
         `${validated.businessType} for sale in ${validated.city || validated.region || 'your area'}. Contact for details.`;
       
+      // Calculate expiration date based on subscription tier (90 days for free)
+      const tier = validated.subscriptionTier || 'free';
+      const { calculateExpirationDate } = await import('./listing-expiration-scheduler');
+      const expiresAt = calculateExpirationDate(tier);
+      
       const listing = await storage.createListing({
         ...validated,
         userId: currentUser.userId,
@@ -5180,6 +5185,9 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
         completenessScore: score,
         seoTitle: seoTitle.substring(0, 70),
         seoDescription: seoDescription.substring(0, 160),
+        subscriptionTier: tier,
+        expiresAt,
+        subscriptionStartDate: new Date(),
       });
       
       // Only trigger indexing for active listings (not drafts)
@@ -5188,7 +5196,6 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
       }
       
       // TIER AUTOMATION: Apply tier benefits for showcase/diamond listings
-      const tier = validated.subscriptionTier || listing.subscriptionTier || 'free';
       if (tier === 'showcase' || tier === 'diamond') {
         // Run tier automation in background (don't block response)
         applyTierBenefits(listing.id, tier).catch((err) => {

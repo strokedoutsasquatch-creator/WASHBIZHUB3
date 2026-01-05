@@ -125,26 +125,20 @@ export const PRODUCT_CATALOG = {
   // ================================================
   // MARKETPLACE LISTINGS
   // ================================================
+  // FREE TIER: "Basic" - 90 days, 5 photos, standard listing (NO Stripe product - handled in DB)
+  // PAID TIERS: Showcase and Diamond with active-while-paying subscriptions
   listings: {
-    basic: {
-      name: 'Marketplace Listing - Basic',
-      description: 'Standard listing with photos, description, and contact form.',
-      metadata: { tier: 'basic', product_line: 'marketplace' },
-      prices: {
-        monthly: { amount: 4900, interval: 'month' as const, envKey: 'STRIPE_LISTING_BASIC_PRICE_ID' },
-      }
-    },
     showcase: {
       name: 'Marketplace Listing - Showcase',
-      description: 'Featured placement, video tour, CLEANBI score badge, and priority support.',
+      description: 'Featured placement, 30 photos, priority search, CLEANBI report, video support, phone inquiries. Active as long as subscription is active.',
       metadata: { tier: 'showcase', product_line: 'marketplace' },
       prices: {
-        monthly: { amount: 14900, interval: 'month' as const, envKey: 'STRIPE_LISTING_SHOWCASE_PRICE_ID' },
+        monthly: { amount: 9900, interval: 'month' as const, envKey: 'STRIPE_LISTING_SHOWCASE_PRICE_ID' },
       }
     },
     diamond: {
       name: 'Marketplace Listing - Diamond',
-      description: 'Premium placement, virtual tour, broker matching, and dedicated listing manager.',
+      description: 'Homepage featured, unlimited media, social promotion, broker assistance, valuation report, NDA protection. Active as long as subscription is active.',
       metadata: { tier: 'diamond', product_line: 'marketplace' },
       prices: {
         monthly: { amount: 29900, interval: 'month' as const, envKey: 'STRIPE_LISTING_DIAMOND_PRICE_ID' },

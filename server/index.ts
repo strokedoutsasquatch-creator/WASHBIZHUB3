@@ -1446,6 +1446,10 @@ app.post('/api/risc-handler', async (req, res) => {
     
     await seedTemplatesIfNeeded();
     
+    // Start listing expiration scheduler (90-day free listings, subscription tiers)
+    const { startExpirationScheduler } = await import('./listing-expiration-scheduler');
+    startExpirationScheduler();
+    
     // MANUAL SEO MODE: Auto-indexing disabled to prevent quota exhaustion
     // Use AdminBar "Index Now" button for manual submissions
     // const { startIndexingScheduler } = await import('./indexing-scheduler');
