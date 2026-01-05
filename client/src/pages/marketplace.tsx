@@ -508,22 +508,41 @@ export default function Marketplace() {
                           }}
                           data-testid={`card-listing-${listing.id}`}
                         >
-                          {/* Image placeholder */}
-                          <div className="h-48 bg-gradient-to-br from-white/5 to-white/10 relative">
+                          {/* Listing Image */}
+                          <div className="h-48 bg-gradient-to-br from-white/5 to-white/10 relative overflow-hidden">
+                            {listing.featuredImage ? (
+                              <img 
+                                src={listing.featuredImage} 
+                                alt={listing.title}
+                                className="w-full h-full object-cover"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <Store className="h-16 w-16 text-white/20" />
+                              </div>
+                            )}
                             {listing.featured && (
                               <Badge className="absolute top-3 left-3 bg-[#d4af37] text-black">Featured</Badge>
                             )}
+                            {listing.tier === 'diamond' && (
+                              <Badge className="absolute top-3 left-3 bg-gradient-to-r from-purple-600 to-blue-500 text-white">
+                                Diamond VIP
+                              </Badge>
+                            )}
+                            {listing.tier === 'showcase' && !listing.featured && (
+                              <Badge className="absolute top-3 left-3 bg-[#d4af37] text-black">
+                                Showcase
+                              </Badge>
+                            )}
                             {listing.cleanbiScore && (
                               <div 
-                                className="absolute top-3 right-3 w-12 h-12 rounded-full flex items-center justify-center font-bold text-white text-lg"
+                                className="absolute top-3 right-3 w-12 h-12 rounded-full flex items-center justify-center font-bold text-white text-lg shadow-lg"
                                 style={{ backgroundColor: gradeColor }}
                               >
                                 {grade}
                               </div>
                             )}
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <Store className="h-16 w-16 text-white/20" />
-                            </div>
                           </div>
                           
                           <CardContent className="p-5">
@@ -532,7 +551,7 @@ export default function Marketplace() {
                             </h3>
                             <div className="flex items-center gap-1 text-white/50 text-sm mb-4">
                               <MapPin className="h-4 w-4" />
-                              <span>{listing.location}, {listing.state}</span>
+                              <span>{listing.city || listing.location}{listing.state ? `, ${listing.state}` : ''}</span>
                             </div>
                             
                             <div className="grid grid-cols-2 gap-3 mb-4">
@@ -542,7 +561,13 @@ export default function Marketplace() {
                                   Asking Price
                                 </div>
                                 <div className="text-[#d4af37] font-bold">
-                                  ${(listing.price || 0).toLocaleString()}
+                                  {listing.askingPrice ? (
+                                    `$${Number(listing.askingPrice).toLocaleString()}`
+                                  ) : listing.price ? (
+                                    `$${Number(listing.price).toLocaleString()}`
+                                  ) : (
+                                    'Contact for Price'
+                                  )}
                                 </div>
                               </div>
                               <div className="bg-white/5 rounded-lg p-3">
@@ -551,7 +576,13 @@ export default function Marketplace() {
                                   Revenue
                                 </div>
                                 <div className="text-white font-bold">
-                                  ${(listing.annualRevenue || 0).toLocaleString()}/yr
+                                  {listing.annualRevenue ? (
+                                    `$${Number(listing.annualRevenue).toLocaleString()}/yr`
+                                  ) : listing.monthlyRevenue ? (
+                                    `$${Number(listing.monthlyRevenue).toLocaleString()}/mo`
+                                  ) : (
+                                    'N/A'
+                                  )}
                                 </div>
                               </div>
                             </div>

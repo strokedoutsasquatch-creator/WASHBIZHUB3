@@ -10055,6 +10055,49 @@ Submitted: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
     }
   });
 
+  // POST /api/upload/equipment-image - Upload equipment image
+  app.post("/api/upload/equipment-image", multerImageUpload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const file = req.file;
+      const fileExt = file.originalname.split('.').pop() || 'jpg';
+      const fileName = `equipment_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `.private/equipment/${fileName}`;
+
+      const objectStorageService = new ObjectStorageService();
+      const bucket = objectStorageService.getDefaultBucket();
+      
+      if (!bucket) {
+        return res.status(500).json({ error: "Object storage not configured" });
+      }
+
+      await bucket.file(filePath).save(file.buffer, {
+        metadata: {
+          contentType: file.mimetype,
+        },
+      });
+
+      const normalizedUrl = objectStorageService.normalizeObjectEntityPath(filePath);
+      
+      await objectStorageService.trySetObjectEntityAclPolicy(filePath, {
+        owner: 'system',
+        visibility: 'public',
+      });
+
+      res.json({ 
+        success: true, 
+        url: normalizedUrl,
+        filename: fileName
+      });
+    } catch (error: any) {
+      console.error("[Equipment Image Upload] Error:", error);
+      res.status(500).json({ error: error.message || "Upload failed" });
+    }
+  });
+
   // ==================== SUPPLY LISTINGS ====================
 
   // GET /api/supply-listings - List all supplies

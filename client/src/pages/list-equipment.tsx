@@ -32,19 +32,15 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { SEO } from "@/components/SEO";
 import {
   Wrench,
-  Plus,
-  ImagePlus,
-  Video,
-  Trash2,
   Check,
   ArrowRight,
-  Upload,
   DollarSign,
   MapPin,
   Phone,
   Mail,
   User,
 } from "lucide-react";
+import { SimpleMediaUpload } from "@/components/SimpleMediaUpload";
 
 const EQUIPMENT_CATEGORIES = [
   { value: "washers", label: "Commercial Washers" },
@@ -101,8 +97,6 @@ export default function ListEquipmentPage() {
   const [, navigate] = useLocation();
   const [images, setImages] = useState<string[]>([]);
   const [videos, setVideos] = useState<string[]>([]);
-  const [newImageUrl, setNewImageUrl] = useState("");
-  const [newVideoUrl, setNewVideoUrl] = useState("");
 
   const form = useForm<ListingFormData>({
     resolver: zodResolver(listingSchema),
