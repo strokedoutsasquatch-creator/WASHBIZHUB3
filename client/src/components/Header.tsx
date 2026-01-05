@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { 
   LogIn, LogOut, User, ChevronDown, Settings as SettingsIcon, 
   Search, Calculator, LayoutDashboard, DollarSign, Building2, 
-  Users, Bell, Bookmark, FileText, BookOpen, Wrench, Phone
+  Users, Bell, Bookmark, FileText, BookOpen, Wrench, Phone, MessageSquare
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -289,6 +289,36 @@ export function Header() {
                 >
                   <Users className="w-4 h-4" />
                   Directory
+                </span>
+              </Link>
+
+              {/* Forum */}
+              <Link href="/forum">
+                <span 
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                    isActive('/forum')
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  }`}
+                  data-testid="link-nav-forum"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Forum
+                </span>
+              </Link>
+
+              {/* Consultation - Larry Larsen */}
+              <Link href="/consultation">
+                <span 
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                    isActive('/consultation') || isActive('/larry-larsen')
+                      ? 'bg-[#C8A661]/10 text-[#C8A661]'
+                      : 'text-[#C8A661] hover:bg-[#C8A661]/10'
+                  }`}
+                  data-testid="link-nav-consultation"
+                >
+                  <Phone className="w-4 h-4" />
+                  Talk to Larry
                 </span>
               </Link>
 

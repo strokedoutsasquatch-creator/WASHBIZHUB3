@@ -264,16 +264,16 @@ export default function DirectoryPage() {
   return (
     <>
       <SEO
-        title="Vendor Directory | Equipment, Service & Supplies | WashBizHub"
-        description="Find verified laundromat equipment distributors, repair technicians, supplies, and business consultants. The trusted directory for the laundromat industry."
+        title="Laundromat Equipment & Service Directory | Find Vendors"
+        description="Find verified laundromat equipment distributors, repair technicians, parts suppliers, and business brokers. 200+ trusted vendors nationwide."
         canonicalUrl="/directory"
         ogType="website"
         keywords={[
-          "laundromat equipment",
-          "commercial laundry repair",
-          "laundry supplies",
-          "laundromat broker",
-          "laundry service provider",
+          "laundromat equipment dealers",
+          "commercial washer repair near me",
+          "laundry equipment suppliers",
+          "laundromat service technician",
+          "coin laundry parts supplier",
           "coin laundry equipment"
         ]}
         breadcrumbs={[

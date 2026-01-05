@@ -73,10 +73,18 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="WashBizHub | Laundromats For Sale, Location Analysis & Business Tools"
-        description="Find laundromats for sale, analyze any location with CLEANBI scoring, access funding options, and connect with industry experts. Trusted by 73,000+ professionals."
+        title="Laundromats for Sale | Buy, Sell & Analyze | WashBizHub"
+        description="Browse laundromats for sale nationwide. Use CLEANBI location scoring, access SBA funding, calculate ROI, and connect with 73,000+ industry professionals."
         canonicalUrl="/"
         ogType="website"
+        keywords={[
+          "laundromats for sale",
+          "buy laundromat",
+          "coin laundry for sale",
+          "laundromat valuation",
+          "laundromat location analysis",
+          "laundromat business for sale"
+        ]}
         structuredData={structuredData}
       />
 
