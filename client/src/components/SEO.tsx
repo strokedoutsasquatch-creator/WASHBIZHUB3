@@ -216,6 +216,7 @@ export function SEO({
     "description": "The #1 laundromat resource for owners, operators, brokers, investors, buyers, sellers, vendors. US & Global listings, CLEANBI analyzer, Chrome extension, valuations, competition analysis, courses, calculators, funding.",
     "sameAs": [
       "https://www.facebook.com/washbizhub1",
+      "https://www.facebook.com/groups/thelaundromat",
       "https://twitter.com/washbizhub",
       "https://www.linkedin.com/company/washbizhub"
     ],
