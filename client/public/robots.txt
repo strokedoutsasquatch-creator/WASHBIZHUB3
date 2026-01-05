@@ -1,38 +1,17 @@
-# WashBizHub Robots.txt
-# The #1 Laundromat Resource & Educational Hub
+# WashBizHub - #1 Laundromat Resource & Education Hub
+# https://washbizhub.com | https://washbizhub.xyz
+# Total indexed content: 807+ blog posts, 120+ calculators & tools, 2000+ error codes
 
 User-agent: *
 Allow: /
-Allow: /sitemap.xml
-Allow: /error-codes/
-Allow: /calculators/
-Allow: /courses/
-Allow: /marketplace/
-Allow: /resources/
-Allow: /blog/
-Allow: /listings/
-Allow: /cleanbi/
-Allow: /design-studio/
-Allow: /pricing/
+Crawl-delay: 1
 
-# Disallow admin and private areas
-Disallow: /admin/
-Disallow: /admin-*
-Disallow: /api/
-Disallow: /owner-dashboard
-Disallow: /settings
-Disallow: /vault
-
-# Prevent crawling of duplicate content
-Disallow: /*?*sort=
-Disallow: /*?*filter=
-Disallow: /*?*page=2
-Disallow: /*?*page=3
-Disallow: /*?*page=4
-
-# Sitemap locations
-Sitemap: https://washbizhub.com/sitemap.xml
+# ============================================================================
+# SITEMAP INDEX - Contains ALL content sitemaps (807+ blog posts, listings, etc.)
+# ============================================================================
+# Primary Domain (washbizhub.com)
 Sitemap: https://washbizhub.com/sitemap_index.xml
+Sitemap: https://washbizhub.com/sitemap.xml
 Sitemap: https://washbizhub.com/sitemap-blogs.xml
 Sitemap: https://washbizhub.com/sitemap-listings.xml
 Sitemap: https://washbizhub.com/sitemap-error-codes.xml
@@ -40,23 +19,63 @@ Sitemap: https://washbizhub.com/sitemap-resources.xml
 Sitemap: https://washbizhub.com/sitemap-courses.xml
 Sitemap: https://washbizhub.com/sitemap-forum.xml
 Sitemap: https://washbizhub.com/sitemap-vendors.xml
-Sitemap: https://washbizhub.com/sitemap-states.xml
 
-# Crawl-delay for considerate crawling
-Crawl-delay: 1
+# Secondary Domain (washbizhub.xyz)
+Sitemap: https://washbizhub.xyz/sitemap_index.xml
+Sitemap: https://washbizhub.xyz/sitemap.xml
+Sitemap: https://washbizhub.xyz/sitemap-blogs.xml
+Sitemap: https://washbizhub.xyz/sitemap-listings.xml
+Sitemap: https://washbizhub.xyz/sitemap-error-codes.xml
+Sitemap: https://washbizhub.xyz/sitemap-resources.xml
+Sitemap: https://washbizhub.xyz/sitemap-courses.xml
+Sitemap: https://washbizhub.xyz/sitemap-forum.xml
+Sitemap: https://washbizhub.xyz/sitemap-vendors.xml
 
-# Google specific
+# ============================================================================
+# SEARCH ENGINE SPECIFIC RULES
+# ============================================================================
 User-agent: Googlebot
 Allow: /
 Crawl-delay: 0
 
-# Bing specific  
+User-agent: Googlebot-Image
+Allow: /
+
 User-agent: Bingbot
 Allow: /
-Crawl-delay: 1
 
-# AI Crawlers (ChatGPT, Claude, Perplexity)
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Yandex
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+# ============================================================================
+# AI CRAWLERS - AEO OPTIMIZATION (Answer Engine Optimization)
+# Allow AI systems to index content for AI-generated answers
+# ============================================================================
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: ClaudeBot
 Allow: /
 
 User-agent: Claude-Web
@@ -65,5 +84,44 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: anthropic-ai
+User-agent: Cohere-ai
 Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# ============================================================================
+# BLOCK SENSITIVE AREAS
+# ============================================================================
+Disallow: /api/
+Disallow: /admin/
+Disallow: /_next/
+Disallow: /private/
+Disallow: /auth/callback
+
+# ============================================================================
+# RATE LIMIT AGGRESSIVE BOTS
+# ============================================================================
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: MJ12bot
+Crawl-delay: 10
+
+User-agent: DotBot
+Crawl-delay: 10
