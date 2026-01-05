@@ -258,6 +258,8 @@ export function PrimaryAnswer({
 }
 
 // ===== FAQ SECTION FOR SERP =====
+// NOTE: FAQPage schema should be added via SEO component's faqs prop (JSON-LD),
+// not duplicated here with microdata to avoid Google validation errors.
 
 export function FAQSection({ 
   faqs,
@@ -267,11 +269,7 @@ export function FAQSection({
   className?: string;
 }) {
   return (
-    <section 
-      className={`faq-section ${className}`}
-      itemScope 
-      itemType="https://schema.org/FAQPage"
-    >
+    <section className={`faq-section ${className}`}>
       <h2 className="text-2xl font-bold mb-6" style={{ fontFamily: 'Bebas Neue' }}>
         Frequently Asked Questions
       </h2>
@@ -279,25 +277,14 @@ export function FAQSection({
         {faqs.map((faq, index) => (
           <div 
             key={index}
-            itemScope 
-            itemType="https://schema.org/Question"
             className="border border-border/50 rounded-lg p-4 bg-card/50"
           >
-            <h3 
-              itemProp="name" 
-              className="font-semibold text-lg mb-2"
-            >
+            <h3 className="font-semibold text-lg mb-2">
               {faq.question}
             </h3>
-            <div 
-              itemProp="acceptedAnswer" 
-              itemScope 
-              itemType="https://schema.org/Answer"
-            >
-              <p itemProp="text" className="text-muted-foreground">
-                {faq.answer}
-              </p>
-            </div>
+            <p className="text-muted-foreground">
+              {faq.answer}
+            </p>
           </div>
         ))}
       </div>

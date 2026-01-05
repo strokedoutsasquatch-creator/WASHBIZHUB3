@@ -3,6 +3,11 @@
  * 
  * Visible FAQ section for pages with schema.org markup built-in.
  * Improves both UX and SEO (AEO).
+ * 
+ * IMPORTANT: This component outputs Questions with microdata but does NOT
+ * wrap them in FAQPage schema. The FAQPage schema should be added via
+ * the SEO component's faqs prop to avoid duplicate FAQPage declarations
+ * which cause Google Search Console validation errors.
  */
 
 import { memo, useState } from 'react';
@@ -41,8 +46,6 @@ export const FAQDisplay = memo(function FAQDisplay({
     return (
       <section 
         className={`py-8 ${className}`}
-        itemScope 
-        itemType="https://schema.org/FAQPage"
         data-testid="faq-section-grid"
       >
         {title && (
@@ -65,29 +68,14 @@ export const FAQDisplay = memo(function FAQDisplay({
             <div 
               key={index}
               className="bg-card border rounded-lg p-5"
-              itemScope 
-              itemProp="mainEntity" 
-              itemType="https://schema.org/Question"
             >
-              <h3 
-                className="font-semibold text-foreground mb-2 flex items-start gap-2"
-                itemProp="name"
-              >
+              <h3 className="font-semibold text-foreground mb-2 flex items-start gap-2">
                 <MessageCircleQuestion className="w-5 h-5 text-[#C8A661] flex-shrink-0 mt-0.5" />
                 {faq.question}
               </h3>
-              <div 
-                itemScope 
-                itemProp="acceptedAnswer" 
-                itemType="https://schema.org/Answer"
-              >
-                <p 
-                  className="text-sm text-muted-foreground pl-7"
-                  itemProp="text"
-                >
-                  {faq.answer}
-                </p>
-              </div>
+              <p className="text-sm text-muted-foreground pl-7">
+                {faq.answer}
+              </p>
             </div>
           ))}
         </div>
@@ -99,8 +87,6 @@ export const FAQDisplay = memo(function FAQDisplay({
     return (
       <section 
         className={`py-8 ${className}`}
-        itemScope 
-        itemType="https://schema.org/FAQPage"
         data-testid="faq-section-list"
       >
         {title && (
@@ -120,28 +106,13 @@ export const FAQDisplay = memo(function FAQDisplay({
             <div 
               key={index}
               className="border-b pb-4 last:border-b-0"
-              itemScope 
-              itemProp="mainEntity" 
-              itemType="https://schema.org/Question"
             >
-              <h3 
-                className="font-semibold text-foreground mb-2"
-                itemProp="name"
-              >
+              <h3 className="font-semibold text-foreground mb-2">
                 {faq.question}
               </h3>
-              <div 
-                itemScope 
-                itemProp="acceptedAnswer" 
-                itemType="https://schema.org/Answer"
-              >
-                <p 
-                  className="text-sm text-muted-foreground"
-                  itemProp="text"
-                >
-                  {faq.answer}
-                </p>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                {faq.answer}
+              </p>
             </div>
           ))}
         </div>
@@ -153,8 +124,6 @@ export const FAQDisplay = memo(function FAQDisplay({
   return (
     <section 
       className={`py-8 ${className}`}
-      itemScope 
-      itemType="https://schema.org/FAQPage"
       data-testid="faq-section-accordion"
     >
       {title && (
@@ -174,9 +143,6 @@ export const FAQDisplay = memo(function FAQDisplay({
           <div 
             key={index}
             className="border rounded-lg overflow-hidden"
-            itemScope 
-            itemProp="mainEntity" 
-            itemType="https://schema.org/Question"
           >
             <button
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/50 transition-colors"
@@ -184,10 +150,7 @@ export const FAQDisplay = memo(function FAQDisplay({
               aria-expanded={openIndex === index}
               data-testid={`faq-toggle-${index}`}
             >
-              <span 
-                className="font-medium text-foreground pr-4"
-                itemProp="name"
-              >
+              <span className="font-medium text-foreground pr-4">
                 {faq.question}
               </span>
               <ChevronDown 
@@ -203,14 +166,8 @@ export const FAQDisplay = memo(function FAQDisplay({
                 "transition-all duration-200 overflow-hidden",
                 openIndex === index ? "max-h-96" : "max-h-0"
               )}
-              itemScope 
-              itemProp="acceptedAnswer" 
-              itemType="https://schema.org/Answer"
             >
-              <p 
-                className="px-4 pb-4 text-sm text-muted-foreground"
-                itemProp="text"
-              >
+              <p className="px-4 pb-4 text-sm text-muted-foreground">
                 {faq.answer}
               </p>
             </div>
