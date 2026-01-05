@@ -1,0 +1,40 @@
+1. Visual Integration & Premium Branding
+The platform must look like a high-end investment terminal to command professional trust.
+
+Hero Upgrade: Use big_dexter_laundromat as the primary background for the homepage with an obsidian-glass overlay for clear text contrast.
+
+Asset Distribution: Spread high-resolution action shots (e.g., dexter_laundromat_corner_pic) across the CLEANBI Explorer and Business Calculators to replace generic placeholders.
+
+Brand Consistency: Maintain the "Obsidian Glass" theme with gold accents consistently across every sub-page to establish a premium brand identity.
+
+2. AAdvantage Equipment Pillar
+This is your high-conversion engine for equipment and financing.
+
+Custom Landing Page: Build a dedicated /aadvantage-dexter-equipment page featuring the AAdvantage marketing materials.
+
+Lead Capture: Implement a custom inquiry form that routes high-intent leads directly to consult@washbizhub.com.
+
+SEO Focus: Use the slug /aadvantage-dexter-equipment with a 70-character title: "AAdvantage Dexter Equipment | Laundromat Financing & Sales" and a 160-character meta description.
+
+3. Authority & Trust (EEAT)
+Position the platform as the union of big data and veteran industry experience.
+
+Laundromat Larry Consultation: Restore the Expert Consultation section prominently. All inquiries must use a detailed due-diligence form to filter for quality leads.
+
+Community Integration: Bring the Forum back to the main header navigation to drive long-tail keyword traffic and user engagement.
+
+Author Profiles: Ensure Larry Larsen's bio, highlighting his 40+ years of experience, is linked to every blog post and report for Google "Experience" signals.
+
+4. Technical SEO & Performance
+Every page must be "Optimal Everywhere" to outrank older directories.
+
+Manual Meta Audits: Override generic metadata on all 50+ Calculators and Blog posts with specific, high-intent keyphrases.
+
+Indexing Strategy: Manually generate and submit specialized sitemaps for the Vendor Directory and News & Insights to Google Search Console.
+
+Speed Optimization: Refactor route loading and image serving to ensure "blazing fast" performance, a critical ranking factor for 2026.
+
+5. Production Readiness
+Verified Admin Access: Ensure nick@washbizhub.com and larry@washbizhub.com have full admin privileges within the Hostinger dashboard.
+
+Stripe Alignment: Verify every pricing tier is correctly mapped to live Stripe Product IDs for immediate revenue generation.
