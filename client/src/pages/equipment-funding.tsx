@@ -9,7 +9,7 @@ import {
   BadgeCheck, Award, Users, Calculator, FileText
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import dexterImage from "@assets/big_dexter_laundromat.png";
+import dexterImage from "@assets/Dexter-Newport_Laundry_1764784750639.png";
 
 const AFFILIATE_LINK = "https://go.mypartner.io/business-financing/?ref=001Qk00000KW1FBIA1";
 
