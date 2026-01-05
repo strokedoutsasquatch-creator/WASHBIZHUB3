@@ -5644,16 +5644,36 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
         return res.status(403).json({ message: "Forbidden - you can only add media to your own listings" });
       }
 
+      const { type, url, title, sortOrder, requiresNDA, platform, videoId, originalUrl } = req.body;
+      
+      // Handle video embeds (YouTube/Vimeo) - don't normalize external URLs
+      if (type === 'video_embed') {
+        // Validate that it's a proper embed URL
+        if (!url.includes('youtube.com/embed') && !url.includes('player.vimeo.com')) {
+          return res.status(400).json({ message: "Invalid video embed URL" });
+        }
+        
+        const media = await storage.createListingMedia({
+          listingId: req.params.id,
+          type: 'video_embed',
+          url,
+          title: title || `${platform === 'vimeo' ? 'Vimeo' : 'YouTube'} Video`,
+          sortOrder: sortOrder || 0,
+          requiresNDA: requiresNDA || false,
+        });
+        
+        return res.json(media);
+      }
+
+      // For uploaded files, normalize URL and set ACL
       const validated = insertListingMediaSchema.parse({
         ...req.body,
         listingId: req.params.id,
       });
 
-      // Normalize the URL to use our /objects/ path
       const objectStorageService = new ObjectStorageService();
       const normalizedUrl = objectStorageService.normalizeObjectEntityPath(validated.url);
       
-      // Set ACL policy for the uploaded media
       await objectStorageService.trySetObjectEntityAclPolicy(validated.url, {
         owner: currentUser.userId,
         visibility: validated.requiresNDA ? "private" : "public",
