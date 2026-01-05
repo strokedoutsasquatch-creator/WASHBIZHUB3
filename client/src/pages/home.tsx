@@ -172,7 +172,7 @@ export default function Home() {
                 </div>
                 <div className="hidden sm:block w-px bg-white/20" />
                 <div data-testid="stat-funding">
-                  <div className="text-3xl font-bold text-[#C8A661]">$750K+</div>
+                  <div className="text-3xl font-bold text-[#C8A661]">$1M+</div>
                   <div className="text-sm text-gray-400">Funding Available</div>
                 </div>
               </div>
@@ -312,7 +312,7 @@ export default function Home() {
                         <h3 className="text-lg font-bold text-foreground group-hover:text-[#C8A661] transition-colors">
                           Funding Partners
                         </h3>
-                        <p className="text-sm text-muted-foreground">Up to $750K available</p>
+                        <p className="text-sm text-muted-foreground">Up to $1M+ available</p>
                       </div>
                     </div>
                     <p className="text-muted-foreground text-sm mb-4">

@@ -180,14 +180,13 @@ export function Header() {
               {/* CLEANBI */}
               <Link href="/cleanbi-explorer">
                 <span 
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
                     isActive('/cleanbi-explorer')
                       ? 'bg-[#C8A661]/10 text-[#C8A661]'
                       : 'text-[#C8A661] hover:bg-[#C8A661]/10'
                   }`}
                   data-testid="link-nav-cleanbi"
                 >
-                  <Search className="w-4 h-4" />
                   CLEANBI
                 </span>
               </Link>
@@ -195,14 +194,13 @@ export function Header() {
               {/* Marketplace */}
               <Link href="/laundromat-listings">
                 <span 
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/laundromat-listings') || isActive('/listings')
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                   data-testid="link-nav-marketplace"
                 >
-                  <Building2 className="w-4 h-4" />
                   Marketplace
                 </span>
               </Link>
@@ -212,14 +210,13 @@ export function Header() {
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger 
-                      className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium ${
+                      className={`px-3 py-2 text-sm font-medium ${
                         isActive('/funding') || isActive('/equipment-funding') || isActive('/funding-wizard')
                           ? 'text-foreground'
                           : 'text-muted-foreground'
                       }`}
                       data-testid="button-nav-funding"
                     >
-                      <DollarSign className="w-4 h-4" />
                       Funding
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
@@ -268,14 +265,13 @@ export function Header() {
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger 
-                      className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium ${
+                      className={`px-3 py-2 text-sm font-medium ${
                         isActive('/calculators') || isActive('/valuation-calculator')
                           ? 'text-foreground'
                           : 'text-muted-foreground'
                       }`}
                       data-testid="button-nav-calculators"
                     >
-                      <Calculator className="w-4 h-4" />
                       Calculators
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
@@ -319,17 +315,68 @@ export function Header() {
                 </NavigationMenuList>
               </NavigationMenu>
 
+              {/* Start a Business Dropdown */}
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger 
+                      className={`px-3 py-2 text-sm font-semibold ${
+                        isActive('/get-started') || isActive('/aadvantage-equipment')
+                          ? 'text-[#C8A661]'
+                          : 'text-[#C8A661]'
+                      }`}
+                      data-testid="button-nav-start-business"
+                    >
+                      Start a Business
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[320px] p-4">
+                        <div className="mb-3">
+                          <h4 className="text-sm font-semibold text-foreground">Get Into The Business</h4>
+                          <p className="text-xs text-muted-foreground">Everything to start your laundromat journey</p>
+                        </div>
+                        <div className="space-y-1">
+                          <Link href="/get-started">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-start-consultation">
+                              <div>
+                                <p className="text-sm font-medium">Free Consultation</p>
+                                <p className="text-xs text-muted-foreground">Talk to our experts today</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/aadvantage-equipment">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-start-aadvantage">
+                              <div>
+                                <p className="text-sm font-medium">AAdvantage Equipment</p>
+                                <p className="text-xs text-muted-foreground">Nationwide commercial laundry</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/for-buyers">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-start-buyers">
+                              <div>
+                                <p className="text-sm font-medium">Buyer's Guide</p>
+                                <p className="text-xs text-muted-foreground">Complete toolkit for buyers</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
+
               {/* Directory */}
               <Link href="/directory">
                 <span 
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/directory')
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                   data-testid="link-nav-directory"
                 >
-                  <Users className="w-4 h-4" />
                   Directory
                 </span>
               </Link>
@@ -337,14 +384,13 @@ export function Header() {
               {/* Forum */}
               <Link href="/forum">
                 <span 
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/forum')
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                   data-testid="link-nav-forum"
                 >
-                  <MessageSquare className="w-4 h-4" />
                   Forum
                 </span>
               </Link>
@@ -352,14 +398,13 @@ export function Header() {
               {/* Consultation - Larry Larsen */}
               <Link href="/consultation">
                 <span 
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/consultation') || isActive('/larry-larsen')
                       ? 'bg-[#C8A661]/10 text-[#C8A661]'
                       : 'text-[#C8A661] hover:bg-[#C8A661]/10'
                   }`}
                   data-testid="link-nav-consultation"
                 >
-                  <Phone className="w-4 h-4" />
                   Talk to Larry
                 </span>
               </Link>
@@ -369,14 +414,13 @@ export function Header() {
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger 
-                      className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium ${
+                      className={`px-3 py-2 text-sm font-medium ${
                         isActive('/blog') || isActive('/courses') || isActive('/resources')
                           ? 'text-foreground'
                           : 'text-muted-foreground'
                       }`}
                       data-testid="button-nav-resources"
                     >
-                      <BookOpen className="w-4 h-4" />
                       Resources
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>

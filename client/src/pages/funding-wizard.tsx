@@ -367,7 +367,7 @@ export default function FundingWizard() {
               {formData.businessStage === "startup" && (
                 <p className="mt-2 text-sm text-gray-400 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500" />
-                  No business history? We have startup-friendly options up to $750K combined!
+                  No business history? We have startup-friendly options up to $1M+ combined!
                 </p>
               )}
             </div>

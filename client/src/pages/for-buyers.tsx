@@ -39,7 +39,7 @@ const buyerTools = [
     icon: DollarSign,
     title: "Funding Hub",
     description: "Connect with pre-vetted lenders. SBA loans, equipment financing, investor matching.",
-    features: ["SBA 7(a) & 504", "Equipment financing", "Up to $750K available", "24-48hr approvals"],
+    features: ["SBA 7(a) & 504", "Equipment financing", "Up to $1M+ available", "24-48hr approvals"],
     link: "/startup-funding",
     cta: "Explore Funding"
   },
@@ -122,7 +122,7 @@ export default function ForBuyers() {
                 <div className="text-sm text-gray-400">States Covered</div>
               </div>
               <div>
-                <div className="text-2xl md:text-3xl font-bold text-[#C8A661]">$750K</div>
+                <div className="text-2xl md:text-3xl font-bold text-[#C8A661]">$1M+</div>
                 <div className="text-sm text-gray-400">Funding Available</div>
               </div>
               <div>
