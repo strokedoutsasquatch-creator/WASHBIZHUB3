@@ -548,7 +548,7 @@ Run these checks before you ever sign a lease.
 
 ### Figure 3.1: CLEANBI Score Breakdown
 
-![CLEANBI Score Breakdown](attached_assets/generated_images/cleanbi_scoring_bar_chart.png)
+![CLEANBI Score Breakdown](attached_assets/generated_images/cleanbi_score_components_chart.png)
 
 *The CLEANBI Scoring System evaluates locations on a 0-100 scale using 8 weighted components.*
 
@@ -1701,7 +1701,7 @@ Lint is the #1 fire risk in any laundry facility. It's highly combustible and ac
 
 ### Figure 12.1: Lint Accumulation Danger Zones
 
-![Dryer Lint Danger Zones](attached_assets/generated_images/dryer_lint_danger_zones_diagram.png)
+![Dryer Lint Danger Zones](attached_assets/generated_images/dryer_lint_zones_diagram.png)
 
 *Critical areas where lint accumulates and cleaning frequencies required.*
 
