@@ -145,6 +145,8 @@ You're not just washing clothes - you're building something that lasts.
 - Appendix I: Lease Red Flags - Larry's 50 Traps to Avoid
 - Appendix J: Industry Resources & Associations
 - Appendix K: First-Time Buyer Q&A
+- Appendix L: AI and IoT Implementation Guide
+- Appendix M: 2026 Industry Trend Report
 
 ### Back Matter
 - Epilogue: The Legacy Load
@@ -187,6 +189,31 @@ You're not just washing clothes - you're building something that lasts.
 ### Appendix D: Water Bill Analysis Tutorial
 - **Figure D.1:** Water Bill Analysis Flowchart
 - **Figure D.2:** Water Usage by Machine Type
+
+### Chapter 18: The AI Revolution in Laundromats
+- **Figure 18.1:** AI-Integrated Smart Laundromat
+
+### Chapter 19: Sustainability and Green Operations
+- **Figure 19.1:** Eco-Friendly Sustainable Laundromat
+
+### Chapter 20: Hybrid Business Models and Delivery Services
+- **Figure 20.1:** Robot-Assisted Laundry Delivery Hub
+
+### Appendix M: 2026 Industry Trend Report
+- **Figure M.1:** Industry Revenue Projection Chart (2024-2030)
+
+---
+
+## KDP Image Specifications
+
+*All images in this book are formatted to KDP print standards:*
+
+| Image Type | Dimensions | Resolution | Format |
+|------------|------------|------------|--------|
+| Full-page figures | 6.5" x 9" | 300 DPI | PNG/JPEG |
+| Half-page figures | 6.5" x 4.5" | 300 DPI | PNG/JPEG |
+| Charts/diagrams | 6" x 4" | 300 DPI | PNG |
+| Floor plans | 6.5" x 5" | 300 DPI | PNG |
 
 ---
 
