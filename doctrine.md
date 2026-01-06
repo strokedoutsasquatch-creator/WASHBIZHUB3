@@ -655,7 +655,7 @@ Run these checks before you ever sign a lease.
 
 ### The CLEANBI Score
 
-The **CLEANBI Score** evaluates any location on a 0-100 scale using 17 weighted factors.
+The **CLEANBI Score** evaluates any location on a 0-100 scale using 8 weighted components.
 
 **CLEANBI Score Breakdown:**
 
