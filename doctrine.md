@@ -1,4 +1,40 @@
+<!--
+================================================================================
+KDP FORMATTING SPECIFICATIONS
+================================================================================
+Trim Size: 7" x 10" (Industry Standard for Business Books)
+Page Count: ~450 pages (estimated)
+Margins: 0.625" inside (gutter), 0.5" outside, 0.5" top, 0.75" bottom
+Bleed: 0.125" on all sides for full-page images
+
+IMAGE REQUIREMENTS:
+- All images: 300 DPI minimum, RGB color mode
+- Full-page images: 2100 x 3000 pixels at 300 DPI
+- Half-page images: 2100 x 1500 pixels at 300 DPI
+- Format: JPEG or PNG (no transparency)
+
+TABLE REQUIREMENTS:
+- Border thickness: 0.75pt minimum
+- Cell padding: 6pt
+- Keep tables within margin safety zone (0.25" from trim)
+- Avoid tables spanning page breaks when possible
+
+TYPOGRAPHY:
+- Body text: 11pt serif (Garamond, Georgia, or similar)
+- Headings: 14-18pt bold
+- Captions: 9pt italic
+- Page numbers: 10pt, bottom center
+
+EXPORT:
+- Export as PDF with embedded fonts
+- No crop marks in final file
+- Flatten all layers
+================================================================================
+-->
+
 # THE LAUNDROMAT DOCTRINE
+
+<div style="page-break-after: always;"></div>
 
 ---
 
@@ -19,6 +55,8 @@
 ---
 
 *Apply this, wash away the BS, build wealth.*
+
+<div style="page-break-after: always;"></div>
 
 ---
 
