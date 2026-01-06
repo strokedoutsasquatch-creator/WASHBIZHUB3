@@ -2422,7 +2422,7 @@ Consider pursuing:
 
 *Expanding beyond four walls with pickup/delivery, wash-dry-fold, and multi-service integration*
 
-![Robot-Assisted Laundry Delivery Hub](attached_assets/generated_images/robot-assisted_laundry_delivery_hub.png)
+![Robot-Assisted Laundry Delivery Hub](attached_assets/Hybrid_Business_Models_and_Delivery_Services_1767679367603.png)
 
 *Figure 20.1: A modern laundromat with integrated delivery operations showing a robotic assistant handling folded laundry, organized delivery bags, digital route optimization screens, and a professional wash-dry-fold station.*
 
