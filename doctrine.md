@@ -623,7 +623,7 @@ Run these checks before you ever sign a lease.
 
 ![CLEANBI Score Components](attached_assets/generated_images/cleanbi_score_components_final.png)
 
-*The CLEANBI Scoring System evaluates locations on a 0-100 scale using 8 weighted components.*
+*The CLEANBI Scoring System evaluates locations on a 0-100 scale using 7 weighted categories.*
 
 ---
 
@@ -655,20 +655,19 @@ Run these checks before you ever sign a lease.
 
 ### The CLEANBI Score
 
-The **CLEANBI Score** evaluates any location on a 0-100 scale using 8 weighted components.
+The **CLEANBI Score** evaluates any location on a 0-100 scale using 7 weighted categories.
 
 **CLEANBI Score Breakdown:**
 
-| Component | Weight | What It Measures |
-|-----------|--------|------------------|
-| Rent Ratio | 15% | Monthly rent ÷ projected revenue |
-| Turn Count | 20% | Expected turns per day based on density |
-| Parking Capacity | 10% | Spaces per washer |
-| Income Fit | 15% | Demographics match to laundromat sweet spot |
-| Utility Load | 10% | Expected utility costs vs. market average |
-| Competition Radius | 15% | Quality and proximity of competitors |
-| Demographic Match | 10% | Renter %, family size, population trend |
-| EBITDA Margin | 5% | Projected profitability |
+| Category | Weight | What It Measures |
+|----------|--------|------------------|
+| Customer | 20% | Population density, median income, renter percentage |
+| Location | 18% | Walk score, transit access, visibility from road |
+| Equipment | 15% | Market capacity, efficiency potential, mix optimization |
+| Numbers | 15% | Revenue potential, cost efficiency, ROI outlook |
+| Adaptability | 12% | Service diversification, market gaps, growth room |
+| Brand | 10% | Review ratings, online presence, local reputation |
+| Intelligence | 10% | Competition density, market saturation, positioning |
 
 **Score Interpretation:**
 
