@@ -3350,6 +3350,38 @@ The Midwest offers unique advantages for operators willing to take a long-term a
 - *Slower technology adoption*: Position as the modern alternative to dated competitors
 - *Smaller deal sizes*: Focus on multi-store acquisition to build scale
 
+### International Operators Guide
+
+While this book focuses primarily on the U.S. market, laundromat fundamentals translate globally with regional adaptations:
+
+| Region | Key Considerations | Opportunity Level |
+|--------|-------------------|-------------------|
+| **Canada** | Similar model to U.S., higher utility costs, bilingual signage in Quebec | High |
+| **UK/Ireland** | Smaller store formats, coin-op declining, card-dominant market | Medium |
+| **Australia/NZ** | Growing market, emphasis on eco-friendly, higher labor costs | High |
+| **Western Europe** | Dense urban locations, strong sustainability mandates, shorter leases | Medium |
+| **Latin America** | Emerging middle class, cash-heavy, security considerations | Growing |
+| **Southeast Asia** | Rapid urbanization, price-sensitive, mobile payment adoption | High Growth |
+
+**Universal Principles That Apply Everywhere:**
+1. Location density and demographics drive revenue
+2. Equipment efficiency directly impacts profitability
+3. Customer experience differentiates from competition
+4. Lease terms determine long-term viability
+5. Technology adoption increases operational efficiency
+
+**Region-Specific Adaptations:**
+- **Europe**: Smaller footprints (500-1,500 sq ft typical), focus on speed and convenience
+- **Asia-Pacific**: 24/7 operation expected, mobile-first payment systems
+- **Latin America**: Security features essential, cash handling protocols, family-operated models
+- **Middle East**: Gender-separated facilities in some markets, premium positioning
+
+**Currency and Financing Considerations:**
+- PPP (Purchasing Power Parity) affects equipment costs significantly
+- Local financing often more accessible than U.S.-based lenders
+- Equipment import duties can add 15-40% to costs in some regions
+- Consider local equipment manufacturers (Primus in Belgium, IPSO, Electrolux)
+
 ### Investment Outlook
 
 **Acquisition Multiples (2026):**
@@ -3361,6 +3393,72 @@ The Midwest offers unique advantages for operators willing to take a long-term a
 - Urban locations: $400,000-$800,000
 - Suburban locations: $300,000-$600,000
 - Equipment-only retool: $150,000-$400,000
+
+### Financial Case Studies
+
+**Case Study 1: The Turnaround** (Midwest, 2024)
+
+| Metric | Before | After 18 Months | Change |
+|--------|--------|-----------------|--------|
+| Purchase Price | $180,000 | — | 2.0x SDE |
+| Monthly Revenue | $12,000 | $22,000 | +83% |
+| Operating Expenses | $8,500 | $11,000 | +29% |
+| Net Operating Income | $3,500 | $11,000 | +214% |
+| Store Valuation | $180,000 | $450,000 | +150% |
+
+*Key actions: Retooled with efficient equipment ($95K), added WDF service, implemented mobile payments, extended hours.*
+
+**Case Study 2: The New Build** (Texas Suburb, 2023)
+
+| Phase | Investment | Timeline |
+|-------|------------|----------|
+| Lease & buildout | $185,000 | Months 1-4 |
+| Equipment (new) | $320,000 | Month 4-5 |
+| Working capital | $45,000 | Ongoing |
+| **Total Investment** | **$550,000** | |
+
+| Year | Revenue | NOI | Cash-on-Cash Return |
+|------|---------|-----|---------------------|
+| Year 1 | $285,000 | $72,000 | 13.1% |
+| Year 2 | $340,000 | $102,000 | 18.5% |
+| Year 3 | $385,000 | $128,000 | 23.3% |
+
+*Break-even: Month 14. Full ROI projected: Year 5.*
+
+**Case Study 3: The Multi-Store Portfolio** (Southeast, 2022-2025)
+
+| Store | Acquisition | Current NOI | Multiple Paid |
+|-------|-------------|-------------|---------------|
+| Store 1 | $210,000 | $68,000 | 3.1x |
+| Store 2 | $165,000 | $52,000 | 3.2x |
+| Store 3 | $195,000 | $71,000 | 2.7x |
+| **Portfolio** | **$570,000** | **$191,000** | **3.0x avg** |
+
+*Synergies achieved: Shared manager (-$24K/yr), bulk supply purchasing (-$8K/yr), consolidated marketing (-$6K/yr). Total synergy savings: $38,000/year.*
+
+### Financial Modeling Framework
+
+**5-Year Pro Forma Template:**
+
+| Year | Revenue | COGS (20%) | Labor (15%) | Rent (22%) | Utilities (12%) | Other (8%) | NOI (23%) |
+|------|---------|-----------|-------------|-----------|----------------|------------|-----------|
+| 1 | $250,000 | $50,000 | $37,500 | $55,000 | $30,000 | $20,000 | $57,500 |
+| 2 | $275,000 | $55,000 | $41,250 | $56,650 | $31,500 | $22,000 | $68,600 |
+| 3 | $300,000 | $60,000 | $45,000 | $58,350 | $33,000 | $24,000 | $79,650 |
+| 4 | $320,000 | $64,000 | $48,000 | $60,100 | $34,500 | $25,600 | $87,800 |
+| 5 | $340,000 | $68,000 | $51,000 | $61,900 | $36,000 | $27,200 | $95,900 |
+
+*Assumptions: 10% Year 1-2 growth, 8% Year 3-5, 3% annual rent escalation, stable expense ratios.*
+
+**Key Ratios to Track:**
+
+| Ratio | Target | Red Flag |
+|-------|--------|----------|
+| Rent-to-Revenue | <25% | >30% |
+| Labor-to-Revenue | <18% | >22% |
+| Utility-to-Revenue | <15% | >18% |
+| NOI Margin | >20% | <15% |
+| Debt Service Coverage | >1.25x | <1.0x |
 
 ### Technology Adoption Rates
 
