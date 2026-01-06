@@ -548,9 +548,9 @@ Run these checks before you ever sign a lease.
 
 ### Figure 3.1: CLEANBI Score Breakdown
 
-![CLEANBI Score Breakdown](attached_assets/generated_images/simple_bar_chart_no_labels.png)
+![CLEANBI Score Breakdown](attached_assets/generated_images/cleanbi_professional_bar_chart.png)
 
-*Figure 3.1: CLEANBI Score Components (from top to bottom): Turn Count/Traffic (20%), Rent Ratio (15%), Income Fit (15%), Competition (15%), Parking (10%), Visibility (10%), Utilities (10%), Demographics (5%). Each bar represents the weight that component carries in the overall 0-100 location score.*
+*The CLEANBI Scoring System evaluates locations on a 0-100 scale using 8 weighted components: Turn Count (20%), Rent Ratio (15%), Income Fit (15%), Competition (15%), Parking (10%), Visibility (10%), Utilities (10%), and Demographics (5%).*
 
 ---
 
