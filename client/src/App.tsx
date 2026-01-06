@@ -419,6 +419,7 @@ const BrokerDashboard = lazy(() => import("@/pages/broker-dashboard"));
 const BrokerStorefront = lazy(() => import("@/pages/broker-storefront"));
 const BrokerStorefrontPage = lazy(() => import("@/pages/broker/[brokerId]"));
 const BrokerSignup = lazy(() => import("@/pages/broker-signup"));
+const BrokerPartners = lazy(() => import("@/pages/broker-partners"));
 const VendorDashboard = lazy(() => import("@/pages/vendor-dashboard"));
 const SellerDashboard = lazy(() => import("@/pages/seller-dashboard"));
 
@@ -1323,6 +1324,16 @@ function Router() {
       <Route path="/broker-signup">
         <Suspense fallback={<LoadingFallback />}>
           <BrokerSignup />
+        </Suspense>
+      </Route>
+      <Route path="/broker-partners">
+        <Suspense fallback={<LoadingFallback />}>
+          <BrokerPartners />
+        </Suspense>
+      </Route>
+      <Route path="/become-a-laundromat-broker">
+        <Suspense fallback={<LoadingFallback />}>
+          <BrokerPartners />
         </Suspense>
       </Route>
       <Route path="/vendor-dashboard">
