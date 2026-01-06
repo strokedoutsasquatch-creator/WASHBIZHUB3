@@ -40,9 +40,6 @@ import {
   Mail,
   User,
   ImagePlus,
-  Plus,
-  X,
-  Video,
 } from "lucide-react";
 import { SimpleMediaUpload } from "@/components/SimpleMediaUpload";
 
@@ -101,8 +98,6 @@ export default function ListEquipmentPage() {
   const [, navigate] = useLocation();
   const [images, setImages] = useState<string[]>([]);
   const [videos, setVideos] = useState<string[]>([]);
-  const [newImageUrl, setNewImageUrl] = useState("");
-  const [newVideoUrl, setNewVideoUrl] = useState("");
 
   const form = useForm<ListingFormData>({
     resolver: zodResolver(listingSchema),
@@ -152,28 +147,6 @@ export default function ListEquipmentPage() {
       });
     },
   });
-
-  const addImage = () => {
-    if (newImageUrl && !images.includes(newImageUrl)) {
-      setImages([...images, newImageUrl]);
-      setNewImageUrl("");
-    }
-  };
-
-  const removeImage = (url: string) => {
-    setImages(images.filter((img) => img !== url));
-  };
-
-  const addVideo = () => {
-    if (newVideoUrl && !videos.includes(newVideoUrl)) {
-      setVideos([...videos, newVideoUrl]);
-      setNewVideoUrl("");
-    }
-  };
-
-  const removeVideo = (url: string) => {
-    setVideos(videos.filter((vid) => vid !== url));
-  };
 
   const onSubmit = (data: ListingFormData) => {
     createMutation.mutate(data);
@@ -386,110 +359,24 @@ export default function ListEquipmentPage() {
                   </CardContent>
                 </Card>
 
-                {/* Media */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <ImagePlus className="w-5 h-5" />
-                      Photos & Videos
-                    </CardTitle>
-                    <CardDescription>
-                      Add images and videos to showcase your equipment
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {/* Images */}
-                    <div className="space-y-3">
-                      <Label>Images</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Paste image URL"
-                          value={newImageUrl}
-                          onChange={(e) => setNewImageUrl(e.target.value)}
-                          data-testid="input-image-url"
-                        />
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          onClick={addImage}
-                          data-testid="button-add-image"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      {images.length > 0 && (
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
-                          {images.map((url, idx) => (
-                            <div
-                              key={idx}
-                              className="relative group rounded-lg overflow-hidden border aspect-square"
-                            >
-                              <img
-                                src={url}
-                                alt={`Equipment ${idx + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => removeImage(url)}
-                                className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                                data-testid={`button-remove-image-${idx}`}
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Videos */}
-                    <div className="space-y-3">
-                      <Label className="flex items-center gap-2">
-                        <Video className="w-4 h-4" />
-                        Videos
-                      </Label>
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Paste YouTube or video URL"
-                          value={newVideoUrl}
-                          onChange={(e) => setNewVideoUrl(e.target.value)}
-                          data-testid="input-video-url"
-                        />
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          onClick={addVideo}
-                          data-testid="button-add-video"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      {videos.length > 0 && (
-                        <div className="space-y-2 mt-3">
-                          {videos.map((url, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center gap-2 p-2 bg-muted rounded-lg"
-                            >
-                              <Video className="w-4 h-4 text-muted-foreground" />
-                              <span className="flex-1 text-sm truncate">{url}</span>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => removeVideo(url)}
-                                data-testid={`button-remove-video-${idx}`}
-                              >
-                                <Trash2 className="w-4 h-4 text-red-500" />
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                {/* Media - File Upload with Drag & Drop */}
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <ImagePlus className="w-5 h-5" />
+                    Photos & Videos
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Upload images directly or paste URLs. Add YouTube/Vimeo videos to showcase your equipment.
+                  </p>
+                  <SimpleMediaUpload
+                    images={images}
+                    videos={videos}
+                    onImagesChange={setImages}
+                    onVideosChange={setVideos}
+                    maxImages={10}
+                    maxVideos={5}
+                  />
+                </div>
 
                 {/* Pricing */}
                 <Card>
