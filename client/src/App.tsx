@@ -93,7 +93,7 @@ const softwareApplicationSchema = {
   "description": "AI-powered laundromat location analysis tool that scores any address for laundromat viability using demographics, competition, foot traffic, and market data. Get instant insights for investment decisions.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web Browser",
-  "url": "https://washbizhub.com/cleanbi",
+  "url": "https://washbizhub.com/cleanbi-explorer",
   "featureList": [
     "Location viability scoring (0-100)",
     "Demographic analysis within radius",
@@ -203,7 +203,6 @@ import NotFound from "@/pages/not-found";
 // ============================================================================
 // LAZY IMPORTS - SEO pages (still indexable, but code-split)
 // ============================================================================
-const CleanBI = lazy(() => import("@/pages/cleanbi"));
 const CLEANBIMethodology = lazy(() => import("@/pages/cleanbi-methodology"));
 const DemoShowcase = lazy(() => import("@/pages/demo-showcase"));
 const Pricing = lazy(() => import("@/pages/pricing"));
@@ -297,7 +296,6 @@ const ROICalculatorAdvanced = lazy(() => import("@/pages/roi-calculator-advanced
 const ROICalculatorEnhanced = lazy(() => import("@/pages/roi-calculator-enhanced"));
 const ValuationCalculator = lazy(() => import("@/pages/valuation-calculator"));
 const TPDCalculator = lazy(() => import("@/pages/tpd-calculator"));
-const CLEANBICalculator = lazy(() => import("@/pages/cleanbi-calculator"));
 const LoanCalculator = lazy(() => import("@/pages/loan-calculator"));
 const UtilityCalculator = lazy(() => import("@/pages/utility-calculator"));
 const LaborCalculator = lazy(() => import("@/pages/labor-calculator"));
@@ -530,9 +528,6 @@ const OurPartnership = lazy(() => import("@/pages/our-partnership"));
 // Order Portal
 const LaundryOrderPortal = lazy(() => import("@/pages/laundry-order-portal"));
 
-// CLEANBI Auto
-const CleanbiAuto = lazy(() => import("@/pages/cleanbi-auto"));
-
 // Engagement & User Features
 const ScoreHistory = lazy(() => import("@/pages/score-history"));
 const ReferralProgram = lazy(() => import("@/pages/referral-program"));
@@ -614,8 +609,6 @@ function Router() {
     <Switch>
       {/* Static routes - essential for SEO */}
       <Route path="/" component={Home} />
-      <Route path="/cleanbi" component={CleanBI} />
-      <Route path="/cleanbi-tool" component={CleanBI} />
       <Route path="/cleanbi-explorer">
         <Suspense fallback={<FullPageLoadingFallback />}>
           <CleanBIExplorer />
@@ -982,13 +975,6 @@ function Router() {
         </Suspense>
       </Route>
 
-      {/* CLEANBI Auto */}
-      <Route path="/cleanbi-auto">
-        <Suspense fallback={<LoadingFallback />}>
-          <CleanbiAuto />
-        </Suspense>
-      </Route>
-
       {/* Engagement & User Features */}
       <Route path="/score-history">
         <Suspense fallback={<LoadingFallback />}>
@@ -1082,11 +1068,6 @@ function Router() {
       <Route path="/tpd-calculator">
         <Suspense fallback={<LoadingFallback />}>
           <TPDCalculator />
-        </Suspense>
-      </Route>
-      <Route path="/cleanbi-calculator">
-        <Suspense fallback={<LoadingFallback />}>
-          <CLEANBICalculator />
         </Suspense>
       </Route>
       <Route path="/loan-calculator">

@@ -484,7 +484,7 @@ export function Hero() {
                 )}
 
                 <div className="flex gap-3">
-                  <Link href="/cleanbi" className="flex-1">
+                  <Link href="/cleanbi-explorer" className="flex-1">
                     <Button className="w-full btn-premium-gold text-white" data-testid="button-full-report">
                       Get Full Report
                     </Button>

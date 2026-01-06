@@ -282,7 +282,7 @@ export default function SellYourLaundromat() {
                     <ArrowRight className="w-5 h-5" />
                   </Button>
                 </Link>
-                <Link href="/cleanbi">
+                <Link href="/cleanbi-explorer">
                   <Button size="lg" variant="outline" className="w-full sm:w-auto gap-2 text-lg px-8 py-6 border-slate-600 hover:bg-slate-800" data-testid="button-get-valuation">
                     Get Free Valuation First
                   </Button>

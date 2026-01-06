@@ -544,7 +544,7 @@ export default function AccountSubscription() {
                   <div className="text-center py-8">
                     <MapPin className="w-8 h-8 text-muted-foreground/50 mx-auto mb-2" />
                     <p className="text-sm text-muted-foreground">No analyses yet</p>
-                    <Link href="/cleanbi">
+                    <Link href="/cleanbi-explorer">
                       <Button variant="outline" size="sm" className="mt-3" data-testid="button-start-analyzing">
                         Start Analyzing Locations
                       </Button>

@@ -4,7 +4,7 @@ import {
   LogIn, LogOut, User, ChevronDown, Settings as SettingsIcon, 
   Search, Calculator, LayoutDashboard, DollarSign, Building2, 
   Users, Bell, Bookmark, FileText, BookOpen, Wrench, Phone, MessageSquare,
-  GraduationCap
+  GraduationCap, MapPin, BarChart3, Info, TrendingUp
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -177,19 +177,69 @@ export function Header() {
 
             {/* Main Navigation */}
             <nav className="hidden lg:flex items-center gap-1" role="navigation">
-              {/* CLEANBI */}
-              <Link href="/cleanbi-explorer">
-                <span 
-                  className={`px-3 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                    isActive('/cleanbi-explorer')
-                      ? 'bg-[#C8A661]/10 text-[#C8A661]'
-                      : 'text-[#C8A661] hover:bg-[#C8A661]/10'
-                  }`}
-                  data-testid="link-nav-cleanbi"
-                >
-                  CLEANBI
-                </span>
-              </Link>
+              {/* CLEANBI Dropdown */}
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger 
+                      className={`px-3 py-2 text-sm font-semibold ${
+                        isActive('/cleanbi-explorer') || isActive('/cleanbi-reports') || isActive('/cleanbi-methodology') || isActive('/cleanbi-market-report')
+                          ? 'text-[#C8A661]'
+                          : 'text-[#C8A661]'
+                      }`}
+                      data-testid="button-nav-cleanbi"
+                    >
+                      CLEANBI
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[340px] p-4">
+                        <div className="mb-3">
+                          <h4 className="text-sm font-semibold text-foreground">CLEANBI Location Intelligence</h4>
+                          <p className="text-xs text-muted-foreground">AI-powered location analysis</p>
+                        </div>
+                        <div className="space-y-1">
+                          <Link href="/cleanbi-explorer">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-cleanbi-explorer">
+                              <MapPin className="w-4 h-4 text-[#C8A661]" />
+                              <div>
+                                <p className="text-sm font-medium">CLEANBI Explorer</p>
+                                <p className="text-xs text-muted-foreground">Analyze any address instantly</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/cleanbi-reports">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-cleanbi-reports">
+                              <FileText className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Premium Reports</p>
+                                <p className="text-xs text-muted-foreground">Detailed analysis ($99-$499)</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/cleanbi-market-report">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-cleanbi-market">
+                              <TrendingUp className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Market Pulse</p>
+                                <p className="text-xs text-muted-foreground">Top cities for investment</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/cleanbi-methodology">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer border-t border-border/50 mt-2 pt-2" data-testid="link-cleanbi-methodology">
+                              <Info className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">How CLEANBI Works</p>
+                                <p className="text-xs text-muted-foreground">Our 7-category scoring system</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
 
               {/* Listings Dropdown */}
               <NavigationMenu>

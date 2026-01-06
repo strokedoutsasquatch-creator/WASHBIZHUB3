@@ -226,7 +226,7 @@ export default function BuyerDashboard() {
                   </DialogContent>
                 </Dialog>
                 
-                <Link href="/cleanbi">
+                <Link href="/cleanbi-explorer">
                   <Button variant="outline" className="w-full h-auto py-4 flex flex-col gap-2 border-[#0A1628]/20 hover:border-[#C8A661] hover:bg-[#C8A661]/5" data-testid="button-quick-cleanbi">
                     <BarChart3 className="h-5 w-5 text-[#0A1628]" />
                     <span className="text-sm font-medium">CLEANBI Analysis</span>

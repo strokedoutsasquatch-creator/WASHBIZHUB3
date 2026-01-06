@@ -84,7 +84,7 @@ export default function WhyWashBizHub() {
               through IoT, AI, and professional business intelligence.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link href="/cleanbi">
+              <Link href="/cleanbi-explorer">
                 <Button 
                   size="lg"
                   className="bg-primary text-primary-foreground hover-elevate active-elevate-2"
@@ -428,7 +428,7 @@ export default function WhyWashBizHub() {
               WashBizHub brings professional intelligence to the laundromat industry.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link href="/cleanbi">
+              <Link href="/cleanbi-explorer">
                 <Button 
                   size="lg"
                   className="bg-primary text-primary-foreground hover-elevate active-elevate-2"

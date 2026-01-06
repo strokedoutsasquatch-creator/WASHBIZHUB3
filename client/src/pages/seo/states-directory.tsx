@@ -149,7 +149,7 @@ export default function StatesDirectory() {
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Button size="lg" asChild>
-                <Link href="/cleanbi-auto">Get Free CLEANBI Score</Link>
+                <Link href="/cleanbi-explorer">Get Free CLEANBI Score</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
                 <Link href="/laundromat-listings">Browse All Listings</Link>

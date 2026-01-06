@@ -116,7 +116,7 @@ export default function StateLanding({ stateSlug }: StateLandingProps) {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild data-testid="button-cleanbi-analysis">
-                  <Link href="/cleanbi-auto">
+                  <Link href="/cleanbi-explorer">
                     <Sparkles className="w-5 h-5 mr-2" /> Free CLEANBI Analysis
                   </Link>
                 </Button>
@@ -270,7 +270,7 @@ export default function StateLanding({ stateSlug }: StateLandingProps) {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Button variant="outline" className="w-full justify-start" asChild>
-                    <Link href="/cleanbi-auto">
+                    <Link href="/cleanbi-explorer">
                       <Sparkles className="w-4 h-4 mr-2" /> CLEANBI Location Score
                     </Link>
                   </Button>

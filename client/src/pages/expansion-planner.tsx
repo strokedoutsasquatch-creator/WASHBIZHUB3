@@ -982,7 +982,7 @@ export default function ExpansionPlanner() {
               Need help with your expansion analysis?
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link href="/cleanbi">
+              <Link href="/cleanbi-explorer">
                 <Button variant="outline" data-testid="link-cleanbi">
                   <Globe className="w-4 h-4 mr-2" />
                   Single Location Analysis

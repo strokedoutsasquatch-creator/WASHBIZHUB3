@@ -612,7 +612,7 @@ export default function ProfilePage() {
                     </p>
                     {isOwnProfile && (
                       <Button asChild className="bg-[#C8A661] hover:bg-[#B8964F] text-[#0A1628]">
-                        <Link href="/cleanbi">Run Analysis</Link>
+                        <Link href="/cleanbi-explorer">Run Analysis</Link>
                       </Button>
                     )}
                   </div>

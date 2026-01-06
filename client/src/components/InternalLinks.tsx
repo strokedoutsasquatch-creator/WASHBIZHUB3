@@ -98,7 +98,7 @@ export function RelatedLinks({ title = "Related Resources", links, variant = "ca
 
 export const COMMON_INTERNAL_LINKS = {
   calculators: [
-    { href: "/cleanbi-auto", title: "CLEANBI Score Calculator", icon: "tool" as const, description: "Analyze any address for laundromat viability" },
+    { href: "/cleanbi-explorer", title: "CLEANBI Score Calculator", icon: "tool" as const, description: "Analyze any address for laundromat viability" },
     { href: "/valuation-calculator", title: "Valuation Calculator", icon: "calculator" as const, description: "Calculate your laundromat's worth" },
     { href: "/roi-calculator", title: "ROI Calculator", icon: "calculator" as const, description: "Project your investment returns" },
     { href: "/loan-calculator", title: "Loan Calculator", icon: "calculator" as const, description: "Calculate financing options" },
@@ -142,7 +142,7 @@ export function ContextualLinks({ category }: { category: "valuation" | "equipme
   const linkGroups: Record<string, InternalLink[]> = {
     valuation: [
       { href: "/valuation-calculator", title: "Calculate Your Laundromat's Value", icon: "calculator" },
-      { href: "/cleanbi-auto", title: "Get Location Score", icon: "tool" },
+      { href: "/cleanbi-explorer", title: "Get Location Score", icon: "tool" },
       { href: "/blog/how-to-value-a-laundromat", title: "Valuation Guide", icon: "article" },
     ],
     equipment: [
@@ -162,7 +162,7 @@ export function ContextualLinks({ category }: { category: "valuation" | "equipme
     ],
     buying: [
       { href: "/laundromats-for-sale", title: "Browse by State", icon: "location" },
-      { href: "/cleanbi-auto", title: "Analyze Locations", icon: "tool" },
+      { href: "/cleanbi-explorer", title: "Analyze Locations", icon: "tool" },
       { href: "/brokers", title: "Find a Broker", icon: "article" },
     ],
   };

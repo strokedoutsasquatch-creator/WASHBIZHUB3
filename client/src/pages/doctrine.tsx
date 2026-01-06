@@ -581,7 +581,7 @@ export default function DoctrinePage() {
               Start with the free tools or dive into the complete doctrine courses
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/cleanbi">
+              <Link href="/cleanbi-explorer">
                 <Button
                   size="lg"
                   className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-bold"

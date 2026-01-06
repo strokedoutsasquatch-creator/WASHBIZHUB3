@@ -104,7 +104,7 @@ const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
     icon: MapPin,
     color: "text-red-600",
     calculators: [
-      { id: "cleanbi", title: "CLEANBI Calculator", description: "17-factor location scoring", href: "/cleanbi-calculator", icon: MapPin, tier: "free", featured: true },
+      { id: "cleanbi", title: "CLEANBI Explorer", description: "7-category location scoring", href: "/cleanbi-explorer", icon: MapPin, tier: "free", featured: true },
       { id: "market-gap", title: "Market Gap Finder", description: "Find underserved markets", href: "/market-gap-finder", icon: Search, tier: "pro" },
       { id: "demographic", title: "Demographic Clusterer", description: "AI demographic analysis", href: "/demographic-clusterer", icon: Users, tier: "pro", new: true },
       { id: "expansion", title: "Expansion Scorecard", description: "Expansion feasibility analysis", href: "/expansion-feasibility-scorecard", icon: Target, tier: "business" },

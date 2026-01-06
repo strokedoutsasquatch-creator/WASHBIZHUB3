@@ -501,7 +501,7 @@ export default function LaundromatBiblePage() {
                             Marketing QR Codes
                           </Button>
                         </Link>
-                        <Link href="/cleanbi">
+                        <Link href="/cleanbi-explorer">
                           <Button variant="outline" size="sm" className="gap-2">
                             <MapPin className="w-4 h-4" />
                             Try CLEANBI

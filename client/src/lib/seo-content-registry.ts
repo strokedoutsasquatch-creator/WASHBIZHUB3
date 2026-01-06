@@ -263,7 +263,7 @@ export const PAGE_TAXONOMY: Record<string, ContentTaxonomy> = {
     category: "Tools",
     subcategory: "Location Intelligence",
     relatedTopics: ["site-selection", "market-analysis", "demographics"],
-    siblingPages: ["/cleanbi-auto", "/laundromat-listings", "/marketplace"]
+    siblingPages: ["/cleanbi-explorer", "/laundromat-listings", "/marketplace"]
   },
   "/marketplace": {
     category: "Marketplace",

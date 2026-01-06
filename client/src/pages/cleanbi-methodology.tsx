@@ -7,60 +7,92 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { 
   Calculator, Target, TrendingUp, Users, MapPin, Building2, 
   DollarSign, BarChart3, Shield, Award, CheckCircle, ArrowRight,
-  Scale, FileText, Lightbulb
+  Scale, FileText, Lightbulb, Star, Brain, Zap
 } from "lucide-react";
 
-const scoringFactors = [
+const scoringCategories = [
   {
-    category: "Financial Health",
-    weight: "30%",
-    icon: DollarSign,
+    key: "customer",
+    name: "Customer",
+    weight: 20,
+    icon: Users,
+    description: "Population density, household income, demographics",
     factors: [
-      { name: "Rent % of Revenue", weight: "10%", description: "Measures lease sustainability - ideal range is 15-25% of gross revenue" },
-      { name: "EBITDA Margin", weight: "10%", description: "Profitability indicator - healthy laundromats achieve 25-40% margins" },
-      { name: "DSCR (Debt Service Coverage)", weight: "6%", description: "Ability to service debt - lenders require 1.25x minimum" },
-      { name: "Revenue Trend", weight: "4%", description: "Year-over-year revenue growth trajectory and seasonality patterns" }
+      { name: "Population Density", description: "Number of residents per square mile within trade area" },
+      { name: "Median Income", description: "Household income levels - optimal range $35K-$65K" },
+      { name: "Renter Percentage", description: "Higher renter concentration indicates stronger demand" }
     ]
   },
   {
-    category: "Market Position",
-    weight: "18%",
-    icon: Target,
-    factors: [
-      { name: "Turns Per Day (TPD)", weight: "10%", description: "Machine utilization efficiency - 4-6 TPD indicates healthy demand" },
-      { name: "Market Saturation Index", weight: "8%", description: "Competition density analysis within trade area radius" }
-    ]
-  },
-  {
-    category: "Location Quality",
-    weight: "22%",
+    key: "location",
+    name: "Location",
+    weight: 18,
     icon: MapPin,
+    description: "Visibility, accessibility, parking, foot traffic",
     factors: [
-      { name: "Demographics Score", weight: "8%", description: "Population density, median income, renter percentage within 1-3 mile radius" },
-      { name: "Visibility & Access", weight: "6%", description: "Street frontage, parking availability, foot traffic patterns" },
-      { name: "Anchor Tenant Proximity", weight: "4%", description: "Nearby grocery stores, laundromats benefit from co-tenancy" },
-      { name: "Lease Terms & Security", weight: "4%", description: "Remaining lease term, renewal options, landlord relationship" }
+      { name: "Walk Score", description: "Pedestrian accessibility and foot traffic potential" },
+      { name: "Transit Access", description: "Proximity to public transportation hubs" },
+      { name: "Visibility", description: "Street frontage, signage potential, corner lot advantage" }
     ]
   },
   {
-    category: "Equipment & Infrastructure",
-    weight: "16%",
-    icon: Building2,
+    key: "equipment",
+    name: "Equipment",
+    weight: 15,
+    icon: Zap,
+    description: "Machine mix, age, efficiency potential",
     factors: [
-      { name: "Equipment Age & Condition", weight: "6%", description: "Average machine age, maintenance history, replacement timeline" },
-      { name: "Mix Optimization", weight: "4%", description: "Washer/dryer ratio, capacity distribution across sizes" },
-      { name: "Utility Efficiency", weight: "3%", description: "Water, gas, electric consumption per pound processed" },
-      { name: "Payment Systems", weight: "3%", description: "Card/app payment adoption, modern POS integration capability" }
+      { name: "Market Capacity", description: "Optimal machine count for trade area population" },
+      { name: "Efficiency Potential", description: "Modern equipment standards and utility savings" },
+      { name: "Mix Optimization", description: "Washer/dryer ratio and size distribution balance" }
     ]
   },
   {
-    category: "Growth Potential",
-    weight: "14%",
+    key: "numbers",
+    name: "Numbers",
+    weight: 15,
+    icon: DollarSign,
+    description: "Revenue, margins, ROI benchmarks",
+    factors: [
+      { name: "Revenue Potential", description: "Projected gross revenue based on market size and pricing" },
+      { name: "Cost Efficiency", description: "Rent ratio, utility costs, labor requirements" },
+      { name: "ROI Outlook", description: "Expected return on investment vs. industry benchmarks" }
+    ]
+  },
+  {
+    key: "adaptability",
+    name: "Adaptability",
+    weight: 12,
     icon: TrendingUp,
+    description: "Expansion room, service diversification",
     factors: [
-      { name: "WDF Opportunity", weight: "5%", description: "Wash-Dry-Fold service potential in the market" },
-      { name: "Pickup/Delivery Viability", weight: "5%", description: "Market readiness for delivery services" },
-      { name: "Expansion Potential", weight: "4%", description: "Available square footage, lease flexibility" }
+      { name: "Service Diversification", description: "Potential for WDF, pickup/delivery, commercial accounts" },
+      { name: "Market Gaps", description: "Unmet needs in the local market you can fill" },
+      { name: "Growth Room", description: "Physical space and lease flexibility for expansion" }
+    ]
+  },
+  {
+    key: "brand",
+    name: "Brand",
+    weight: 10,
+    icon: Star,
+    description: "Online presence, reviews, reputation",
+    factors: [
+      { name: "Review Ratings", description: "Google, Yelp, and social media ratings" },
+      { name: "Online Presence", description: "Website, Google Business listing optimization" },
+      { name: "Local Reputation", description: "Community awareness and word-of-mouth strength" }
+    ]
+  },
+  {
+    key: "intelligence",
+    name: "Intelligence",
+    weight: 10,
+    icon: Brain,
+    description: "Market saturation, competition density",
+    factors: [
+      { name: "Competition Density", description: "Number of competitors within 1-3 mile radius" },
+      { name: "Market Saturation", description: "Overall supply vs. demand in the trade area" },
+      { name: "Positioning", description: "Strategic advantages over nearby competitors" }
     ]
   }
 ];
@@ -102,7 +134,7 @@ export default function CLEANBIMethodology() {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "CLEANBI Scoring Methodology - How We Analyze Laundromat Locations",
-    "description": "Comprehensive documentation of the CLEANBI 17-factor weighted scoring system for laundromat location analysis and investment viability assessment.",
+    "description": "Comprehensive documentation of the CLEANBI 7-category weighted scoring system for laundromat location analysis and investment viability assessment.",
     "author": {
       "@type": "Organization",
       "name": "WashBizHub",
@@ -127,7 +159,7 @@ export default function CLEANBIMethodology() {
     <>
       <SEO
         title="CLEANBI Scoring Methodology | How We Analyze Laundromat Locations"
-        description="Discover the science behind CLEANBI's 17-factor weighted scoring system. Learn how we analyze demographics, financials, equipment, and growth potential to rate laundromat investment opportunities."
+        description="Discover the science behind CLEANBI's 7-category weighted scoring system. Learn how we analyze demographics, competition, equipment, and growth potential to rate laundromat investment opportunities."
         canonicalUrl="/cleanbi-methodology"
         keywords={[
           "CLEANBI methodology",
@@ -146,7 +178,7 @@ export default function CLEANBIMethodology() {
         }}
         breadcrumbs={[
           { name: "Home", url: "/" },
-          { name: "CLEANBI", url: "/cleanbi" },
+          { name: "CLEANBI Explorer", url: "/cleanbi-explorer" },
           { name: "Methodology", url: "/cleanbi-methodology" }
         ]}
       />
@@ -156,7 +188,7 @@ export default function CLEANBIMethodology() {
           <div className="mx-auto max-w-7xl px-6 py-3">
             <Breadcrumb items={[
               { name: "Home", url: "/" },
-              { name: "CLEANBI", url: "/cleanbi" },
+              { name: "CLEANBI Explorer", url: "/cleanbi-explorer" },
               { name: "Methodology", url: "/cleanbi-methodology" }
             ]} />
           </div>
@@ -173,13 +205,13 @@ export default function CLEANBIMethodology() {
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
               A transparent look at how we analyze laundromat locations using our proprietary 
-              17-factor weighted scoring system.
+              7-category weighted scoring system.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link href="/cleanbi">
+              <Link href="/cleanbi-explorer">
                 <Button size="lg" data-testid="button-try-cleanbi">
                   <Calculator className="w-4 h-4 mr-2" />
-                  Try CLEANBI Free
+                  Try CLEANBI Explorer
                 </Button>
               </Link>
               <Link href="/consultation">
@@ -221,61 +253,64 @@ export default function CLEANBIMethodology() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground">
-                  Factor weights are derived from analysis of successful laundromats and 
+                  Category weights are derived from analysis of successful laundromats and 
                   validated by our community of 73,000+ operators.
                 </CardContent>
               </Card>
               <Card data-testid="card-principle-3">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Scale className="w-5 h-5 text-primary" />
+                    <Award className="w-5 h-5 text-primary" />
                     Continuous Improvement
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground">
-                  We constantly refine our methodology based on real-world outcomes, 
-                  ensuring CLEANBI remains the industry's most accurate scoring tool.
+                  Our algorithm is continuously refined based on real-world outcomes and 
+                  updated quarterly with new market insights.
                 </CardContent>
               </Card>
             </div>
           </div>
         </section>
 
-        <section className="py-16" data-testid="section-factors">
+        <section className="py-16 border-b" data-testid="section-categories">
           <div className="mx-auto max-w-6xl px-6">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-foreground mb-4">The 17 Scoring Factors</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-4">The 7 Scoring Categories</h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                CLEANBI evaluates locations across five key categories, each with weighted sub-factors.
+                Each location is evaluated across 7 weighted categories that together determine 
+                the overall CLEANBI score (0-100).
               </p>
             </div>
-            <div className="space-y-8">
-              {scoringFactors.map((category, idx) => {
+
+            <div className="grid gap-6">
+              {scoringCategories.map((category) => {
                 const Icon = category.icon;
                 return (
-                  <Card key={idx} data-testid={`card-category-${idx}`}>
+                  <Card key={category.key} data-testid={`card-category-${category.key}`}>
                     <CardHeader>
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <CardTitle className="flex items-center gap-3">
+                      <div className="flex items-center justify-between flex-wrap gap-4">
+                        <CardTitle className="flex items-center gap-3 text-xl">
                           <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                             <Icon className="w-5 h-5 text-primary" />
                           </div>
-                          {category.category}
+                          {category.name}
                         </CardTitle>
-                        <Badge variant="outline" className="text-primary border-primary/30">
-                          Weight: {category.weight}
+                        <Badge variant="secondary" className="text-base px-3 py-1">
+                          {category.weight}% Weight
                         </Badge>
                       </div>
+                      <p className="text-muted-foreground mt-2">{category.description}</p>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {category.factors.map((factor, fIdx) => (
-                          <div key={fIdx} className="p-4 rounded-lg bg-muted/50 border border-border">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="font-medium text-foreground text-sm">{factor.name}</span>
-                              <Badge variant="secondary" className="text-xs">{factor.weight}</Badge>
+                      <div className="grid sm:grid-cols-3 gap-4">
+                        {category.factors.map((factor, idx) => (
+                          <div key={idx} className="p-4 rounded-lg bg-muted/50">
+                            <div className="flex items-center gap-2 mb-2">
+                              <CheckCircle className="w-4 h-4 text-green-500" />
+                              <span className="font-medium text-sm">{factor.name}</span>
                             </div>
-                            <p className="text-sm text-muted-foreground">{factor.description}</p>
+                            <p className="text-xs text-muted-foreground">{factor.description}</p>
                           </div>
                         ))}
                       </div>
@@ -284,30 +319,54 @@ export default function CLEANBIMethodology() {
                 );
               })}
             </div>
+
+            <div className="mt-8 p-6 rounded-lg bg-muted/30 border">
+              <div className="flex items-center gap-2 mb-3">
+                <Scale className="w-5 h-5 text-primary" />
+                <span className="font-semibold">Weight Distribution</span>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {scoringCategories.map((cat) => (
+                  <Badge key={cat.key} variant="outline" className="text-sm">
+                    {cat.name}: {cat.weight}%
+                  </Badge>
+                ))}
+                <Badge className="bg-primary text-primary-foreground text-sm">
+                  Total: 100%
+                </Badge>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="py-16 bg-muted/30" data-testid="section-grades">
+        <section className="py-16 border-b" data-testid="section-grading">
           <div className="mx-auto max-w-6xl px-6">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-foreground mb-4">Grade Thresholds</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-4">Grade Interpretation</h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                CLEANBI uses a positive grading system — we never use D or F grades. 
-                Every location has potential.
+                CLEANBI uses a positive A-B-C grading system. We don't use D or F grades — 
+                anything below C is labeled "Needs Work" to encourage improvement rather than discourage action.
               </p>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {gradeThresholds.map((threshold, idx) => (
-                <Card key={idx} className="text-center" data-testid={`card-grade-${idx}`}>
-                  <CardContent className="pt-6">
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {gradeThresholds.map((threshold) => (
+                <Card 
+                  key={threshold.grade} 
+                  className="text-center"
+                  data-testid={`card-grade-${threshold.grade.toLowerCase().replace(' ', '-')}`}
+                >
+                  <CardHeader className="pb-2">
                     <div 
-                      className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl font-bold text-white"
+                      className="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-white mb-2"
                       style={{ backgroundColor: threshold.color }}
                     >
                       {threshold.grade}
                     </div>
-                    <div className="text-lg font-semibold text-foreground mb-1">{threshold.label}</div>
-                    <div className="text-sm text-primary mb-3">Score: {threshold.range}</div>
+                    <CardTitle className="text-lg">{threshold.label}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Badge variant="outline" className="mb-3">{threshold.range} points</Badge>
                     <p className="text-sm text-muted-foreground">{threshold.description}</p>
                   </CardContent>
                 </Card>
@@ -316,56 +375,48 @@ export default function CLEANBIMethodology() {
           </div>
         </section>
 
-        <section className="py-16 border-t" data-testid="section-trust">
-          <div className="mx-auto max-w-6xl px-6">
+        <section className="py-16 border-b" data-testid="section-faq">
+          <div className="mx-auto max-w-4xl px-6">
             <div className="text-center mb-12">
-              <Badge className="mb-4 bg-green-500/10 text-green-600 border-green-500/20">
-                <Award className="w-3 h-3 mr-1.5" />
-                Trust & Validation
-              </Badge>
-              <h2 className="text-3xl font-bold text-foreground mb-4">Why Trust CLEANBI?</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-4">Frequently Asked Questions</h2>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="text-center p-6">
-                <div className="text-4xl font-bold text-primary mb-2">87%</div>
-                <div className="text-sm text-muted-foreground">Correlation with actual performance</div>
-              </div>
-              <div className="text-center p-6">
-                <div className="text-4xl font-bold text-primary mb-2">73K+</div>
-                <div className="text-sm text-muted-foreground">Community insights informing weights</div>
-              </div>
-              <div className="text-center p-6">
-                <div className="text-4xl font-bold text-primary mb-2">50+</div>
-                <div className="text-sm text-muted-foreground">Years combined industry experience</div>
-              </div>
-              <div className="text-center p-6">
-                <div className="text-4xl font-bold text-primary mb-2">Quarterly</div>
-                <div className="text-sm text-muted-foreground">Methodology validation updates</div>
-              </div>
+
+            <div className="space-y-4">
+              {dataSourcesFaqs.map((faq, idx) => (
+                <Card key={idx} data-testid={`card-faq-${idx}`}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg">{faq.question}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">{faq.answer}</p>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="py-16 md:py-24 bg-muted/30" data-testid="section-cta">
+        <section className="py-16" data-testid="section-cta">
           <div className="mx-auto max-w-4xl px-6 text-center">
             <h2 className="text-3xl font-bold text-foreground mb-4">
-              Ready to Analyze Your Next Investment?
+              Ready to Analyze a Location?
             </h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
-              Put CLEANBI's methodology to work. Get instant, data-driven insights on any 
-              laundromat location in the US.
+              Use CLEANBI Explorer to get an instant score for any address. 
+              Our AI-powered analysis takes just seconds.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link href="/cleanbi">
-                <Button size="lg" data-testid="button-cta-cleanbi">
-                  Try CLEANBI Free
+              <Link href="/cleanbi-explorer">
+                <Button size="lg" data-testid="button-cta-explorer">
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Open CLEANBI Explorer
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
-              <Link href="/larry-larsen">
-                <Button size="lg" variant="outline" data-testid="button-expert-review">
-                  <CheckCircle className="w-4 h-4 mr-2" />
-                  Get Expert Review
+              <Link href="/cleanbi-reports">
+                <Button size="lg" variant="outline" data-testid="button-cta-reports">
+                  <FileText className="w-4 h-4 mr-2" />
+                  View Report Options
                 </Button>
               </Link>
             </div>
