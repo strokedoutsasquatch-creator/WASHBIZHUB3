@@ -107,6 +107,8 @@ You're not just washing clothes — you're building something that lasts.
 - Appendix I: Lease Red Flags — Larry's 50 Traps to Avoid
 - Appendix J: Industry Resources & Associations
 - Appendix K: First-Time Buyer Q&A
+- Appendix L: AI and IoT Implementation Guide
+- Appendix M: 2026 Industry Trend Report
 
 ### Back Matter
 - Epilogue: The Legacy Load
