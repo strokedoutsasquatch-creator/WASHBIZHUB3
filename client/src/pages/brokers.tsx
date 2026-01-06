@@ -82,7 +82,7 @@ function BrokerCard({ broker, featured = false }: { broker: Partial<BrokerProfil
   const [, navigate] = useLocation();
   const handleContact = () => {
     if (broker.placeholder) {
-      navigate("/broker-signup");
+      navigate("/broker-partners");
       return;
     }
     const subject = encodeURIComponent(`Inquiry for ${broker.companyName || broker.nickname || 'Broker'}`);
@@ -385,6 +385,28 @@ export default function BrokerDirectory() {
         </PageHero>
         
         <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
+          {/* Broker Partner CTA Banner */}
+          <Card className="mb-8 bg-gradient-to-r from-primary/10 via-primary/5 to-[#C8A661]/10 border-[#C8A661]/30 overflow-hidden">
+            <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-full bg-[#C8A661]/20 flex items-center justify-center">
+                  <Award className="h-6 w-6 text-[#C8A661]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground">Are you a broker? Join our partner network!</h3>
+                  <p className="text-sm text-muted-foreground">Get verified, receive leads, and grow your business</p>
+                </div>
+              </div>
+              <Link href="/broker-partners">
+                <Button className="bg-[#C8A661] hover:bg-[#b8964d] text-white" data-testid="button-become-partner">
+                  <Users className="h-4 w-4 mr-2" />
+                  Become a Partner
+                  <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
           <Card className="mb-8 bg-card border shadow-sm overflow-hidden">
             <div className="h-1 bg-[#C8A661]" />
             <CardContent className="p-6">

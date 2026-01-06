@@ -40,6 +40,9 @@ import {
   Mail,
   User,
   ImagePlus,
+  Plus,
+  X,
+  Video,
 } from "lucide-react";
 import { SimpleMediaUpload } from "@/components/SimpleMediaUpload";
 

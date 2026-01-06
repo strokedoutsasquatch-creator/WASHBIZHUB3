@@ -239,12 +239,12 @@ export function Header() {
                               </div>
                             </div>
                           </Link>
-                          <Link href="/broker-signup">
-                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer border-t border-border/50 mt-2 pt-2" data-testid="link-broker-signup">
+                          <Link href="/broker-partners">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer border-t border-border/50 mt-2 pt-2" data-testid="link-broker-partners">
                               <User className="w-4 h-4 text-[#C8A661]" />
                               <div>
-                                <p className="text-sm font-medium">List Yourself as a Broker</p>
-                                <p className="text-xs text-muted-foreground">Join our broker directory</p>
+                                <p className="text-sm font-medium">Become a Partner Broker</p>
+                                <p className="text-xs text-muted-foreground">Join 150+ verified brokers</p>
                               </div>
                             </div>
                           </Link>
