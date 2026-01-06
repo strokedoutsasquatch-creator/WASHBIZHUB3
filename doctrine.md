@@ -190,6 +190,8 @@ You're not just washing clothes - you're building something that lasts.
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Foreword
 
 ### by Larry "Laundromat Larry" Larsen
@@ -348,6 +350,8 @@ These are Doctrine Tips - distilled wisdom from three generations and fifty-plus
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 1: The Three-Generation Blueprint
 
 ---
@@ -428,6 +432,8 @@ Answer these questions before you buy or build:
 - [ ] Buy, optimize, flip  
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 2: The Truth About This Business
 
@@ -541,6 +547,8 @@ Before you buy, calculate YOUR numbers:
 - Can you survive 3 slow months? [ ] Yes [ ] No
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 3: Location Is Law
 
@@ -674,6 +682,8 @@ The **CLEANBI Score** evaluates any location on a 0-100 scale using 17 weighted 
 - Below 60: Pass unless deep discount
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 4: Lease Logic and Negotiation Survival
 
@@ -817,6 +827,8 @@ Base Rent + CAM + Taxes + Insurance + Required Maintenance = **True Cost**
 > "Equipment is the engine. The right mix is the horsepower. The wrong mix is dead weight."
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 5: Equipment Intelligence
 
@@ -980,6 +992,8 @@ When evaluating used equipment:
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 6: The Great Debate - Softmount vs. Hardmount
 
 ---
@@ -1086,6 +1100,8 @@ The softmount vs. hardmount debate has divided the industry for decades. Here's 
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 7: Top Loaders - Myths, Truths, and When They Make Sense
 
 ---
@@ -1148,6 +1164,8 @@ This approach:
 - Reduces customer wait times
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 8: Design, Layout, and Customer Flow
 
@@ -1324,6 +1342,8 @@ The following layouts demonstrate proven configurations for different store type
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 9: Funding the Dream
 
 ---
@@ -1447,6 +1467,8 @@ Money matters - but the right kind of money matters more.
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 10: Clean Operations - Efficiency, Maintenance, and Cost Control
 
 ---
@@ -1568,6 +1590,8 @@ Your insurance premiums are directly tied to your maintenance practices:
 - What needs attention next month? _______________
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 11: Insurance & Liability Protection - Larry's Complete Guide
 
@@ -1709,6 +1733,8 @@ If your building doesn't meet current codes, you may be required to upgrade duri
 3. _________________________________
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 12: Fire Prevention & Safety - Protecting Your Investment
 
@@ -1892,6 +1918,8 @@ Fire prevention directly affects your insurance:
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 13: Staffing and Human Systems
 
 ---
@@ -2013,6 +2041,8 @@ Your job isn't to do everything - it's to design a system where everything gets 
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 14: Marketing That Works
 
 ---
@@ -2092,6 +2122,8 @@ You're not selling excitement. You're selling reliability. The marketing should 
 | Premium | $100 | $20 free | 20% |
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 15: The Laundromat Success Doctrine
 
@@ -2188,6 +2220,8 @@ Rate yourself 1-5 on each principle:
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 16: Scaling Smart - The Multi-Store Mindset
 
 ---
@@ -2254,6 +2288,8 @@ Then - and only then - think about a second store.
 - Below 45: Focus on current store
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 17: Selling or Passing the Torch
 
@@ -2339,6 +2375,8 @@ The ability to assign your lease is essential to selling your business. Without 
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Chapter 18: The AI Revolution in Laundromats
 
 ---
@@ -2394,6 +2432,8 @@ AI transforms how customers interact with your laundromat:
 > "Technology should amplify your systems, not replace your judgment. Use AI to work smarter, but never forget the human touch that builds customer loyalty."
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 19: Sustainability and Green Operations
 
@@ -2453,6 +2493,8 @@ Consider pursuing:
 > "Green operations are good operations. Every gallon saved and kilowatt reduced goes straight to your bottom line while building goodwill with your community."
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Chapter 20: Hybrid Business Models and Delivery Services
 
@@ -2530,6 +2572,8 @@ Consider adding:
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix A: The Kremers Doctrine (Summary)
 
 ---
@@ -2555,6 +2599,8 @@ Channel frustration into discipline, not destruction.
 - Nick: Systems thinking turns chaos into profit
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Appendix B: Funding & Lender Index
 
@@ -2617,6 +2663,8 @@ Instead of calling lenders one by one, use the **WashBizHub Funding Wizard** at:
 This tool was built specifically for laundromat buyers, owners, and investors by WashBizHub.
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Appendix C: Due Diligence Master Checklist (Larry Larsen Method)
 
@@ -2701,6 +2749,8 @@ This tool was built specifically for laundromat buyers, owners, and investors by
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix D: Water Bill Analysis Tutorial
 
 ---
@@ -2762,6 +2812,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix E: Equipment Specifications Quick Reference
 
 ---
@@ -2805,6 +2857,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix F: Build vs. Buy Decision Matrix
 
 ---
@@ -2838,6 +2892,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix G: Insurance Coverage Checklist
 
 ---
@@ -2863,6 +2919,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 - [ ] Cyber liability if using digital payments
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Appendix H: Fire Safety Inspection Checklist
 
@@ -2899,6 +2957,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 | Full duct cleaning | _______ | _______ | _______ |
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Appendix I: Lease Red Flags - Larry's 50 Traps to Avoid
 
@@ -2973,6 +3033,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix J: Industry Resources & Associations
 
 ---
@@ -3043,6 +3105,8 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 | **Laundromat Resource Podcast** | Podcast | Weekly |
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Appendix K: First-Time Buyer Q&A
 
@@ -3203,6 +3267,8 @@ Most partnerships fail because expectations weren't aligned from the start. Get 
 
 ---
 
+<div style="page-break-after: always;"></div>
+
 ## Appendix L: AI and IoT Implementation Guide
 
 ---
@@ -3307,6 +3373,8 @@ Most partnerships fail because expectations weren't aligned from the start. Get 
 | Dynamic pricing | $2,000-$5,000 | 10-15% revenue increase | 3-6 months |
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Appendix M: 2026 Industry Trend Report
 
@@ -3513,6 +3581,8 @@ While this book focuses primarily on the U.S. market, laundromat fundamentals tr
 > "Trends are just patterns waiting to be leveraged. The operator who sees them first and acts decisively will own the market while others are still reading articles about what's happening."
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## Epilogue: The Legacy Load
 
