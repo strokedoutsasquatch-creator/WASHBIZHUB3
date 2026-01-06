@@ -39,6 +39,7 @@ import {
   Phone,
   Mail,
   User,
+  ImagePlus,
 } from "lucide-react";
 import { SimpleMediaUpload } from "@/components/SimpleMediaUpload";
 
@@ -97,6 +98,8 @@ export default function ListEquipmentPage() {
   const [, navigate] = useLocation();
   const [images, setImages] = useState<string[]>([]);
   const [videos, setVideos] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState("");
+  const [newVideoUrl, setNewVideoUrl] = useState("");
 
   const form = useForm<ListingFormData>({
     resolver: zodResolver(listingSchema),

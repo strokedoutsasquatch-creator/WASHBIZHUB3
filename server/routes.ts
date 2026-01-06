@@ -9431,6 +9431,75 @@ Submitted: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
     }
   });
 
+  // POST /api/broker-applications - Submit a new broker application (public)
+  app.post("/api/broker-applications", async (req, res) => {
+    try {
+      const { 
+        companyName, contactName, email, phone, licenseNumber,
+        website, bio, yearsExperience, regions, specializations,
+        totalTransactions, agreeToTerms
+      } = req.body;
+
+      if (!companyName || !contactName || !email || !phone || !bio || !yearsExperience) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      if (!agreeToTerms) {
+        return res.status(400).json({ error: "You must agree to the terms" });
+      }
+
+      // Send notification email to admin
+      const notifyOwner = async () => {
+        try {
+          const { sendEmail } = await import("./notifications");
+          const emailBody = `
+New Broker Application Submitted
+
+Company: ${companyName}
+Contact: ${contactName}
+Email: ${email}
+Phone: ${phone}
+License: ${licenseNumber || 'Not provided'}
+Website: ${website || 'Not provided'}
+Experience: ${yearsExperience}
+Transactions: ${totalTransactions || 'Not specified'}
+
+Regions: ${regions?.join(', ') || 'None selected'}
+Specializations: ${specializations?.join(', ') || 'None selected'}
+
+Bio:
+${bio}
+
+---
+Review and approve at: https://washbizhub.com/admin/brokers
+          `.trim();
+
+          await sendEmail({
+            to: "nick@washbizhub.com",
+            subject: `New Broker Application: ${companyName}`,
+            text: emailBody,
+            html: emailBody.replace(/\n/g, '<br>')
+          });
+        } catch (e) {
+          console.error("Failed to send broker application notification:", e);
+        }
+      };
+
+      notifyOwner();
+
+      // TODO: Store broker application in database for admin review
+      // For now, just send email notification
+
+      res.json({ 
+        success: true, 
+        message: "Application submitted successfully. We'll review it within 2 business days." 
+      });
+    } catch (error: any) {
+      console.error("Broker application error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // ==================== AI CHAT ====================
 
   // ==================== SUBSCRIPTION MANAGEMENT ====================

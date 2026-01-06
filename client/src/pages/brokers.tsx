@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SEO } from "@/components/SEO";
 import { PageHero } from "@/components/PageHero";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { 
   Users, MapPin, Phone, Mail, ExternalLink, Star, Award,
   Building2, CheckCircle, Clock, TrendingUp, ChevronRight, Search,
@@ -79,9 +79,10 @@ const ALL_SPECIALTIES = [
 ];
 
 function BrokerCard({ broker, featured = false }: { broker: Partial<BrokerProfile> & { placeholder?: boolean }; featured?: boolean }) {
+  const [, navigate] = useLocation();
   const handleContact = () => {
     if (broker.placeholder) {
-      window.location.href = `mailto:${CONSULT_EMAIL}?subject=${encodeURIComponent("Broker Directory Listing Inquiry")}&body=${encodeURIComponent("Hi,\n\nI'm interested in being listed in the WashBizHub Broker Directory.\n\nBrokerage Name: \nLicense Number: \nService Areas: \n\nPlease send me more information about listing options and pricing.\n\nThank you!")}`;
+      navigate("/broker-signup");
       return;
     }
     const subject = encodeURIComponent(`Inquiry for ${broker.companyName || broker.nickname || 'Broker'}`);

@@ -27,6 +27,9 @@ import {
 import { useState, useCallback, lazy, Suspense } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { AdminEditOverlay } from "@/components/admin/AdminEditOverlay";
+import { BulkSelectProvider, useBulkSelect } from "@/components/admin/BulkSelectProvider";
+import { useAuth } from "@/hooks/useAuth";
 import type { Listing, SavedSearch } from "@shared/schema";
 
 const LazyMap = lazy(() => import("@vis.gl/react-google-maps").then(m => ({
@@ -183,6 +186,11 @@ function ListingCard({ listing }: { listing: ListingWithDetails }) {
     listing.exactAddress || `${listing.city}, ${listing.region}`
   )}`;
   
+  let bulkSelect: ReturnType<typeof useBulkSelect> | null = null;
+  try {
+    bulkSelect = useBulkSelect();
+  } catch {}
+  
   const handleInquiry = () => {
     const subject = encodeURIComponent(`Inquiry: ${listing.title}`);
     const body = encodeURIComponent(
@@ -192,10 +200,20 @@ function ListingCard({ listing }: { listing: ListingWithDetails }) {
   };
 
   return (
-    <Card 
-      className="group overflow-hidden hover-elevate transition-all duration-300 flex flex-col h-full"
-      data-testid={`card-listing-${listing.id}`}
+    <AdminEditOverlay
+      itemId={listing.id}
+      itemType="listing"
+      isPublished={listing.status === 'active' || listing.status === 'published'}
+      isFeatured={listing.featured || false}
+      title={listing.title}
+      enableBulkSelect={!!bulkSelect}
+      isSelected={bulkSelect?.isSelected(listing.id) || false}
+      onSelectionChange={(selected) => bulkSelect?.toggleSelection(listing.id)}
     >
+      <Card 
+        className="group overflow-hidden hover-elevate transition-all duration-300 flex flex-col h-full"
+        data-testid={`card-listing-${listing.id}`}
+      >
       <div className="relative aspect-video overflow-hidden bg-muted">
         {listing.featuredImage ? (
           <img 
@@ -383,6 +401,7 @@ function ListingCard({ listing }: { listing: ListingWithDetails }) {
         </div>
       </CardContent>
     </Card>
+    </AdminEditOverlay>
   );
 }
 

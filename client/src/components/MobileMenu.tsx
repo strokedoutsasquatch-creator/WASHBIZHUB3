@@ -44,7 +44,8 @@ const mobileSections: MenuSection[] = [
     items: [
       { href: "/laundromat-listings", label: "Browse Laundromats", icon: Search, featured: true },
       { href: "/list-on-washbizhub", label: "Sell Your Laundromat", icon: Building2, featured: true },
-      { href: "/brokers", label: "Broker Directory", icon: Users },
+      { href: "/brokers", label: "Find a Broker", icon: Users },
+      { href: "/broker-signup", label: "List as a Broker", icon: User, featured: true },
       { href: "/cleanbi-explorer", label: "CLEANBI Explorer", icon: MapPin, featured: true },
     ]
   },
