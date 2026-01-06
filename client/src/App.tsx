@@ -253,6 +253,7 @@ const AdminAnalytics = lazy(() => import("@/pages/admin/analytics"));
 const AdminSettings = lazy(() => import("@/pages/admin/settings"));
 const AdminPromoCodes = lazy(() => import("@/pages/admin/promo-codes"));
 const AdminFeedbackDashboard = lazy(() => import("@/pages/admin/feedback-dashboard"));
+const AdminNewsletter = lazy(() => import("@/pages/admin/newsletter"));
 const AdminIndexing = lazy(() => import("@/pages/admin-indexing"));
 const AdminLogin = lazy(() => import("@/pages/admin-login"));
 const AdminCommandCenter = lazy(() => import("@/pages/admin-dashboard"));
@@ -2390,6 +2391,11 @@ function Router() {
       <Route path="/admin/promo-codes">
         <Suspense fallback={<FullPageLoadingFallback />}>
           <AdminPromoCodes />
+        </Suspense>
+      </Route>
+      <Route path="/admin/newsletter">
+        <Suspense fallback={<FullPageLoadingFallback />}>
+          <AdminNewsletter />
         </Suspense>
       </Route>
       <Route path="/admin/feedback">
