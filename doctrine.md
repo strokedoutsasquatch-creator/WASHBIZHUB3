@@ -1,34 +1,98 @@
 <!--
 ================================================================================
-KDP FORMATTING SPECIFICATIONS
+KDP PROFESSIONAL FORMATTING SPECIFICATIONS
 ================================================================================
-Trim Size: 7" x 10" (Industry Standard for Business Books)
-Page Count: ~450 pages (estimated)
-Margins: 0.625" inside (gutter), 0.5" outside, 0.5" top, 0.75" bottom
-Bleed: 0.125" on all sides for full-page images
+TRIM SIZE & LAYOUT
+- Trim Size: 7" x 10" (Industry Standard for Business Books)
+- Page Count: ~450 pages (estimated)
+- Margins: 
+  - Inside (gutter): 0.75" - 0.9" (prevents text loss in binding)
+  - Outside: 0.5"
+  - Top: 0.6" (allows room for running headers)
+  - Bottom: 0.75"
+- Bleed: 0.125" on all sides for full-page images
+- Safety Zone: Keep all text 0.25" from trim edges
 
-IMAGE REQUIREMENTS:
-- All images: 300 DPI minimum, RGB color mode
-- Full-page images: 2100 x 3000 pixels at 300 DPI
-- Half-page images: 2100 x 1500 pixels at 300 DPI
+================================================================================
+TYPOGRAPHY HIERARCHY (Limit to 2-3 Font Families)
+================================================================================
+PRIMARY FONT: Garamond Pro, Georgia, or Minion Pro (Serif)
+ACCENT FONT: Bebas Neue or Oswald (Sans-serif for headers)
+
+HEADING LEVELS:
+- Part Titles: 24pt Bebas Neue Bold, ALL CAPS, centered
+- Chapter Titles: 18pt Garamond Bold, Title Case
+- Section Headers (H3): 14pt Garamond Bold
+- Subsection Headers (H4): 12pt Garamond Bold Italic
+- Body Text: 11pt Garamond Regular, 1.4 line spacing
+- Captions: 9pt Garamond Italic
+- Workbook Labels: 10pt Garamond Bold, uppercase
+
+PAGE ELEMENTS:
+- Running Header (Left/Even pages): Book Title, 9pt italic
+- Running Header (Right/Odd pages): Chapter Title, 9pt italic
+- Page Numbers: 10pt, bottom center (front matter: roman numerals)
+- Doctrine Tips (Blockquotes): 11pt italic, 0.5" left indent, gold accent bar
+- Tables: 10pt body, 11pt headers, 0.75pt borders
+- Bullet Points: 10pt with 0.25" indent
+
+================================================================================
+VISUAL BREATHING ROOM GUIDELINES
+================================================================================
+- Chapter opening: Start 2" from top of page
+- After chapter title: 0.5" space before first paragraph
+- Between major sections: 1.5 line spaces (marked with ---)
+- Before/after tables: 0.75" vertical space
+- Before/after figures: 0.75" vertical space
+- Before/after workbook boxes: 1" vertical space
+- Paragraph spacing: 0.15" between paragraphs OR first-line indent 0.3"
+
+================================================================================
+WORKBOOK SECTION STYLING
+================================================================================
+- Box: 0.5pt border, light gray background (#F5F5F5)
+- Header: "WORKBOOK:" label in 12pt bold, gold accent
+- Content: Standard body text with form fields
+- Checkboxes: Square brackets [ ] for print compatibility
+
+================================================================================
+DOCTRINE TIPS STYLING
+================================================================================
+- Left border: 3pt gold (#C8A661) accent bar
+- Background: Light cream (#FBF9F4)
+- Text: 11pt italic Garamond
+- Padding: 0.25" all sides
+- Attribution: 10pt bold if speaker named
+
+================================================================================
+IMAGE REQUIREMENTS
+================================================================================
+- All images: 300 DPI minimum, CMYK color mode for print
+- Full-page figures: 6.5" x 9" at 300 DPI = 1950 x 2700 pixels
+- Half-page figures: 6.5" x 4.5" at 300 DPI = 1950 x 1350 pixels
+- Charts/diagrams: 6" x 4" at 300 DPI = 1800 x 1200 pixels
+- Floor plans: 6.5" x 5" at 300 DPI = 1950 x 1500 pixels
 - Format: JPEG or PNG (no transparency)
+- Figure numbering: "Figure X.X: Title" format
 
-TABLE REQUIREMENTS:
-- Border thickness: 0.75pt minimum
-- Cell padding: 6pt
+================================================================================
+TABLE REQUIREMENTS
+================================================================================
+- Border thickness: 0.75pt minimum, dark gray (#333333)
+- Header row: Bold, light gray background (#E5E5E5)
+- Cell padding: 6pt minimum
 - Keep tables within margin safety zone (0.25" from trim)
 - Avoid tables spanning page breaks when possible
+- Alternating row colors optional: white / #FAFAFA
 
-TYPOGRAPHY:
-- Body text: 11pt serif (Garamond, Georgia, or similar)
-- Headings: 14-18pt bold
-- Captions: 9pt italic
-- Page numbers: 10pt, bottom center
-
-EXPORT:
-- Export as PDF with embedded fonts
+================================================================================
+EXPORT SETTINGS
+================================================================================
+- Export as PDF/X-1a:2001 with embedded fonts
+- Color space: CMYK for print
 - No crop marks in final file
 - Flatten all layers
+- Subsetting: Embed all fonts at 100%
 ================================================================================
 -->
 
@@ -367,21 +431,32 @@ These are Doctrine Tips - distilled wisdom from three generations and fifty-plus
 
 ---
 
+<!-- ======================================================================== -->
+<!-- PART I -->
+<!-- Running Header: THE LAUNDROMAT DOCTRINE | PART I: FOUNDATIONS -->
+<!-- ======================================================================== -->
+
+<div style="page-break-after: always;"></div>
+
 # PART I
 
 ## FOUNDATIONS OF A LEGACY
 
----
+<br/>
 
-> "You don't just build a laundromat. You architect one - every lease, machine, and inch of tile is a decision that either compounds or collapses."
+> **DOCTRINE PRINCIPLE**
+> 
+> *"You don't just build a laundromat. You architect one - every lease, machine, and inch of tile is a decision that either compounds or collapses."*
 
----
+<br/>
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 1 | The Three-Generation Blueprint -->
+
 ## Chapter 1: The Three-Generation Blueprint
 
----
+<br/>
 
 The Kremers family didn't find the laundry business - it found us.
 
@@ -422,11 +497,19 @@ That's the Kremers way. That's what this book will teach you.
 
 The business has changed. The fundamentals haven't.
 
+<br/>
+
 ---
 
-### WORKBOOK: Your Laundromat Vision
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- WORKBOOK SECTION -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
 
-Answer these questions before you buy or build:
+### ✎ WORKBOOK: Your Laundromat Vision
+
+*Complete this assessment before you buy or build:*
+
+<br/>
 
 **1. Why do you want to own a laundromat?**
 - [ ] Passive income goal  
@@ -462,9 +545,11 @@ Answer these questions before you buy or build:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 2 | The Truth About This Business -->
+
 ## Chapter 2: The Truth About This Business
 
----
+<br/>
 
 Let's be real: laundromats are not "easy money."
 
@@ -546,11 +631,19 @@ When you treat your laundromat like a living system - not a side hustle - it rew
 
 This isn't passive income. It's **systematized** income.
 
+<br/>
+
 ---
 
-### WORKBOOK: Financial Reality Check
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- WORKBOOK SECTION -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
 
-Before you buy, calculate YOUR numbers:
+### ✎ WORKBOOK: Financial Reality Check
+
+*Calculate YOUR numbers before you buy:*
+
+<br/>
 
 **Target Store Revenue:** $________/year
 
@@ -577,9 +670,11 @@ Before you buy, calculate YOUR numbers:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 3 | Location Is Law -->
+
 ## Chapter 3: Location Is Law
 
----
+<br/>
 
 You can fix equipment. You can renegotiate rent.  
 **But you can't fix a bad location.**
@@ -680,9 +775,17 @@ The **CLEANBI Score** evaluates any location on a 0-100 scale using 7 weighted c
 
 > **Note:** We use an A-C grading system because anything below C isn't worth your time. There is no D or F - just "pass" or "don't waste your money."
 
+<br/>
+
 ---
 
-### WORKBOOK: Location Evaluation Scorecard
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- WORKBOOK SECTION -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+### ✎ WORKBOOK: Location Evaluation Scorecard
+
+<br/>
 
 **Location Address:** _________________________________
 
@@ -711,9 +814,11 @@ The **CLEANBI Score** evaluates any location on a 0-100 scale using 7 weighted c
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 4 | Lease Logic and Negotiation Survival -->
+
 ## Chapter 4: Lease Logic and Negotiation Survival
 
----
+<br/>
 
 Bad leases ruin good businesses.  
 A perfect location with a bad lease is still a ticking time bomb.
@@ -809,9 +914,17 @@ The answer is always the lease.
 **Calculate True Occupancy Cost:**
 Base Rent + CAM + Taxes + Insurance + Required Maintenance = **True Cost**
 
+<br/>
+
 ---
 
-### WORKBOOK: Lease Analysis
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- WORKBOOK SECTION -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+### ✎ WORKBOOK: Lease Analysis
+
+<br/>
 
 **Property Address:** _________________________________
 
@@ -844,21 +957,32 @@ Base Rent + CAM + Taxes + Insurance + Required Maintenance = **True Cost**
 
 ---
 
+<!-- ======================================================================== -->
+<!-- PART II -->
+<!-- Running Header: THE LAUNDROMAT DOCTRINE | PART II: BUILDING THE MACHINE -->
+<!-- ======================================================================== -->
+
+<div style="page-break-after: always;"></div>
+
 # PART II
 
 ## BUILDING THE MACHINE
 
----
+<br/>
 
-> "Equipment is the engine. The right mix is the horsepower. The wrong mix is dead weight."
+> **DOCTRINE PRINCIPLE**
+> 
+> *"Equipment is the engine. The right mix is the horsepower. The wrong mix is dead weight."*
 
----
+<br/>
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 5 | Equipment Intelligence -->
+
 ## Chapter 5: Equipment Intelligence
 
----
+<br/>
 
 Your equipment is your revenue engine. Every machine is a profit center - or a liability.
 
@@ -1020,9 +1144,11 @@ When evaluating used equipment:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 6 | Softmount vs. Hardmount -->
+
 ## Chapter 6: The Great Debate - Softmount vs. Hardmount
 
----
+<br/>
 
 *This chapter draws from Larry Larsen's extensive writings on equipment selection*
 
@@ -1128,9 +1254,11 @@ The softmount vs. hardmount debate has divided the industry for decades. Here's 
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 7 | Top Loaders - Myths & Truths -->
+
 ## Chapter 7: Top Loaders - Myths, Truths, and When They Make Sense
 
----
+<br/>
 
 *Based on Larry Larsen's analysis of top loader economics*
 
@@ -1193,9 +1321,11 @@ This approach:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 8 | Design, Layout, and Customer Flow -->
+
 ## Chapter 8: Design, Layout, and Customer Flow
 
----
+<br/>
 
 Good layout is silent selling. Bad layout is silent killing.
 
@@ -1370,9 +1500,11 @@ The following layouts demonstrate proven configurations for different store type
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 9 | Funding the Dream -->
+
 ## Chapter 9: Funding the Dream
 
----
+<br/>
 
 Money matters - but the right kind of money matters more.
 
@@ -1483,21 +1615,32 @@ Money matters - but the right kind of money matters more.
 
 ---
 
+<!-- ======================================================================== -->
+<!-- PART III -->
+<!-- Running Header: THE LAUNDROMAT DOCTRINE | PART III: OPERATIONS -->
+<!-- ======================================================================== -->
+
+<div style="page-break-after: always;"></div>
+
 # PART III
 
 ## OPERATIONS & PROTECTION
 
----
+<br/>
 
-> "You make money when machines run - not when they rest. And you keep money when you're properly protected."
+> **DOCTRINE PRINCIPLE**
+> 
+> *"You make money when machines run - not when they rest. And you keep money when you're properly protected."*
 
----
+<br/>
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 10 | Clean Operations -->
+
 ## Chapter 10: Clean Operations - Efficiency, Maintenance, and Cost Control
 
----
+<br/>
 
 Every hour of downtime is lost revenue. Every leaky drain valve is money literally going down the drain.
 
@@ -1619,9 +1762,11 @@ Your insurance premiums are directly tied to your maintenance practices:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 11 | Insurance & Liability Protection -->
+
 ## Chapter 11: Insurance & Liability Protection - Larry's Complete Guide
 
----
+<br/>
 
 *This chapter draws from Larry Larsen's extensive experience with insurance claims and industry-specific coverage requirements*
 
@@ -1762,9 +1907,11 @@ If your building doesn't meet current codes, you may be required to upgrade duri
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 12 | Fire Prevention & Safety -->
+
 ## Chapter 12: Fire Prevention & Safety - Protecting Your Investment
 
----
+<br/>
 
 *Based on Larry Larsen's research on laundromat fire incidents*
 
@@ -1946,9 +2093,11 @@ Fire prevention directly affects your insurance:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 13 | Staffing and Human Systems -->
+
 ## Chapter 13: Staffing and Human Systems
 
----
+<br/>
 
 You can't automate people - but you can build systems that keep them accountable.
 
@@ -2057,21 +2206,32 @@ Your job isn't to do everything - it's to design a system where everything gets 
 
 ---
 
+<!-- ======================================================================== -->
+<!-- PART IV -->
+<!-- Running Header: THE LAUNDROMAT DOCTRINE | PART IV: GROWTH & EXIT -->
+<!-- ======================================================================== -->
+
+<div style="page-break-after: always;"></div>
+
 # PART IV
 
 ## GROWTH, MARKETING & EXIT
 
----
+<br/>
 
-> "You don't grow by adding chaos. You grow by cloning clarity."
+> **DOCTRINE PRINCIPLE**
+> 
+> *"You don't grow by adding chaos. You grow by cloning clarity."*
 
----
+<br/>
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 14 | Marketing That Works -->
+
 ## Chapter 14: Marketing That Works
 
----
+<br/>
 
 Forget gimmicks - laundromat marketing is about trust, location, and repetition.
 
@@ -2151,9 +2311,11 @@ You're not selling excitement. You're selling reliability. The marketing should 
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 15 | The Laundromat Success Doctrine -->
+
 ## Chapter 15: The Laundromat Success Doctrine
 
----
+<br/>
 
 This is it. The foundation of the entire system - simple, repeatable, measurable.
 
@@ -2248,9 +2410,11 @@ Rate yourself 1-5 on each principle:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 16 | Scaling Smart -->
+
 ## Chapter 16: Scaling Smart - The Multi-Store Mindset
 
----
+<br/>
 
 Growth isn't about adding stores. It's about multiplying systems.
 
@@ -2317,9 +2481,11 @@ Then - and only then - think about a second store.
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 17 | Selling or Passing the Torch -->
+
 ## Chapter 17: Selling or Passing the Torch
 
----
+<br/>
 
 Every store should be built with the end in mind.
 
@@ -2403,9 +2569,11 @@ The ability to assign your lease is essential to selling your business. Without 
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 18 | The AI Revolution in Laundromats -->
+
 ## Chapter 18: The AI Revolution in Laundromats
 
----
+<br/>
 
 *How artificial intelligence is transforming every aspect of laundromat operations*
 
@@ -2461,9 +2629,11 @@ AI transforms how customers interact with your laundromat:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 19 | Sustainability and Green Operations -->
+
 ## Chapter 19: Sustainability and Green Operations
 
----
+<br/>
 
 *Building an eco-friendly laundromat that's good for the planet and your bottom line*
 
@@ -2522,9 +2692,11 @@ Consider pursuing:
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Chapter 20 | Hybrid Business Models -->
+
 ## Chapter 20: Hybrid Business Models and Delivery Services
 
----
+<br/>
 
 *Expanding beyond four walls with pickup/delivery, wash-dry-fold, and multi-service integration*
 
@@ -2594,15 +2766,30 @@ Consider adding:
 
 ---
 
-# APPENDICES & RESOURCES
-
----
+<!-- ======================================================================== -->
+<!-- APPENDICES & RESOURCES -->
+<!-- Running Header: THE LAUNDROMAT DOCTRINE | APPENDICES -->
+<!-- ======================================================================== -->
 
 <div style="page-break-after: always;"></div>
 
+# APPENDICES & RESOURCES
+
+<br/>
+
+> **REFERENCE MATERIALS**
+> 
+> *The following appendices provide practical tools, checklists, and reference materials to implement everything in this book.*
+
+<br/>
+
+<div style="page-break-after: always;"></div>
+
+<!-- Running Header: Appendix A | The Kremers Doctrine -->
+
 ## Appendix A: The Kremers Doctrine (Summary)
 
----
+<br/>
 
 **Form Over Function**  
 Design beats improvisation. Build smart, not hard.
@@ -2628,9 +2815,11 @@ Channel frustration into discipline, not destruction.
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Appendix B | Funding & Lender Index -->
+
 ## Appendix B: Funding & Lender Index
 
----
+<br/>
 
 ### Top U.S. Commercial Laundry Lenders
 
@@ -2692,9 +2881,11 @@ This tool was built specifically for laundromat buyers, owners, and investors by
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Appendix C | Due Diligence Checklist -->
+
 ## Appendix C: Due Diligence Master Checklist (Larry Larsen Method)
 
----
+<br/>
 
 *Adapted from Larry's 50-year evaluation system at Laundromat123.com*
 
@@ -2986,9 +3177,11 @@ Water bills are the closest thing to an impartial witness of a laundromat's actu
 
 <div style="page-break-after: always;"></div>
 
+<!-- Running Header: Appendix I | Lease Red Flags -->
+
 ## Appendix I: Lease Red Flags - Larry's 50 Traps to Avoid
 
----
+<br/>
 
 *From Larry Larsen's decades of lease review experience*
 
