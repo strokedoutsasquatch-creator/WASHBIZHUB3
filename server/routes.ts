@@ -19397,6 +19397,158 @@ ${pdfData.text.substring(0, 15000)}`;
     }
   });
 
+  // Export Laundromat Doctrine book as DOCX (public download)
+  app.get("/api/doctrine/export/docx", async (req, res) => {
+    try {
+      const fs = await import("fs");
+      const path = await import("path");
+      const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, PageBreak, TableOfContents } = await import("docx");
+      
+      // Read the doctrine.md file
+      const doctrineContent = fs.readFileSync(path.join(process.cwd(), "doctrine.md"), "utf-8");
+      
+      // Parse markdown into sections
+      const lines = doctrineContent.split("\n");
+      const sections: any[] = [];
+      const children: any[] = [];
+      
+      // KDP 6x9 settings
+      const inchesToTwips = (inches: number) => Math.round(inches * 1440);
+      
+      let inTable = false;
+      let tableRows: string[] = [];
+      
+      for (const line of lines) {
+        // Skip image references (will be handled separately for print)
+        if (line.startsWith("![")) continue;
+        if (line.startsWith("*") && line.endsWith("*") && line.length < 100) continue; // Skip image captions
+        
+        // Handle headers
+        if (line.startsWith("# ") && !line.startsWith("## ")) {
+          children.push(new PageBreak());
+          children.push(new Paragraph({
+            children: [new TextRun({ text: line.slice(2), bold: true, size: 48, font: "Georgia" })],
+            heading: HeadingLevel.HEADING_1,
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 400 }
+          }));
+        } else if (line.startsWith("## ")) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text: line.slice(3), bold: true, size: 32, font: "Georgia" })],
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 400, after: 200 }
+          }));
+        } else if (line.startsWith("### ")) {
+          children.push(new Paragraph({
+            children: [new TextRun({ text: line.slice(4), bold: true, size: 26, font: "Georgia" })],
+            heading: HeadingLevel.HEADING_3,
+            spacing: { before: 300, after: 150 }
+          }));
+        } else if (line.startsWith("| ")) {
+          // Simple table handling - convert to plain text rows
+          const cells = line.split("|").filter(c => c.trim());
+          if (!line.includes("---")) {
+            children.push(new Paragraph({
+              children: [new TextRun({ text: cells.join("  |  "), size: 22, font: "Georgia" })],
+              spacing: { after: 100 }
+            }));
+          }
+        } else if (line.startsWith("> ")) {
+          // Blockquote
+          children.push(new Paragraph({
+            children: [new TextRun({ text: line.slice(2), italics: true, size: 22, font: "Georgia" })],
+            indent: { left: 720 },
+            spacing: { before: 200, after: 200 }
+          }));
+        } else if (line.startsWith("---")) {
+          // Horizontal rule - skip
+        } else if (line.startsWith("- ") || line.startsWith("* ")) {
+          // Bullet point
+          children.push(new Paragraph({
+            children: [new TextRun({ text: "• " + line.slice(2), size: 22, font: "Georgia" })],
+            indent: { left: 360 },
+            spacing: { after: 100 }
+          }));
+        } else if (/^\d+\.\s/.test(line)) {
+          // Numbered list
+          children.push(new Paragraph({
+            children: [new TextRun({ text: line, size: 22, font: "Georgia" })],
+            indent: { left: 360 },
+            spacing: { after: 100 }
+          }));
+        } else if (line.trim()) {
+          // Regular paragraph - handle bold and italic
+          const runs: any[] = [];
+          let remaining = line;
+          
+          // Simple bold/italic parsing
+          while (remaining) {
+            const boldMatch = remaining.match(/\*\*(.+?)\*\*/);
+            const italicMatch = remaining.match(/\*([^*]+?)\*/);
+            
+            if (boldMatch && boldMatch.index === 0) {
+              runs.push(new TextRun({ text: boldMatch[1], bold: true, size: 22, font: "Georgia" }));
+              remaining = remaining.slice(boldMatch[0].length);
+            } else if (italicMatch && italicMatch.index === 0) {
+              runs.push(new TextRun({ text: italicMatch[1], italics: true, size: 22, font: "Georgia" }));
+              remaining = remaining.slice(italicMatch[0].length);
+            } else if (boldMatch || italicMatch) {
+              const nextSpecial = Math.min(
+                boldMatch?.index ?? Infinity,
+                italicMatch?.index ?? Infinity
+              );
+              runs.push(new TextRun({ text: remaining.slice(0, nextSpecial), size: 22, font: "Georgia" }));
+              remaining = remaining.slice(nextSpecial);
+            } else {
+              runs.push(new TextRun({ text: remaining, size: 22, font: "Georgia" }));
+              remaining = "";
+            }
+          }
+          
+          children.push(new Paragraph({
+            children: runs,
+            spacing: { after: 200 }
+          }));
+        } else {
+          // Empty line
+          children.push(new Paragraph({ text: "" }));
+        }
+      }
+      
+      const doc = new Document({
+        creator: "WashBizHub",
+        title: "The Laundromat Doctrine",
+        description: "A Three-Generation Playbook for Building, Optimizing, and Scaling Profitable Stores",
+        sections: [{
+          properties: {
+            page: {
+              size: {
+                width: inchesToTwips(6),
+                height: inchesToTwips(9),
+              },
+              margin: {
+                top: inchesToTwips(0.75),
+                bottom: inchesToTwips(0.75),
+                left: inchesToTwips(0.875), // Gutter for binding
+                right: inchesToTwips(0.5),
+              },
+            },
+          },
+          children: children,
+        }],
+      });
+      
+      const buffer = await Packer.toBuffer(doc);
+      
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader("Content-Disposition", 'attachment; filename="The_Laundromat_Doctrine_KDP.docx"');
+      res.send(buffer);
+    } catch (error: any) {
+      console.error("Error exporting doctrine DOCX:", error);
+      res.status(500).json({ message: error.message || "Failed to export doctrine DOCX" });
+    }
+  });
+
   // ============================================================================
   // ERROR CODE DIAGNOSTIC TOOL - PROTECTED PROPRIETARY DATABASE
   // Anti-scraping protection enabled - Rate limiting, bot detection, data obfuscation
