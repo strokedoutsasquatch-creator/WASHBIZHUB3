@@ -9000,6 +9000,138 @@ Submitted: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
     }
   });
 
+  // POST /api/admin/newsletter/upload-image - Upload image for newsletter
+  app.post("/api/admin/newsletter/upload-image", requireAdmin, multerImageUpload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const file = req.file;
+      
+      // Validate MIME type - only allow images
+      const allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      if (!allowedMimes.includes(file.mimetype)) {
+        return res.status(400).json({ error: "Only image files (JPEG, PNG, GIF, WebP) are allowed" });
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        return res.status(400).json({ error: "File size must be less than 5MB" });
+      }
+
+      const bucketName = process.env.DEFAULT_OBJECT_STORAGE_BUCKET_ID;
+      
+      if (!bucketName) {
+        return res.status(500).json({ error: "Object storage not configured" });
+      }
+
+      // Generate unique filename with sanitized extension
+      const extMatch = file.originalname.match(/\.(jpg|jpeg|png|gif|webp)$/i);
+      const ext = extMatch ? extMatch[1].toLowerCase() : 'png';
+      const timestamp = Date.now();
+      const randomId = Math.random().toString(36).substring(2, 10);
+      const filename = `public/newsletter-images/${timestamp}-${randomId}.${ext}`;
+
+      // Upload to object storage
+      const bucket = objectStorageClient.bucket(bucketName);
+      const blob = bucket.file(filename);
+      await blob.save(file.buffer, {
+        contentType: file.mimetype,
+        public: true,
+      });
+
+      // Get the public URL
+      const publicUrl = `https://storage.googleapis.com/${bucketName}/${filename}`;
+
+      res.json({ 
+        success: true, 
+        url: publicUrl,
+        filename: file.originalname
+      });
+    } catch (error: any) {
+      console.error("Newsletter image upload error:", error);
+      res.status(500).json({ error: error.message || "Failed to upload image" });
+    }
+  });
+
+  // POST /api/admin/newsletter/subscribers/import - Import subscribers from CSV
+  app.post("/api/admin/newsletter/subscribers/import", requireAdmin, async (req, res) => {
+    try {
+      const { subscribers } = req.body;
+      
+      if (!Array.isArray(subscribers) || subscribers.length === 0) {
+        return res.status(400).json({ error: "No subscribers provided" });
+      }
+
+      let imported = 0;
+      let skipped = 0;
+
+      for (const sub of subscribers) {
+        if (!sub.email || !sub.email.includes('@')) {
+          skipped++;
+          continue;
+        }
+        
+        try {
+          // Check if already exists using the correct method name
+          const existing = await storage.getEmailSubscriber(sub.email.toLowerCase().trim());
+          if (existing) {
+            skipped++;
+            continue;
+          }
+          
+          await storage.createEmailSubscriber({
+            email: sub.email.toLowerCase().trim(),
+            firstName: sub.firstName || sub.name || null,
+            source: 'csv_import',
+            status: 'active',
+          });
+          imported++;
+        } catch (e) {
+          skipped++;
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        imported, 
+        skipped,
+        total: subscribers.length 
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // GET /api/admin/newsletter/subscribers/export - Export subscribers as CSV
+  app.get("/api/admin/newsletter/subscribers/export", requireAdmin, async (req, res) => {
+    try {
+      const subscribers = await storage.getEmailSubscribers({});
+      
+      // Build CSV content
+      const headers = ['email', 'firstName', 'status', 'source', 'subscribedAt'];
+      const rows = subscribers.map(s => [
+        s.email,
+        s.firstName || '',
+        s.status,
+        s.source || '',
+        s.subscribedAt?.toISOString() || ''
+      ]);
+      
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => r.map(cell => `"${(cell || '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename=newsletter-subscribers.csv');
+      res.send(csv);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // ==================== BROKER DASHBOARD ====================
 
   // GET /api/brokers - List all public broker profiles with pagination
