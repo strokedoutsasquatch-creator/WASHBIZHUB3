@@ -546,6 +546,14 @@ Run these checks before you ever sign a lease.
 
 ---
 
+### Figure 3.1: CLEANBI Score Breakdown
+
+![CLEANBI Score Components](attached_assets/generated_images/cleanbi_score_components_final.png)
+
+*The CLEANBI Scoring System evaluates locations on a 0-100 scale using 8 weighted components.*
+
+---
+
 ### Figure 3.2: Location Decision Flowchart
 
 ![Location Decision Flowchart](attached_assets/generated_images/location_decision_flowchart.png)
