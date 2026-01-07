@@ -393,6 +393,48 @@ export default function AdminBar() {
     }
   });
 
+  // Full SEO Optimizer - One-click complete SEO optimization
+  const fullSeoOptimizeMutation = useMutation({
+    mutationFn: async ({ content, title, focusKeyphrase, category, featuredImageUrl }: {
+      content: string;
+      title: string;
+      focusKeyphrase?: string;
+      category?: string;
+      featuredImageUrl?: string;
+    }) => {
+      const response = await apiRequest("POST", "/api/blog/optimize-all-seo", {
+        content,
+        title,
+        focusKeyphrase,
+        category,
+        featuredImageUrl
+      });
+      const data = await response.json().catch(() => ({ error: response.statusText }));
+      if (!response.ok) {
+        throw new Error(data.error || "Full SEO optimization failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      // Update all SEO fields with optimized values
+      if (data.optimized) {
+        setSeoTitle(data.optimized.metaTitle || '');
+        setSeoDescription(data.optimized.metaDescription || '');
+        setFeaturedImageAlt(data.optimized.featuredImageAlt || '');
+        if (data.optimized.keywords) {
+          setSeoKeywords(data.optimized.keywords.join(', '));
+        }
+      }
+      toast({ 
+        title: `SEO Score: ${data.seoScore}/100`, 
+        description: `Applied ${data.appliedFixes?.length || 0} comprehensive SEO optimizations!` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Optimization Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
   // Image upload handlers
   const uploadImage = async (file: File, type: string = 'featured') => {
     setImageUploading(true);
@@ -1037,11 +1079,57 @@ export default function AdminBar() {
                   <div className="p-3 bg-green-900/30 border border-green-600/40 rounded-lg">
                     <h4 className="text-sm font-semibold text-green-400 mb-1 flex items-center gap-2">
                       <Zap className="w-4 h-4" />
-                      One-Click SEO Optimization
+                      Complete SEO Optimization Suite
                     </h4>
                     <p className="text-xs text-[#8c8f91]">
-                      Automatically applies: keyphrase insertion, meta optimization, H2 structure, internal links, and FAQ sections.
+                      One-click: Meta title, description, slug, alt text, canonical URL, breadcrumb, keywords, Open Graph, Twitter Card, and Schema.org markup.
                     </p>
+                  </div>
+                  
+                  {/* Feature Image Upload */}
+                  <div className="p-3 bg-[#32373c] rounded-lg">
+                    <Label className="text-sm mb-2 flex items-center gap-2">
+                      <Image className="w-4 h-4 text-blue-400" />
+                      Feature Image
+                    </Label>
+                    <div className="flex gap-2 mt-2">
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          
+                          const formData = new FormData();
+                          formData.append('file', file);
+                          
+                          try {
+                            const response = await fetch('/api/blog/upload-image', {
+                              method: 'POST',
+                              body: formData,
+                              credentials: 'include'
+                            });
+                            const data = await response.json();
+                            if (data.url) {
+                              setFeaturedImageUrl(data.url);
+                              toast({ title: "Uploaded!", description: "Feature image uploaded successfully" });
+                            }
+                          } catch (error) {
+                            toast({ title: "Error", description: "Failed to upload image", variant: "destructive" });
+                          }
+                        }}
+                        className="bg-[#23282d] border-[#3c4043] text-white flex-1"
+                        data-testid="input-feature-image"
+                      />
+                      {featuredImageUrl && (
+                        <Badge className="bg-green-600 text-white">Uploaded</Badge>
+                      )}
+                    </div>
+                    {featuredImageUrl && (
+                      <div className="mt-2 p-2 bg-[#23282d] rounded text-xs text-[#8c8f91] break-all">
+                        {featuredImageUrl}
+                      </div>
+                    )}
                   </div>
                   
                   <div className="grid grid-cols-2 gap-3">
@@ -1068,63 +1156,165 @@ export default function AdminBar() {
                   </div>
                   
                   <div className="space-y-2">
+                    <Label className="text-sm">Category</Label>
+                    <Select value={quickGenCategory} onValueChange={setQuickGenCategory}>
+                      <SelectTrigger className="bg-[#32373c] border-[#3c4043] text-white" data-testid="select-optimize-category">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#1d2327] border-[#3c4043]">
+                        {BLOG_CATEGORIES.map(cat => (
+                          <SelectItem key={cat} value={cat} className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
+                            {cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
                     <Label className="text-sm">Content to Optimize</Label>
                     <Textarea
                       placeholder="Paste your blog content here..."
                       value={generatedContent}
                       onChange={(e) => setGeneratedContent(e.target.value)}
-                      className="bg-[#32373c] border-[#3c4043] text-white min-h-[120px]"
+                      className="bg-[#32373c] border-[#3c4043] text-white min-h-[100px]"
                       data-testid="textarea-optimize-content"
                     />
                   </div>
                   
                   <Button
-                    onClick={() => autoOptimizeMutation.mutate({
+                    onClick={() => fullSeoOptimizeMutation.mutate({
                       content: generatedContent,
                       title: quickGenTopic,
                       focusKeyphrase: focusKeyphrase,
-                      metaTitle: seoTitle,
-                      metaDescription: seoDescription,
-                      slug: ''
+                      category: quickGenCategory,
+                      featuredImageUrl: featuredImageUrl
                     })}
-                    disabled={!generatedContent || autoOptimizeMutation.isPending}
-                    className="w-full bg-green-500 hover:bg-green-600 text-white gap-2"
-                    data-testid="button-auto-optimize"
+                    disabled={!generatedContent || !quickGenTopic || fullSeoOptimizeMutation.isPending}
+                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white gap-2 font-semibold"
+                    data-testid="button-full-seo-optimize"
                   >
-                    {autoOptimizeMutation.isPending ? (
+                    {fullSeoOptimizeMutation.isPending ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Optimizing for Perfect SEO...
+                        Optimizing All SEO Fields...
                       </>
                     ) : (
                       <>
                         <Zap className="w-4 h-4" />
-                        Auto-Optimize Content
+                        One-Click Full SEO Optimization
                       </>
                     )}
                   </Button>
                   
-                  {autoOptimizeMutation.data && (
+                  {fullSeoOptimizeMutation.data && (
                     <div className="space-y-3 mt-3">
                       <div className="flex items-center justify-between p-3 bg-[#32373c] rounded-lg">
-                        <span className="text-sm text-white">New SEO Score</span>
+                        <span className="text-sm text-white">SEO Score</span>
                         <Badge className={`${
-                          autoOptimizeMutation.data.seoScore >= 85 ? 'bg-green-500' :
-                          autoOptimizeMutation.data.seoScore >= 70 ? 'bg-lime-500' :
-                          autoOptimizeMutation.data.seoScore >= 55 ? 'bg-amber-500' :
+                          fullSeoOptimizeMutation.data.seoScore >= 85 ? 'bg-green-500' :
+                          fullSeoOptimizeMutation.data.seoScore >= 70 ? 'bg-lime-500' :
+                          fullSeoOptimizeMutation.data.seoScore >= 55 ? 'bg-amber-500' :
                           'bg-red-500'
                         } text-white`}>
-                          {autoOptimizeMutation.data.seoScore}/100
+                          {fullSeoOptimizeMutation.data.seoScore}/100
                         </Badge>
                       </div>
                       
-                      {autoOptimizeMutation.data.appliedFixes?.length > 0 && (
+                      <ScrollArea className="h-[200px] rounded border border-[#3c4043] p-3">
+                        <div className="space-y-3">
+                          {/* Meta Title */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-[#8c8f91]">Meta Title</span>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => {
+                                navigator.clipboard.writeText(fullSeoOptimizeMutation.data.optimized.metaTitle);
+                                toast({ title: "Copied!" });
+                              }}><Copy className="w-3 h-3" /></Button>
+                            </div>
+                            <p className="text-sm text-white mt-1">{fullSeoOptimizeMutation.data.optimized.metaTitle}</p>
+                          </div>
+                          
+                          {/* Meta Description */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-[#8c8f91]">Meta Description</span>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => {
+                                navigator.clipboard.writeText(fullSeoOptimizeMutation.data.optimized.metaDescription);
+                                toast({ title: "Copied!" });
+                              }}><Copy className="w-3 h-3" /></Button>
+                            </div>
+                            <p className="text-sm text-white mt-1">{fullSeoOptimizeMutation.data.optimized.metaDescription}</p>
+                          </div>
+                          
+                          {/* Slug */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-[#8c8f91]">URL Slug</span>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => {
+                                navigator.clipboard.writeText(fullSeoOptimizeMutation.data.optimized.slug);
+                                toast({ title: "Copied!" });
+                              }}><Copy className="w-3 h-3" /></Button>
+                            </div>
+                            <p className="text-sm text-amber-400 mt-1">/blog/{fullSeoOptimizeMutation.data.optimized.slug}</p>
+                          </div>
+                          
+                          {/* Alt Text */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-[#8c8f91]">Image Alt Text</span>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => {
+                                navigator.clipboard.writeText(fullSeoOptimizeMutation.data.optimized.featuredImageAlt);
+                                toast({ title: "Copied!" });
+                              }}><Copy className="w-3 h-3" /></Button>
+                            </div>
+                            <p className="text-sm text-white mt-1">{fullSeoOptimizeMutation.data.optimized.featuredImageAlt}</p>
+                          </div>
+                          
+                          {/* Canonical URL */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-[#8c8f91]">Canonical URL</span>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => {
+                                navigator.clipboard.writeText(`https://washbizhub.com${fullSeoOptimizeMutation.data.optimized.canonicalUrl}`);
+                                toast({ title: "Copied!" });
+                              }}><Copy className="w-3 h-3" /></Button>
+                            </div>
+                            <p className="text-sm text-blue-400 mt-1">https://washbizhub.com{fullSeoOptimizeMutation.data.optimized.canonicalUrl}</p>
+                          </div>
+                          
+                          {/* Breadcrumb */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <span className="text-xs text-[#8c8f91]">Breadcrumb Navigation</span>
+                            <div className="flex items-center gap-1 mt-1 text-sm text-white flex-wrap">
+                              {fullSeoOptimizeMutation.data.optimized.breadcrumb.map((item: any, i: number) => (
+                                <span key={i} className="flex items-center gap-1">
+                                  {i > 0 && <span className="text-[#8c8f91]">/</span>}
+                                  <span className={i === fullSeoOptimizeMutation.data.optimized.breadcrumb.length - 1 ? 'text-amber-400' : ''}>{item.name}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Keywords */}
+                          <div className="p-2 bg-[#23282d] rounded">
+                            <span className="text-xs text-[#8c8f91]">Focus Keywords</span>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {fullSeoOptimizeMutation.data.optimized.keywords.map((kw: string, i: number) => (
+                                <Badge key={i} className="bg-blue-600 text-white text-xs">{kw}</Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </ScrollArea>
+                      
+                      {fullSeoOptimizeMutation.data.appliedFixes?.length > 0 && (
                         <div className="p-3 bg-[#32373c] rounded-lg">
-                          <h5 className="text-sm font-semibold text-white mb-2">Applied Fixes:</h5>
-                          <ul className="space-y-1">
-                            {autoOptimizeMutation.data.appliedFixes.map((fix: string, i: number) => (
-                              <li key={i} className="text-xs text-green-400 flex items-center gap-2">
-                                <CheckCircle className="w-3 h-3" />
+                          <h5 className="text-sm font-semibold text-white mb-2">{fullSeoOptimizeMutation.data.appliedFixes.length} Optimizations Applied:</h5>
+                          <ul className="grid grid-cols-2 gap-1">
+                            {fullSeoOptimizeMutation.data.appliedFixes.map((fix: string, i: number) => (
+                              <li key={i} className="text-xs text-green-400 flex items-center gap-1">
+                                <CheckCircle className="w-3 h-3 flex-shrink-0" />
                                 {fix}
                               </li>
                             ))}
@@ -1134,15 +1324,16 @@ export default function AdminBar() {
                       
                       <Button
                         onClick={() => {
-                          navigator.clipboard.writeText(autoOptimizeMutation.data.optimizedContent);
-                          toast({ title: "Copied!", description: "Optimized content copied to clipboard" });
+                          const schemaJson = JSON.stringify(fullSeoOptimizeMutation.data.optimized.schemaMarkup, null, 2);
+                          navigator.clipboard.writeText(`<script type="application/ld+json">\n${schemaJson}\n</script>`);
+                          toast({ title: "Copied!", description: "Schema.org JSON-LD copied" });
                         }}
                         variant="outline"
                         className="w-full border-[#3c4043] text-white gap-2"
-                        data-testid="button-copy-optimized"
+                        data-testid="button-copy-schema"
                       >
                         <Copy className="w-4 h-4" />
-                        Copy Optimized Content
+                        Copy Schema.org Markup
                       </Button>
                     </div>
                   )}

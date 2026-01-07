@@ -3,6 +3,8 @@ import { db } from "./db";
 import { blogPosts, users } from "@shared/schema";
 import { eq, desc, and, or, ilike, sql, count } from "drizzle-orm";
 import { isAdmin } from "./replitAuth";
+import multer from "multer";
+import { objectStorageClient } from "./objectStorage";
 
 const BLOG_CATEGORIES = [
   "Industry News",
@@ -1921,6 +1923,226 @@ Return a JSON object with this EXACT structure:
     } catch (error) {
       console.error("Error inserting links:", error);
       res.status(500).json({ error: "Failed to insert links" });
+    }
+  });
+
+  // ========================================
+  // BLOG IMAGE UPLOAD - Feature Images
+  // ========================================
+  const blogImageUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
+    fileFilter: (req: any, file: any, cb: any) => {
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.'));
+      }
+    }
+  });
+
+  app.post("/api/blog/upload-image", isAdmin, blogImageUpload.single('file'), async (req: any, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const bucketId = process.env.DEFAULT_OBJECT_STORAGE_BUCKET_ID;
+      if (!bucketId) {
+        return res.status(500).json({ error: "Object storage not configured" });
+      }
+
+      // Generate unique filename
+      const ext = req.file.originalname.split('.').pop() || 'jpg';
+      const timestamp = Date.now();
+      const randomSuffix = Math.random().toString(36).substring(2, 8);
+      const filename = `blog-images/${timestamp}-${randomSuffix}.${ext}`;
+
+      // Upload to object storage
+      const bucket = objectStorageClient.bucket(bucketId);
+      const file = bucket.file(`public/${filename}`);
+      
+      await file.save(req.file.buffer, {
+        contentType: req.file.mimetype,
+        metadata: {
+          originalName: req.file.originalname,
+          uploadedAt: new Date().toISOString()
+        }
+      });
+
+      // Generate public URL
+      const publicUrl = `/api/object-storage/public/${filename}`;
+
+      res.json({
+        success: true,
+        url: publicUrl,
+        filename,
+        size: req.file.size,
+        mimetype: req.file.mimetype
+      });
+    } catch (error) {
+      console.error("Error uploading blog image:", error);
+      res.status(500).json({ error: "Failed to upload image" });
+    }
+  });
+
+  // ========================================
+  // COMPREHENSIVE SEO OPTIMIZER - All Fields
+  // ========================================
+  app.post("/api/blog/optimize-all-seo", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { 
+        content, 
+        title, 
+        focusKeyphrase,
+        category,
+        featuredImageUrl
+      } = req.body;
+      
+      if (!content || !title) {
+        return res.status(400).json({ error: "Content and title are required" });
+      }
+
+      const keyphrase = focusKeyphrase?.toLowerCase().trim() || title.toLowerCase().split(' ').slice(0, 3).join(' ');
+      const appliedFixes: string[] = [];
+      
+      // 1. Optimize Meta Title (50-60 chars)
+      const metaTitle = `${keyphrase.charAt(0).toUpperCase() + keyphrase.slice(1)} | WashBizHub Guide`.slice(0, 60);
+      appliedFixes.push("Generated SEO meta title");
+
+      // 2. Generate Meta Description (150-160 chars)
+      const plainContent = content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const firstSentence = plainContent.split(/[.!?]/)[0]?.trim() || '';
+      const metaDescription = `${keyphrase.charAt(0).toUpperCase() + keyphrase.slice(1)} - ${firstSentence}`.slice(0, 155) + '...';
+      appliedFixes.push("Generated meta description with keyphrase");
+
+      // 3. Generate SEO-Friendly Slug
+      const slug = keyphrase
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .slice(0, 60);
+      appliedFixes.push("Generated URL slug from keyphrase");
+
+      // 4. Generate Alt Text for Featured Image
+      const featuredImageAlt = featuredImageUrl 
+        ? `${title} - ${keyphrase} illustration for WashBizHub`
+        : `${title} - laundromat business guide illustration`;
+      appliedFixes.push("Generated image alt text for accessibility");
+
+      // 5. Generate Canonical URL
+      const canonicalUrl = `/blog/${slug}`;
+      appliedFixes.push("Set canonical URL");
+
+      // 6. Generate Breadcrumb Structure
+      const breadcrumb = [
+        { name: "Home", url: "/" },
+        { name: "Blog", url: "/blog" },
+        { name: category || "Business", url: `/blog/category/${(category || 'business').toLowerCase().replace(/\s+/g, '-')}` },
+        { name: title.slice(0, 40), url: canonicalUrl }
+      ];
+      appliedFixes.push("Generated breadcrumb navigation");
+
+      // 7. Extract/Generate Keywords
+      const keywords: string[] = [];
+      // Add focus keyphrase and variations
+      keywords.push(keyphrase);
+      keywords.push(`${keyphrase} guide`);
+      keywords.push(`${keyphrase} tips`);
+      keywords.push(`how to ${keyphrase}`);
+      keywords.push('laundromat business');
+      keywords.push('washbizhub');
+      if (category) keywords.push(category.toLowerCase());
+      appliedFixes.push("Generated focus keywords");
+
+      // 8. Generate Open Graph Data
+      const ogData = {
+        ogTitle: title.slice(0, 60),
+        ogDescription: metaDescription,
+        ogImage: featuredImageUrl || '/assets/washbizhub-og-default.png',
+        ogType: 'article'
+      };
+      appliedFixes.push("Generated Open Graph social data");
+
+      // 9. Generate Twitter Card Data
+      const twitterData = {
+        twitterCard: 'summary_large_image',
+        twitterTitle: title.slice(0, 60),
+        twitterDescription: metaDescription.slice(0, 200),
+        twitterImage: featuredImageUrl || '/assets/washbizhub-twitter-default.png'
+      };
+      appliedFixes.push("Generated Twitter Card data");
+
+      // 10. Generate Schema.org JSON-LD
+      const schemaMarkup = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": title,
+        "description": metaDescription,
+        "image": featuredImageUrl || '/assets/washbizhub-og-default.png',
+        "author": {
+          "@type": "Person",
+          "name": "WashBizHub Team"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WashBizHub",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://washbizhub.com/assets/logo.png"
+          }
+        },
+        "datePublished": new Date().toISOString(),
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": `https://washbizhub.com${canonicalUrl}`
+        }
+      };
+      appliedFixes.push("Generated Schema.org structured data");
+
+      // Calculate SEO Score
+      let seoScore = 0;
+      if (metaTitle && metaTitle.length >= 30) seoScore += 10;
+      if (metaDescription && metaDescription.length >= 120) seoScore += 10;
+      if (slug && slug.includes(keyphrase.split(' ')[0])) seoScore += 10;
+      if (featuredImageUrl) seoScore += 10;
+      if (featuredImageAlt) seoScore += 5;
+      if (canonicalUrl) seoScore += 5;
+      if (breadcrumb.length >= 3) seoScore += 5;
+      if (keywords.length >= 5) seoScore += 10;
+      if (ogData.ogImage) seoScore += 10;
+      if (twitterData.twitterImage) seoScore += 5;
+      if (schemaMarkup) seoScore += 10;
+      // Content-based scoring
+      const wordCount = plainContent.split(/\s+/).length;
+      if (wordCount >= 1500) seoScore += 10;
+      else if (wordCount >= 800) seoScore += 5;
+
+      res.json({
+        success: true,
+        seoScore,
+        optimized: {
+          metaTitle,
+          metaDescription,
+          slug,
+          featuredImageAlt,
+          canonicalUrl,
+          breadcrumb,
+          keywords,
+          focusKeyphrase: keyphrase,
+          ogData,
+          twitterData,
+          schemaMarkup
+        },
+        appliedFixes,
+        wordCount,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error in comprehensive SEO optimization:", error);
+      res.status(500).json({ error: "Failed to optimize SEO" });
     }
   });
 }
