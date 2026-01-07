@@ -817,10 +817,10 @@ export function adminBlogRoutes(app: Express) {
     }
   });
 
-  // AI Blog Generation endpoint
+  // AI Blog Generation endpoint with length options
   app.post("/api/blog/ai-generate", isAdmin, async (req: Request, res: Response) => {
     try {
-      const { keyword, category, aiProvider, mode, targetWordCount, tone } = req.body;
+      const { keyword, category, aiProvider, mode, targetWordCount, tone, blogLength } = req.body;
       
       if (!keyword) {
         return res.status(400).json({ error: "Keyword/topic is required" });
@@ -832,6 +832,53 @@ export function adminBlogRoutes(app: Express) {
         ? category.toLowerCase() 
         : "laundromat";
 
+      // Blog length configurations with perfect structure
+      const lengthConfigs: Record<string, { wordCount: number; structure: string; sections: number }> = {
+        short: { 
+          wordCount: 600, 
+          sections: 3,
+          structure: `
+STRUCTURE FOR SHORT FORM (600 words):
+- Hook opening (50 words) - Grab attention immediately
+- H2: Core insight/main point (200 words) - One powerful idea
+- H2: Practical application (200 words) - How to use this
+- Strong CTA conclusion (150 words) - Clear next step
+Keep it punchy, no fluff. Every sentence must earn its place.`
+        },
+        medium: { 
+          wordCount: 1200, 
+          sections: 5,
+          structure: `
+STRUCTURE FOR MEDIUM FORM (1200 words):
+- Hook opening with problem statement (100 words)
+- H2: The Challenge/Problem (200 words) - Why this matters
+- H2: The Solution Framework (300 words) - Your main methodology
+- H2: Step-by-Step Implementation (300 words) - Actionable steps with bullet points
+- H2: Real-World Example or Case Study (200 words) - Proof it works
+- Conclusion with CTA (100 words) - What to do next
+Include 2-3 internal links to relevant WashBizHub tools.`
+        },
+        long: { 
+          wordCount: 2500, 
+          sections: 8,
+          structure: `
+STRUCTURE FOR LONG FORM (2500+ words):
+- Compelling hook with stats or story (150 words)
+- H2: Executive Summary/Key Takeaways (200 words) - Bulleted summary
+- H2: Understanding the Problem (300 words) - Deep context
+- H2: Industry Background & Data (300 words) - Market insights, statistics
+- H2: Complete Strategy/Framework (400 words) - The comprehensive approach
+- H2: Step-by-Step Implementation Guide (400 words) - Detailed numbered steps
+- H2: Common Mistakes to Avoid (300 words) - Pitfalls and solutions
+- H2: Tools & Resources (200 words) - Link to CLEANBI, calculators, marketplace
+- H2: Expert Tips & Pro Strategies (200 words) - Advanced insights
+- Conclusion with multiple CTAs (150 words)
+Include FAQ section with 3-5 questions. Add internal links throughout.`
+        }
+      };
+
+      const selectedLength = lengthConfigs[blogLength] || lengthConfigs.medium;
+
       let result;
       let synonyms: string[] = [];
       
@@ -841,8 +888,9 @@ export function adminBlogRoutes(app: Express) {
         result = await generateBlogWithMultiAI({
           keyword,
           category: safeCategory as "business_buying" | "real_estate" | "laundromat",
-          targetWordCount: targetWordCount || 1500,
-          tone: tone || "professional"
+          targetWordCount: targetWordCount || selectedLength.wordCount,
+          tone: tone || "professional",
+          structureGuide: selectedLength.structure
         });
         
         // Generate synonyms for the keyword

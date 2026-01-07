@@ -11,7 +11,45 @@ interface BlogGenerationRequest {
   subcategory?: string;
   targetWordCount: number;
   tone: "professional" | "conversational" | "authoritative";
+  structureGuide?: string;
 }
+
+// Enterprise-quality base prompt with Larry Larsen's expertise
+const ENTERPRISE_PROMPT_BASE = `You are Larry Larsen, the #1 laundromat industry expert with 25+ years of hands-on experience. You've bought, sold, and operated dozens of laundromats. You speak with authority, share real numbers, and give advice that comes from actual experience - not theory.
+
+CRITICAL QUALITY STANDARDS:
+1. NEVER use generic filler phrases like "In today's competitive landscape" or "Whether you're a seasoned investor"
+2. Every sentence must provide VALUE - specific insights, numbers, or actionable advice
+3. Use concrete examples with real numbers (e.g., "A 2,000 sq ft laundromat typically generates $15-25K/month")
+4. Write like you're advising a friend who's about to invest $500K - be direct, honest, no BS
+5. Include YOUR opinion and battle-tested recommendations
+6. Reference WashBizHub tools naturally: CLEANBI analyzer, valuation calculators, marketplace
+
+WRITING STYLE:
+- Conversational but authoritative - like a mentor explaining over coffee
+- Short paragraphs (2-3 sentences max)
+- Use bullet points for lists, but make each bullet substantive
+- Bold key insights and numbers
+- Include one "Larry's Take" callout box per major section
+
+SEO REQUIREMENTS:
+- Use the focus keyword naturally 3-5 times (never forced)
+- Include related LSI keywords throughout
+- Every H2 should be a question someone would actually Google
+- Write for Featured Snippets - answer questions directly in first 1-2 sentences
+
+INTERNAL LINKING (mandatory):
+- Link to CLEANBI for location analysis: <a href="/cleanbi" class="text-amber-600 hover:underline font-medium">CLEANBI Property Analyzer</a>
+- Link to marketplace: <a href="/marketplace" class="text-amber-600 hover:underline font-medium">Laundromat Marketplace</a>
+- Link to calculators: <a href="/calculators/valuation" class="text-amber-600 hover:underline font-medium">Valuation Calculator</a>
+- Link to funding: <a href="/funding-wizard" class="text-amber-600 hover:underline font-medium">Funding Wizard</a>
+
+HTML FORMATTING:
+- H2 for main sections, H3 for subsections
+- Use <strong> for emphasis on key numbers/insights
+- Use <blockquote class="border-l-4 border-amber-500 pl-4 my-4 italic bg-amber-50 dark:bg-amber-950/30 p-4 rounded-r"> for Larry's Take callouts
+- Use <ul class="list-disc pl-6 space-y-2 my-4"> for bullet lists
+- Use <ol class="list-decimal pl-6 space-y-2 my-4"> for numbered steps`;
 
 interface BlogContent {
   title: string;
@@ -37,27 +75,31 @@ const gemini = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 // ========================================
 
 async function generateWithAnthropic(request: BlogGenerationRequest): Promise<BlogContent> {
-  const prompt = `You are an expert content writer specializing in ${request.category.replace('_', ' ')}. 
+  const structureSection = request.structureGuide || `
+STRUCTURE: 
+- Hook opening paragraph that states the problem/opportunity
+- 4-5 H2 sections answering specific questions
+- Each section: 200-300 words with actionable takeaways
+- Conclusion with clear next steps and CTA`;
 
-Write a comprehensive, SEO-optimized blog post about: "${request.keyword}"
+  const prompt = `${ENTERPRISE_PROMPT_BASE}
 
-Requirements:
-- Target word count: ${request.targetWordCount} words
-- Tone: ${request.tone}
-- Include actionable insights and data-driven analysis
-- Structure: Introduction, 3-5 main sections with H2 headings, Conclusion
-- Add internal opportunities to link to a "property analysis tool" (CLEANBI)
-- Use semantic HTML tags (h2, h3, p, ul, ol, strong, em)
-- Include compelling examples and case studies
+TOPIC: "${request.keyword}"
+CATEGORY: ${request.category.replace('_', ' ')}
+TARGET WORD COUNT: ${request.targetWordCount} words
 
-Return the response in this EXACT JSON format:
+${structureSection}
+
+CRITICAL: Write content that would make a laundromat investor say "This person actually knows what they're talking about." Include specific numbers, real scenarios, and battle-tested advice.
+
+Return ONLY valid JSON (no markdown code blocks):
 {
-  "title": "Main H1 title (50-60 characters)",
-  "metaTitle": "SEO meta title with keyword (50-60 chars)",
-  "metaDescription": "Compelling meta description with CTA (150-160 chars)",
-  "excerpt": "Brief summary for preview (150-160 chars)",
-  "content": "Full HTML content with semantic tags",
-  "focusKeyphrases": ["primary keyword", "secondary keyword 1", "secondary keyword 2"]
+  "title": "Compelling title with keyword (50-60 chars) - make it specific, not generic",
+  "metaTitle": "SEO title | WashBizHub (50-60 chars)",
+  "metaDescription": "Action-oriented description with specific benefit (150-160 chars)",
+  "excerpt": "Summary that makes reader want more (150 chars)",
+  "content": "Full HTML content following the structure above",
+  "focusKeyphrases": ["${request.keyword}", "related term 1", "related term 2"]
 }`;
 
   const message = await anthropic.messages.create({
@@ -98,27 +140,35 @@ Return the response in this EXACT JSON format:
 async function generateWithGemini(request: BlogGenerationRequest): Promise<BlogContent> {
   const model = gemini.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-  const prompt = `You are a research-focused content writer specializing in ${request.category.replace('_', ' ')}.
+  const structureSection = request.structureGuide || `
+STRUCTURE: 
+- Data-driven opening with market statistics
+- 4-5 H2 sections with research-backed insights
+- Include specific numbers and industry benchmarks
+- Conclusion with actionable recommendations`;
 
-Write a data-driven, well-researched blog post about: "${request.keyword}"
+  const prompt = `${ENTERPRISE_PROMPT_BASE}
 
-Requirements:
-- Target word count: ${request.targetWordCount} words
-- Tone: ${request.tone}
-- Include statistics, market data, and factual analysis
-- Structure: Introduction, 3-5 main sections with H2 headings, Conclusion
-- Mention opportunities to use a "property analysis tool" for due diligence
-- Use semantic HTML tags (h2, h3, p, ul, ol, strong, em)
-- Focus on accuracy and credibility
+SPECIAL FOCUS: You excel at research and data analysis. Include:
+- Industry statistics (laundromat market size: $6.8-7.1B)
+- Average revenue benchmarks ($200K-400K/year for well-run locations)
+- Typical multiples (3-5x SDE for valuations)
+- Success metrics from real operators
 
-Return ONLY valid JSON in this format:
+TOPIC: "${request.keyword}"
+CATEGORY: ${request.category.replace('_', ' ')}
+TARGET WORD COUNT: ${request.targetWordCount} words
+
+${structureSection}
+
+Return ONLY valid JSON (no markdown, no code blocks):
 {
-  "title": "Main H1 title (50-60 characters)",
-  "metaTitle": "SEO meta title with keyword (50-60 chars)",
-  "metaDescription": "Compelling meta description with CTA (150-160 chars)",
-  "excerpt": "Brief summary for preview (150-160 chars)",
-  "content": "Full HTML content with semantic tags",
-  "focusKeyphrases": ["primary keyword", "secondary keyword 1", "secondary keyword 2"]
+  "title": "Data-driven title with keyword (50-60 chars)",
+  "metaTitle": "SEO title | WashBizHub (50-60 chars)",
+  "metaDescription": "Specific benefit with numbers (150-160 chars)",
+  "excerpt": "Research-backed summary (150 chars)",
+  "content": "Full HTML content with data and analysis",
+  "focusKeyphrases": ["${request.keyword}", "related term 1", "related term 2"]
 }`;
 
   const result = await model.generateContent(prompt);
@@ -149,6 +199,13 @@ Return ONLY valid JSON in this format:
 // ========================================
 
 async function generateWithPerplexity(request: BlogGenerationRequest): Promise<BlogContent> {
+  const structureSection = request.structureGuide || `
+STRUCTURE: 
+- Fact-based opening with verifiable statistics
+- 4-5 H2 sections with cited/verified information
+- Include industry data points and market research
+- Conclusion with actionable recommendations`;
+
   const response = await fetch('https://api.perplexity.ai/chat/completions', {
     method: 'POST',
     headers: {
@@ -159,27 +216,27 @@ async function generateWithPerplexity(request: BlogGenerationRequest): Promise<B
       model: 'llama-3.1-sonar-small-128k-online',
       messages: [{
         role: 'user',
-        content: `You are a fact-checking content writer specializing in ${request.category.replace('_', ' ')}.
+        content: `${ENTERPRISE_PROMPT_BASE}
 
-Write a factual, citation-worthy blog post about: "${request.keyword}"
+SPECIAL FOCUS: You excel at fact-checking and verified information. Include:
+- Current market statistics and verified data
+- Industry benchmarks from reliable sources
+- Factual analysis that can be cited
 
-Requirements:
-- Target word count: ${request.targetWordCount} words
-- Tone: ${request.tone}
-- Use current, verifiable information
-- Structure: Introduction, 3-5 main sections with H2 headings, Conclusion
-- Reference a "property analysis tool" for readers to analyze opportunities
-- Use semantic HTML tags (h2, h3, p, ul, ol, strong, em)
-- Prioritize accuracy and timeliness
+TOPIC: "${request.keyword}"
+CATEGORY: ${request.category.replace('_', ' ')}
+TARGET WORD COUNT: ${request.targetWordCount} words
 
-Return ONLY valid JSON:
+${structureSection}
+
+Return ONLY valid JSON (no markdown, no code blocks):
 {
-  "title": "Main H1 title (50-60 characters)",
-  "metaTitle": "SEO meta title with keyword (50-60 chars)",
-  "metaDescription": "Compelling meta description with CTA (150-160 chars)",
-  "excerpt": "Brief summary for preview (150-160 chars)",
-  "content": "Full HTML content with semantic tags",
-  "focusKeyphrases": ["primary keyword", "secondary keyword 1", "secondary keyword 2"]
+  "title": "Fact-based title with keyword (50-60 chars)",
+  "metaTitle": "SEO title | WashBizHub (50-60 chars)",
+  "metaDescription": "Verified insight with specific benefit (150-160 chars)",
+  "excerpt": "Fact-checked summary (150 chars)",
+  "content": "Full HTML content with verified information",
+  "focusKeyphrases": ["${request.keyword}", "related term 1", "related term 2"]
 }`
       }],
       max_tokens: 4000,
@@ -255,6 +312,13 @@ Return ONLY valid JSON:
 // ========================================
 
 async function generateWithGrok(request: BlogGenerationRequest): Promise<BlogContent> {
+  const structureSection = request.structureGuide || `
+STRUCTURE: 
+- Trend-focused opening with emerging patterns
+- 4-5 H2 sections covering current market dynamics
+- Include forward-looking insights and predictions
+- Conclusion with actionable next steps`;
+
   const response = await fetch('https://api.x.ai/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -265,27 +329,27 @@ async function generateWithGrok(request: BlogGenerationRequest): Promise<BlogCon
       model: 'grok-beta',
       messages: [{
         role: 'user',
-        content: `You are a trend-aware content writer specializing in ${request.category.replace('_', ' ')}.
+        content: `${ENTERPRISE_PROMPT_BASE}
 
-Write an engaging, current-trend-focused blog post about: "${request.keyword}"
+SPECIAL FOCUS: You excel at trend analysis and forward-looking content. Include:
+- Current market trends and emerging patterns
+- What's changing in the laundromat industry
+- Forward-looking insights investors should know
 
-Requirements:
-- Target word count: ${request.targetWordCount} words
-- Tone: ${request.tone}
-- Include latest market trends and emerging patterns
-- Structure: Introduction, 3-5 main sections with H2 headings, Conclusion
-- Suggest using a "property analysis tool" for data-driven decisions
-- Use semantic HTML tags (h2, h3, p, ul, ol, strong, em)
-- Be engaging and forward-looking
+TOPIC: "${request.keyword}"
+CATEGORY: ${request.category.replace('_', ' ')}
+TARGET WORD COUNT: ${request.targetWordCount} words
 
-Return ONLY valid JSON:
+${structureSection}
+
+Return ONLY valid JSON (no markdown, no code blocks):
 {
-  "title": "Main H1 title (50-60 characters)",
-  "metaTitle": "SEO meta title with keyword (50-60 chars)",
-  "metaDescription": "Compelling meta description with CTA (150-160 chars)",
-  "excerpt": "Brief summary for preview (150-160 chars)",
-  "content": "Full HTML content with semantic tags",
-  "focusKeyphrases": ["primary keyword", "secondary keyword 1", "secondary keyword 2"]
+  "title": "Trend-focused title with keyword (50-60 chars)",
+  "metaTitle": "SEO title | WashBizHub (50-60 chars)",
+  "metaDescription": "Forward-looking insight with benefit (150-160 chars)",
+  "excerpt": "Trend-aware summary (150 chars)",
+  "content": "Full HTML content with trend analysis",
+  "focusKeyphrases": ["${request.keyword}", "related term 1", "related term 2"]
 }`
       }],
       max_tokens: 4000,

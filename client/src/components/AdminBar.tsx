@@ -188,6 +188,7 @@ export default function AdminBar() {
   const [quickGenOpen, setQuickGenOpen] = useState(false);
   const [quickGenTopic, setQuickGenTopic] = useState("");
   const [quickGenCategory, setQuickGenCategory] = useState("Guides");
+  const [blogLength, setBlogLength] = useState<"short" | "medium" | "long">("medium");
   const [seoEditorOpen, setSeoEditorOpen] = useState(false);
   const [seoTab, setSeoTab] = useState("basic");
   
@@ -440,10 +441,10 @@ export default function AdminBar() {
     setImageUploading(true);
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('file', file);
       formData.append('type', type);
       
-      const response = await fetch('/api/admin/page-seo/upload-image', {
+      const response = await fetch('/api/blog/upload-image', {
         method: 'POST',
         body: formData,
         credentials: 'include'
@@ -521,13 +522,15 @@ export default function AdminBar() {
 
   const quickGenerateMutation = useMutation({
     mutationFn: async () => {
+      const wordCounts = { short: 600, medium: 1200, long: 2500 };
       const response = await apiRequest("POST", "/api/blog/ai-generate", {
         keyword: quickGenTopic,
         category: quickGenCategory.toLowerCase(),
         aiProvider: "multi",
         mode: "auto",
-        targetWordCount: 1500,
-        tone: "professional"
+        targetWordCount: wordCounts[blogLength],
+        tone: "professional",
+        blogLength: blogLength
       });
       return response.json();
     },
@@ -1039,21 +1042,49 @@ export default function AdminBar() {
                       data-testid="input-quick-gen-topic"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="category" className="text-sm">Category</Label>
-                    <Select value={quickGenCategory} onValueChange={setQuickGenCategory}>
-                      <SelectTrigger className="bg-[#32373c] border-[#3c4043] text-white" data-testid="select-quick-gen-category">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#1d2327] border-[#3c4043]">
-                        {BLOG_CATEGORIES.map(cat => (
-                          <SelectItem key={cat} value={cat} className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
-                            {cat}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="category" className="text-sm">Category</Label>
+                      <Select value={quickGenCategory} onValueChange={setQuickGenCategory}>
+                        <SelectTrigger className="bg-[#32373c] border-[#3c4043] text-white" data-testid="select-quick-gen-category">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1d2327] border-[#3c4043]">
+                          {BLOG_CATEGORIES.map(cat => (
+                            <SelectItem key={cat} value={cat} className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
+                              {cat}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-sm">Length</Label>
+                      <Select value={blogLength} onValueChange={(v) => setBlogLength(v as "short" | "medium" | "long")}>
+                        <SelectTrigger className="bg-[#32373c] border-[#3c4043] text-white" data-testid="select-blog-length">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1d2327] border-[#3c4043]">
+                          <SelectItem value="short" className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
+                            Short (~600 words)
                           </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                          <SelectItem value="medium" className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
+                            Medium (~1,200 words)
+                          </SelectItem>
+                          <SelectItem value="long" className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
+                            Long (~2,500 words)
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
+                  
+                  <div className="p-2 bg-[#0f1215] rounded border border-[#3c4043] text-xs text-[#8c8f91]">
+                    {blogLength === "short" && "Quick read: Hook → Core insight → CTA. Perfect for social sharing."}
+                    {blogLength === "medium" && "Standard post: Problem → Solution → Steps → Example. Ideal for SEO."}
+                    {blogLength === "long" && "Comprehensive guide: Full framework with FAQ. Ranks for competitive keywords."}
+                  </div>
+                  
                   <Button
                     onClick={() => quickGenerateMutation.mutate()}
                     disabled={!quickGenTopic || quickGenerateMutation.isPending}
