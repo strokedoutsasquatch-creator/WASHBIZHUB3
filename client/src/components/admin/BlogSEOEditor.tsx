@@ -20,7 +20,7 @@ import {
   Check, X, AlertTriangle, Info, ExternalLink, Globe, Facebook, Twitter,
   Linkedin, Eye, Monitor, Smartphone, RefreshCw, Copy, Wand2, Target,
   BookOpen, Link2, Hash, FileCode, ChevronDown, ChevronUp, CircleCheck,
-  CircleX, CircleMinus, Lightbulb
+  CircleX, CircleMinus, Lightbulb, Zap, MessageSquare, HelpCircle, Upload
 } from "lucide-react";
 
 interface BlogSEOEditorProps {
@@ -421,6 +421,163 @@ export function BlogSEOEditor({
     }
   });
 
+  // ONE-CLICK PERFECTION MUTATIONS
+  const perfectBlogMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/perfect-blog", {
+        content: formData.content,
+        title: formData.title,
+        metaTitle: formData.metaTitle,
+        metaDescription: formData.metaDescription,
+        slug: formData.slug,
+        featuredImageAlt: formData.featuredImageAlt,
+        focusKeyphrase: formData.focusKeyphrase,
+        category: formData.category
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.metaTitle) setFormData(prev => ({ ...prev, metaTitle: data.metaTitle }));
+      if (data.metaDescription) setFormData(prev => ({ ...prev, metaDescription: data.metaDescription }));
+      if (data.slug) setFormData(prev => ({ ...prev, slug: data.slug }));
+      if (data.featuredImageAlt) setFormData(prev => ({ ...prev, featuredImageAlt: data.featuredImageAlt }));
+      if (data.content) setFormData(prev => ({ ...prev, content: data.content }));
+      toast({ title: "Blog Perfected!", description: "All SEO elements optimized for 100 score." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const fixMetaTitleMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/fix-meta-title", {
+        title: formData.title,
+        content: formData.content.substring(0, 2000),
+        focusKeyphrase: formData.focusKeyphrase,
+        currentMetaTitle: formData.metaTitle
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.metaTitle) setFormData(prev => ({ ...prev, metaTitle: data.metaTitle }));
+      toast({ title: "Meta Title Fixed", description: `New title: ${data.metaTitle?.substring(0, 40)}...` });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const fixMetaDescriptionMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/fix-meta-description", {
+        title: formData.title,
+        content: formData.content.substring(0, 2000),
+        focusKeyphrase: formData.focusKeyphrase,
+        currentMetaDescription: formData.metaDescription
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.metaDescription) setFormData(prev => ({ ...prev, metaDescription: data.metaDescription }));
+      toast({ title: "Meta Description Fixed", description: "Optimized for clicks and SEO." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const fixAltTextMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/fix-alt-text", {
+        title: formData.title,
+        focusKeyphrase: formData.focusKeyphrase,
+        currentAlt: formData.featuredImageAlt
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.altText) setFormData(prev => ({ ...prev, featuredImageAlt: data.altText }));
+      toast({ title: "Alt Text Fixed", description: "SEO-optimized alt text generated." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const addInternalLinksMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/add-internal-links", {
+        content: formData.content,
+        title: formData.title,
+        focusKeyphrase: formData.focusKeyphrase
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.content) setFormData(prev => ({ ...prev, content: data.content }));
+      toast({ title: "Internal Links Added", description: `Added ${data.linksAdded || 0} strategic internal links.` });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const addFaqMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/add-faq", {
+        content: formData.content,
+        title: formData.title,
+        focusKeyphrase: formData.focusKeyphrase
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.faqHtml) {
+        setFormData(prev => ({ ...prev, content: prev.content + "\n\n" + data.faqHtml }));
+      }
+      toast({ title: "FAQ Added", description: "SEO-rich FAQ section added to content." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const addLarrysTakeMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/add-larrys-take", {
+        title: formData.title,
+        focusKeyphrase: formData.focusKeyphrase
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.larrysHtml) {
+        setFormData(prev => ({ ...prev, content: prev.content + "\n\n" + data.larrysHtml }));
+      }
+      toast({ title: "Larry's Take Added", description: "Expert insight callout added." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const generateImageMutation = useMutation({
+    mutationFn: async (prompt: string) => {
+      const response = await apiRequest("POST", "/api/ai/generate-image", { prompt });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.url) {
+        setFormData(prev => ({ ...prev, featuredImage: data.url }));
+        toast({ title: "Image Generated", description: "AI-generated featured image set." });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: "Image Generation Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
   const handleGenerateBlog = () => {
     if (!formData.focusKeyphrase && !formData.title) {
       toast({ title: "Topic Required", description: "Enter a title or focus keyphrase first.", variant: "destructive" });
@@ -498,10 +655,14 @@ export function BlogSEOEditor({
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-6">
+        <TabsList className="grid w-full grid-cols-5 mb-6">
           <TabsTrigger value="content" className="gap-2" data-testid="tab-content">
             <FileText className="h-4 w-4" />
             Content
+          </TabsTrigger>
+          <TabsTrigger value="perfection" className="gap-2" data-testid="tab-perfection">
+            <Zap className="h-4 w-4" />
+            Perfection
           </TabsTrigger>
           <TabsTrigger value="seo" className="gap-2" data-testid="tab-seo">
             <Search className="h-4 w-4" />
@@ -532,6 +693,30 @@ export function BlogSEOEditor({
             onGenerateBlog={handleGenerateBlog}
             onGenerateSynonyms={(kw) => generateSynonymsMutation.mutate(kw)}
             isGeneratingSynonyms={generateSynonymsMutation.isPending}
+          />
+        </TabsContent>
+
+        <TabsContent value="perfection" className="space-y-6">
+          <PerfectionTab
+            formData={formData}
+            setFormData={setFormData}
+            seoAnalysis={seoAnalysis}
+            isPerfecting={perfectBlogMutation.isPending}
+            isFixingMetaTitle={fixMetaTitleMutation.isPending}
+            isFixingMetaDescription={fixMetaDescriptionMutation.isPending}
+            isFixingAltText={fixAltTextMutation.isPending}
+            isAddingLinks={addInternalLinksMutation.isPending}
+            isAddingFaq={addFaqMutation.isPending}
+            isAddingLarrysTake={addLarrysTakeMutation.isPending}
+            isGeneratingImage={generateImageMutation.isPending}
+            onPerfectAll={() => perfectBlogMutation.mutate()}
+            onFixMetaTitle={() => fixMetaTitleMutation.mutate()}
+            onFixMetaDescription={() => fixMetaDescriptionMutation.mutate()}
+            onFixAltText={() => fixAltTextMutation.mutate()}
+            onAddInternalLinks={() => addInternalLinksMutation.mutate()}
+            onAddFaq={() => addFaqMutation.mutate()}
+            onAddLarrysTake={() => addLarrysTakeMutation.mutate()}
+            onGenerateImage={(prompt: string) => generateImageMutation.mutate(prompt)}
           />
         </TabsContent>
 
@@ -1743,6 +1928,376 @@ function SocialTab({
                   Validate
                 </a>
               </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function PerfectionTab({
+  formData,
+  setFormData,
+  seoAnalysis,
+  isPerfecting,
+  isFixingMetaTitle,
+  isFixingMetaDescription,
+  isFixingAltText,
+  isAddingLinks,
+  isAddingFaq,
+  isAddingLarrysTake,
+  isGeneratingImage,
+  onPerfectAll,
+  onFixMetaTitle,
+  onFixMetaDescription,
+  onFixAltText,
+  onAddInternalLinks,
+  onAddFaq,
+  onAddLarrysTake,
+  onGenerateImage
+}: {
+  formData: BlogFormData;
+  setFormData: (data: BlogFormData) => void;
+  seoAnalysis: SEOAnalysis;
+  isPerfecting: boolean;
+  isFixingMetaTitle: boolean;
+  isFixingMetaDescription: boolean;
+  isFixingAltText: boolean;
+  isAddingLinks: boolean;
+  isAddingFaq: boolean;
+  isAddingLarrysTake: boolean;
+  isGeneratingImage: boolean;
+  onPerfectAll: () => void;
+  onFixMetaTitle: () => void;
+  onFixMetaDescription: () => void;
+  onFixAltText: () => void;
+  onAddInternalLinks: () => void;
+  onAddFaq: () => void;
+  onAddLarrysTake: () => void;
+  onGenerateImage: (prompt: string) => void;
+}) {
+  const [imagePrompt, setImagePrompt] = useState("");
+  
+  const metaTitleScore = formData.metaTitle && formData.metaTitle.length >= 30 && formData.metaTitle.length <= 60 ? 100 : formData.metaTitle ? 50 : 0;
+  const metaDescScore = formData.metaDescription && formData.metaDescription.length >= 120 && formData.metaDescription.length <= 160 ? 100 : formData.metaDescription ? 50 : 0;
+  const altTextScore = formData.featuredImageAlt ? 100 : 0;
+  const hasInternalLinks = formData.content.includes('href="/') || formData.content.includes("href='/");
+  const hasFaq = formData.content.toLowerCase().includes('faq') || formData.content.toLowerCase().includes('frequently asked');
+  const hasLarrysTake = formData.content.toLowerCase().includes("larry's take") || formData.content.includes('larrys-take');
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 space-y-6">
+        <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/5 via-transparent to-amber-500/5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-xl flex items-center gap-2">
+              <Zap className="h-5 w-5 text-amber-500" />
+              One-Click Perfection
+              <Badge variant="secondary" className="ml-auto">AI-Powered</Badge>
+            </CardTitle>
+            <CardDescription>
+              Achieve 100% SEO score instantly with Gemini AI optimization
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button 
+              onClick={onPerfectAll}
+              disabled={isPerfecting || !formData.title || !formData.content}
+              className="w-full h-14 text-lg gap-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
+              data-testid="button-perfect-all"
+            >
+              {isPerfecting ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  Perfecting Your Blog...
+                </>
+              ) : (
+                <>
+                  <Zap className="h-5 w-5" />
+                  Perfect All - Achieve 100 SEO Score
+                </>
+              )}
+            </Button>
+            <p className="text-xs text-center text-muted-foreground">
+              Optimizes meta title, description, alt text, adds internal links, FAQ, and Larry's Take
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              Individual Fixes
+            </CardTitle>
+            <CardDescription>
+              Fix specific elements one at a time
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Meta Title</Label>
+                  <Badge variant={metaTitleScore === 100 ? "default" : metaTitleScore > 0 ? "secondary" : "destructive"} className="text-xs">
+                    {metaTitleScore}%
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2"
+                  onClick={onFixMetaTitle}
+                  disabled={isFixingMetaTitle || !formData.title}
+                  data-testid="button-fix-meta-title"
+                >
+                  {isFixingMetaTitle ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wand2 className="h-3 w-3" />}
+                  Fix Meta Title
+                </Button>
+                <p className="text-xs text-muted-foreground">{formData.metaTitle?.length || 0}/60 chars</p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Meta Description</Label>
+                  <Badge variant={metaDescScore === 100 ? "default" : metaDescScore > 0 ? "secondary" : "destructive"} className="text-xs">
+                    {metaDescScore}%
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2"
+                  onClick={onFixMetaDescription}
+                  disabled={isFixingMetaDescription || !formData.title}
+                  data-testid="button-fix-meta-description"
+                >
+                  {isFixingMetaDescription ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wand2 className="h-3 w-3" />}
+                  Fix Description
+                </Button>
+                <p className="text-xs text-muted-foreground">{formData.metaDescription?.length || 0}/160 chars</p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Image Alt Text</Label>
+                  <Badge variant={altTextScore === 100 ? "default" : "destructive"} className="text-xs">
+                    {altTextScore}%
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2"
+                  onClick={onFixAltText}
+                  disabled={isFixingAltText || !formData.title}
+                  data-testid="button-fix-alt-text"
+                >
+                  {isFixingAltText ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImageIcon className="h-3 w-3" />}
+                  Fix Alt Text
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Internal Links</Label>
+                  <Badge variant={hasInternalLinks ? "default" : "secondary"} className="text-xs">
+                    {hasInternalLinks ? "Added" : "Missing"}
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2"
+                  onClick={onAddInternalLinks}
+                  disabled={isAddingLinks || !formData.content}
+                  data-testid="button-add-internal-links"
+                >
+                  {isAddingLinks ? <Loader2 className="h-3 w-3 animate-spin" /> : <Link2 className="h-3 w-3" />}
+                  Add Links
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">FAQ Section</Label>
+                  <Badge variant={hasFaq ? "default" : "secondary"} className="text-xs">
+                    {hasFaq ? "Added" : "Missing"}
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2"
+                  onClick={onAddFaq}
+                  disabled={isAddingFaq || !formData.title}
+                  data-testid="button-add-faq"
+                >
+                  {isAddingFaq ? <Loader2 className="h-3 w-3 animate-spin" /> : <HelpCircle className="h-3 w-3" />}
+                  Add FAQ
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Larry's Take</Label>
+                  <Badge variant={hasLarrysTake ? "default" : "secondary"} className="text-xs">
+                    {hasLarrysTake ? "Added" : "Missing"}
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2"
+                  onClick={onAddLarrysTake}
+                  disabled={isAddingLarrysTake || !formData.title}
+                  data-testid="button-add-larrys-take"
+                >
+                  {isAddingLarrysTake ? <Loader2 className="h-3 w-3 animate-spin" /> : <MessageSquare className="h-3 w-3" />}
+                  Add Larry's Take
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Sparkles className="h-4 w-4" />
+              AI Image Generation
+            </CardTitle>
+            <CardDescription>
+              Generate a professional featured image with DALL-E 3
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex gap-2">
+              <Input
+                value={imagePrompt}
+                onChange={(e) => setImagePrompt(e.target.value)}
+                placeholder="Describe your ideal featured image..."
+                data-testid="input-image-prompt"
+              />
+              <Button 
+                onClick={() => onGenerateImage(imagePrompt || formData.title)}
+                disabled={isGeneratingImage || (!imagePrompt && !formData.title)}
+                data-testid="button-generate-image"
+              >
+                {isGeneratingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              </Button>
+            </div>
+            {formData.featuredImage && (
+              <div className="relative aspect-video rounded-lg overflow-hidden border">
+                <img 
+                  src={formData.featuredImage} 
+                  alt={formData.featuredImageAlt || "Featured image"} 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-6">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              SEO Score
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="text-center">
+              <div className={`text-5xl font-bold ${seoAnalysis.score >= 70 ? 'text-green-500' : seoAnalysis.score >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
+                {seoAnalysis.score}%
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                {seoAnalysis.score >= 70 ? "Great job!" : seoAnalysis.score >= 40 ? "Needs improvement" : "Critical issues"}
+              </p>
+            </div>
+            <Progress value={seoAnalysis.score} className="h-3" />
+
+            <Separator />
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">Issues to Fix</p>
+              {seoAnalysis.problems.length > 0 ? (
+                <div className="space-y-1">
+                  {seoAnalysis.problems.slice(0, 5).map((problem, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs">
+                      <CircleX className="h-3 w-3 text-red-500 mt-0.5 flex-shrink-0" />
+                      <span>{problem}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-green-500 flex items-center gap-1">
+                  <CircleCheck className="h-3 w-3" />
+                  No critical issues!
+                </p>
+              )}
+            </div>
+
+            {seoAnalysis.improvements.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">Improvements</p>
+                <div className="space-y-1">
+                  {seoAnalysis.improvements.slice(0, 3).map((improvement, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs">
+                      <CircleMinus className="h-3 w-3 text-amber-500 mt-0.5 flex-shrink-0" />
+                      <span>{improvement}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {seoAnalysis.goodResults.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">What's Working</p>
+                <div className="space-y-1">
+                  {seoAnalysis.goodResults.slice(0, 3).map((result, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs">
+                      <CircleCheck className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                      <span>{result}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-transparent">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Lightbulb className="h-4 w-4 text-amber-500" />
+              Pro Tips
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-xs text-muted-foreground">
+            <div className="flex items-start gap-2">
+              <Check className="h-3 w-3 text-green-500 mt-0.5" />
+              <p>Use "Perfect All" after writing your content for instant optimization</p>
+            </div>
+            <div className="flex items-start gap-2">
+              <Check className="h-3 w-3 text-green-500 mt-0.5" />
+              <p>Larry's Take adds E-E-A-T signals that boost rankings</p>
+            </div>
+            <div className="flex items-start gap-2">
+              <Check className="h-3 w-3 text-green-500 mt-0.5" />
+              <p>FAQ sections improve featured snippet chances by 2.8x</p>
+            </div>
+            <div className="flex items-start gap-2">
+              <Check className="h-3 w-3 text-green-500 mt-0.5" />
+              <p>Internal links distribute page authority and improve crawlability</p>
             </div>
           </CardContent>
         </Card>
