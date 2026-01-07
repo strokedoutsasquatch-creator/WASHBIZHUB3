@@ -43,8 +43,16 @@ import {
   RefreshCw,
   Eye,
   ToggleLeft,
-  ToggleRight
+  ToggleRight,
+  TrendingUp,
+  Link2,
+  Award,
+  Pencil,
+  FileCheck,
+  ExternalLink,
+  Copy
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -225,8 +233,106 @@ export default function AdminBar() {
   const [imageUploading, setImageUploading] = useState(false);
   const [liveAnalysis, setLiveAnalysis] = useState<any>(null);
   
+  // Enhanced Blog Quality Features
+  const [quickGenTab, setQuickGenTab] = useState("generate");
+  const [keywordResults, setKeywordResults] = useState<any>(null);
+  const [polishMode, setPolishMode] = useState<"professional" | "conversational" | "concise" | "seo">("professional");
+  const [eatResults, setEatResults] = useState<any>(null);
+  const [internalLinkResults, setInternalLinkResults] = useState<any>(null);
+  const [generatedContent, setGeneratedContent] = useState("");
+  const [generatedTitle, setGeneratedTitle] = useState("");
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Keyword Research Mutation
+  const keywordResearchMutation = useMutation({
+    mutationFn: async (topic: string) => {
+      const response = await apiRequest("POST", "/api/blog/keyword-research", {
+        topic,
+        industry: "laundromat"
+      });
+      const data = await response.json().catch(() => ({ error: response.statusText }));
+      if (!response.ok && !data.keywords) {
+        throw new Error(data.error || "Request failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setKeywordResults(data.keywords);
+      toast({ title: "Keywords Found!", description: `Discovered ${data.keywords?.primaryKeywords?.length || 0} primary keywords` });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Research Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  // Content Polish Mutation
+  const polishMutation = useMutation({
+    mutationFn: async ({ content, mode }: { content: string; mode: string }) => {
+      const response = await apiRequest("POST", "/api/blog/polish", { content, mode });
+      const data = await response.json().catch(() => ({ error: response.statusText }));
+      if (!response.ok) {
+        throw new Error(data.error || "Polish request failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setGeneratedContent(data.polishedContent);
+      const noteMsg = data.note ? ` (${data.note})` : '';
+      toast({ 
+        title: "Content Polished!", 
+        description: `Fixed ${data.metrics?.grammarIssuesFixed || 0} grammar issues, readability: ${data.metrics?.readabilityScore || 0}/100${noteMsg}` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Polish Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  // E-E-A-T Score Mutation
+  const eatScoreMutation = useMutation({
+    mutationFn: async ({ content, title }: { content: string; title: string }) => {
+      const response = await apiRequest("POST", "/api/blog/eat-score", { content, title });
+      const data = await response.json().catch(() => ({ error: response.statusText }));
+      if (!response.ok) {
+        throw new Error(data.error || "E-E-A-T analysis failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setEatResults(data);
+      toast({ 
+        title: "E-E-A-T Analysis Complete", 
+        description: `Overall Score: ${data.overallScore}/100` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Analysis Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  // Internal Links Mutation
+  const internalLinksMutation = useMutation({
+    mutationFn: async (content: string) => {
+      const response = await apiRequest("POST", "/api/blog/internal-links", { content });
+      const data = await response.json().catch(() => ({ error: response.statusText, blogLinks: [], toolLinks: [], totalSuggestions: 0 }));
+      if (!response.ok && data.error && !data.blogLinks) {
+        throw new Error(data.error || "Internal links analysis failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setInternalLinkResults(data);
+      toast({ 
+        title: "Links Suggested!", 
+        description: `Found ${data.blogLinks?.length || 0} blog links and ${data.toolLinks?.length || 0} tool links` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Link Analysis Failed", description: error.message, variant: "destructive" });
+    }
+  });
 
   // Image upload handlers
   const uploadImage = async (file: File, type: string = 'featured') => {
@@ -778,71 +884,436 @@ export default function AdminBar() {
             <span className="hidden sm:inline">Index Now</span>
           </Button>
 
-          {/* Quick AI Generate Dialog */}
+          {/* Enhanced AI Blog Studio Dialog */}
           <Dialog open={quickGenOpen} onOpenChange={setQuickGenOpen}>
-            <DialogContent className="sm:max-w-md bg-[#1d2327] text-[#c3c4c7] border-[#3c4043]">
+            <DialogContent className="sm:max-w-2xl max-h-[85vh] bg-[#1d2327] text-[#c3c4c7] border-[#3c4043]">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-white">
                   <Sparkles className="w-5 h-5 text-amber-400" />
-                  AI Blog Generator
+                  AI Blog Quality Studio
                 </DialogTitle>
                 <DialogDescription>
-                  Enter a topic and category to generate an SEO-optimized blog post.
+                  Generate, research, polish, and optimize blog content with AI-powered tools.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="topic" className="text-sm">Topic / Keyword</Label>
-                  <Input
-                    id="topic"
-                    placeholder="e.g., Laundromat investment tips"
-                    value={quickGenTopic}
-                    onChange={(e) => setQuickGenTopic(e.target.value)}
-                    className="bg-[#32373c] border-[#3c4043] text-white"
-                    data-testid="input-quick-gen-topic"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="category" className="text-sm">Category</Label>
-                  <Select value={quickGenCategory} onValueChange={setQuickGenCategory}>
-                    <SelectTrigger className="bg-[#32373c] border-[#3c4043] text-white" data-testid="select-quick-gen-category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#1d2327] border-[#3c4043]">
-                      {BLOG_CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat} className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
-                          {cat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <DialogFooter>
+              
+              <Tabs value={quickGenTab} onValueChange={setQuickGenTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-5 bg-[#32373c]">
+                  <TabsTrigger value="generate" className="text-xs data-[state=active]:bg-amber-500 data-[state=active]:text-white">
+                    <Wand2 className="w-3 h-3 mr-1" />
+                    Generate
+                  </TabsTrigger>
+                  <TabsTrigger value="keywords" className="text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white">
+                    <TrendingUp className="w-3 h-3 mr-1" />
+                    Keywords
+                  </TabsTrigger>
+                  <TabsTrigger value="polish" className="text-xs data-[state=active]:bg-purple-500 data-[state=active]:text-white">
+                    <Pencil className="w-3 h-3 mr-1" />
+                    Polish
+                  </TabsTrigger>
+                  <TabsTrigger value="eat" className="text-xs data-[state=active]:bg-green-500 data-[state=active]:text-white">
+                    <Award className="w-3 h-3 mr-1" />
+                    E-E-A-T
+                  </TabsTrigger>
+                  <TabsTrigger value="links" className="text-xs data-[state=active]:bg-cyan-500 data-[state=active]:text-white">
+                    <Link2 className="w-3 h-3 mr-1" />
+                    Links
+                  </TabsTrigger>
+                </TabsList>
+
+                {/* Generate Tab */}
+                <TabsContent value="generate" className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="topic" className="text-sm">Topic / Keyword</Label>
+                    <Input
+                      id="topic"
+                      placeholder="e.g., Laundromat investment tips"
+                      value={quickGenTopic}
+                      onChange={(e) => setQuickGenTopic(e.target.value)}
+                      className="bg-[#32373c] border-[#3c4043] text-white"
+                      data-testid="input-quick-gen-topic"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="category" className="text-sm">Category</Label>
+                    <Select value={quickGenCategory} onValueChange={setQuickGenCategory}>
+                      <SelectTrigger className="bg-[#32373c] border-[#3c4043] text-white" data-testid="select-quick-gen-category">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#1d2327] border-[#3c4043]">
+                        {BLOG_CATEGORIES.map(cat => (
+                          <SelectItem key={cat} value={cat} className="text-[#c3c4c7] hover:text-white focus:text-white focus:bg-[#32373c]">
+                            {cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button
+                    onClick={() => quickGenerateMutation.mutate()}
+                    disabled={!quickGenTopic || quickGenerateMutation.isPending}
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-white gap-2"
+                    data-testid="button-quick-generate"
+                  >
+                    {quickGenerateMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Generating with Multi-AI...
+                      </>
+                    ) : (
+                      <>
+                        <Wand2 className="w-4 h-4" />
+                        Generate Blog Post
+                      </>
+                    )}
+                  </Button>
+                </TabsContent>
+
+                {/* Keywords Research Tab */}
+                <TabsContent value="keywords" className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm">Research Topic</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="e.g., laundromat financing"
+                        value={quickGenTopic}
+                        onChange={(e) => setQuickGenTopic(e.target.value)}
+                        className="bg-[#32373c] border-[#3c4043] text-white flex-1"
+                        data-testid="input-keyword-research"
+                      />
+                      <Button
+                        onClick={() => keywordResearchMutation.mutate(quickGenTopic)}
+                        disabled={!quickGenTopic || keywordResearchMutation.isPending}
+                        className="bg-blue-500 hover:bg-blue-600 text-white gap-2"
+                        data-testid="button-keyword-research"
+                      >
+                        {keywordResearchMutation.isPending ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Search className="w-4 h-4" />
+                        )}
+                        Research
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  {keywordResults && (
+                    <ScrollArea className="h-[300px] rounded border border-[#3c4043] p-3">
+                      <div className="space-y-4">
+                        {keywordResults.primaryKeywords?.length > 0 && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                              <Target className="w-4 h-4 text-amber-400" />
+                              Primary Keywords
+                            </h4>
+                            <div className="flex flex-wrap gap-2">
+                              {keywordResults.primaryKeywords.map((kw: any, i: number) => (
+                                <Badge 
+                                  key={i} 
+                                  className={`cursor-pointer ${kw.searchVolume === 'high' ? 'bg-green-600' : kw.searchVolume === 'medium' ? 'bg-amber-600' : 'bg-gray-600'}`}
+                                  onClick={() => {
+                                    setQuickGenTopic(kw.keyword);
+                                    navigator.clipboard.writeText(kw.keyword);
+                                    toast({ title: "Copied!", description: kw.keyword });
+                                  }}
+                                  data-testid={`badge-keyword-primary-${i}`}
+                                >
+                                  {kw.keyword}
+                                  <span className="ml-1 opacity-70">({kw.searchVolume})</span>
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        
+                        {keywordResults.longTailKeywords?.length > 0 && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-white mb-2">Long-Tail Keywords</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {keywordResults.longTailKeywords.map((kw: any, i: number) => (
+                                <Badge 
+                                  key={i} 
+                                  variant="outline" 
+                                  className="cursor-pointer text-[#c3c4c7] border-[#3c4043]"
+                                  onClick={() => {
+                                    setQuickGenTopic(kw.keyword);
+                                    navigator.clipboard.writeText(kw.keyword);
+                                  }}
+                                  data-testid={`badge-keyword-longtail-${i}`}
+                                >
+                                  {kw.keyword}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {keywordResults.questionKeywords?.length > 0 && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-white mb-2">Question Keywords (AEO)</h4>
+                            <div className="space-y-1">
+                              {keywordResults.questionKeywords.map((kw: any, i: number) => (
+                                <div 
+                                  key={i} 
+                                  className="text-sm p-2 bg-[#32373c] rounded cursor-pointer hover:bg-[#3c4043]"
+                                  onClick={() => {
+                                    setQuickGenTopic(kw.keyword);
+                                    navigator.clipboard.writeText(kw.keyword);
+                                  }}
+                                  data-testid={`text-keyword-question-${i}`}
+                                >
+                                  {kw.keyword}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  )}
+                </TabsContent>
+
+                {/* Content Polish Tab */}
+                <TabsContent value="polish" className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm">Polish Mode</Label>
+                      <Select value={polishMode} onValueChange={(v: any) => setPolishMode(v)}>
+                        <SelectTrigger className="w-40 h-8 bg-[#32373c] border-[#3c4043] text-white text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1d2327] border-[#3c4043]">
+                          <SelectItem value="professional" className="text-[#c3c4c7]">Professional</SelectItem>
+                          <SelectItem value="conversational" className="text-[#c3c4c7]">Conversational</SelectItem>
+                          <SelectItem value="concise" className="text-[#c3c4c7]">Concise</SelectItem>
+                          <SelectItem value="seo" className="text-[#c3c4c7]">SEO Optimized</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Textarea
+                      placeholder="Paste your content here to polish it with AI..."
+                      value={generatedContent}
+                      onChange={(e) => setGeneratedContent(e.target.value)}
+                      className="bg-[#32373c] border-[#3c4043] text-white min-h-[200px]"
+                      data-testid="textarea-polish-content"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => polishMutation.mutate({ content: generatedContent, mode: polishMode })}
+                    disabled={!generatedContent || polishMutation.isPending}
+                    className="w-full bg-purple-500 hover:bg-purple-600 text-white gap-2"
+                    data-testid="button-polish-content"
+                  >
+                    {polishMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Polishing...
+                      </>
+                    ) : (
+                      <>
+                        <Pencil className="w-4 h-4" />
+                        Polish Content
+                      </>
+                    )}
+                  </Button>
+                </TabsContent>
+
+                {/* E-E-A-T Tab */}
+                <TabsContent value="eat" className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm">Title</Label>
+                    <Input
+                      placeholder="Enter blog title..."
+                      value={generatedTitle}
+                      onChange={(e) => setGeneratedTitle(e.target.value)}
+                      className="bg-[#32373c] border-[#3c4043] text-white"
+                      data-testid="input-eat-title"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm">Content to Analyze</Label>
+                    <Textarea
+                      placeholder="Paste content for E-E-A-T analysis..."
+                      value={generatedContent}
+                      onChange={(e) => setGeneratedContent(e.target.value)}
+                      className="bg-[#32373c] border-[#3c4043] text-white min-h-[150px]"
+                      data-testid="textarea-eat-content"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => eatScoreMutation.mutate({ content: generatedContent, title: generatedTitle })}
+                    disabled={!generatedContent || eatScoreMutation.isPending}
+                    className="w-full bg-green-500 hover:bg-green-600 text-white gap-2"
+                    data-testid="button-eat-analyze"
+                  >
+                    {eatScoreMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Award className="w-4 h-4" />
+                        Analyze E-E-A-T Quality
+                      </>
+                    )}
+                  </Button>
+                  
+                  {eatResults && (
+                    <div className="mt-4 p-4 bg-[#32373c] rounded-lg space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-lg font-bold text-white">Overall Score</span>
+                        <span className={`text-2xl font-bold ${eatResults.overallScore >= 70 ? 'text-green-400' : eatResults.overallScore >= 50 ? 'text-amber-400' : 'text-red-400'}`}>
+                          {eatResults.overallScore}/100
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        {Object.entries(eatResults.scores || {}).map(([key, data]: [string, any]) => (
+                          <div key={key} className="p-2 bg-[#1d2327] rounded">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs text-[#8c8f91] capitalize">{key}</span>
+                              <span className="text-sm font-semibold text-white">{data.score}/25</span>
+                            </div>
+                            <Progress value={(data.score / 25) * 100} className="h-1" />
+                          </div>
+                        ))}
+                      </div>
+                      {eatResults.improvements?.length > 0 && (
+                        <div className="mt-3">
+                          <h4 className="text-sm font-semibold text-white mb-2">Improvements</h4>
+                          <ul className="space-y-1">
+                            {eatResults.improvements.slice(0, 5).map((imp: string, i: number) => (
+                              <li key={i} className="text-xs text-[#c3c4c7] flex items-start gap-2">
+                                <AlertCircle className="w-3 h-3 text-amber-400 mt-0.5 flex-shrink-0" />
+                                {imp}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </TabsContent>
+
+                {/* Internal Links Tab */}
+                <TabsContent value="links" className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm">Content to Find Links For</Label>
+                    <Textarea
+                      placeholder="Paste content to find relevant internal links..."
+                      value={generatedContent}
+                      onChange={(e) => setGeneratedContent(e.target.value)}
+                      className="bg-[#32373c] border-[#3c4043] text-white min-h-[150px]"
+                      data-testid="textarea-links-content"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => internalLinksMutation.mutate(generatedContent)}
+                    disabled={!generatedContent || internalLinksMutation.isPending}
+                    className="w-full bg-cyan-500 hover:bg-cyan-600 text-white gap-2"
+                    data-testid="button-find-links"
+                  >
+                    {internalLinksMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Finding Links...
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="w-4 h-4" />
+                        Suggest Internal Links
+                      </>
+                    )}
+                  </Button>
+                  
+                  {internalLinkResults && (
+                    <ScrollArea className="h-[220px] rounded border border-[#3c4043] p-3 mt-2">
+                      <div className="space-y-4">
+                        {internalLinkResults.blogLinks?.length > 0 && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                              <FileText className="w-4 h-4 text-blue-400" />
+                              Related Blog Posts
+                            </h4>
+                            <div className="space-y-2">
+                              {internalLinkResults.blogLinks.map((link: any, i: number) => (
+                                <div key={i} className="p-2 bg-[#32373c] rounded flex items-center justify-between">
+                                  <div className="flex-1">
+                                    <p className="text-sm text-white">{link.title}</p>
+                                    <p className="text-xs text-[#8c8f91]">{link.reason}</p>
+                                  </div>
+                                  <div className="flex gap-1">
+                                    <Button 
+                                      size="sm" 
+                                      variant="ghost" 
+                                      className="h-7 px-2"
+                                      onClick={() => {
+                                        navigator.clipboard.writeText(`<a href="${link.url}">${link.anchorText}</a>`);
+                                        toast({ title: "Copied!", description: "HTML link copied to clipboard" });
+                                      }}
+                                      data-testid={`button-copy-link-${i}`}
+                                    >
+                                      <Copy className="w-3 h-3" />
+                                    </Button>
+                                    <Button 
+                                      size="sm" 
+                                      variant="ghost" 
+                                      className="h-7 px-2"
+                                      onClick={() => window.open(link.url, '_blank')}
+                                      data-testid={`button-open-link-${i}`}
+                                    >
+                                      <ExternalLink className="w-3 h-3" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        
+                        {internalLinkResults.toolLinks?.length > 0 && (
+                          <div>
+                            <h4 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                              <Target className="w-4 h-4 text-amber-400" />
+                              Platform Tools to Link
+                            </h4>
+                            <div className="space-y-2">
+                              {internalLinkResults.toolLinks.map((link: any, i: number) => (
+                                <div key={i} className="p-2 bg-[#32373c] rounded flex items-center justify-between">
+                                  <div className="flex-1">
+                                    <p className="text-sm text-white">{link.title}</p>
+                                    <p className="text-xs text-[#8c8f91]">{link.reason}</p>
+                                  </div>
+                                  <Button 
+                                    size="sm" 
+                                    variant="ghost" 
+                                    className="h-7 px-2"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(`<a href="${link.url}">${link.anchorText}</a>`);
+                                      toast({ title: "Copied!", description: "HTML link copied to clipboard" });
+                                    }}
+                                    data-testid={`button-copy-tool-link-${i}`}
+                                  >
+                                    <Copy className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  )}
+                </TabsContent>
+              </Tabs>
+
+              <DialogFooter className="mt-4">
                 <Button
                   variant="ghost"
                   onClick={() => setQuickGenOpen(false)}
                   className="text-[#c3c4c7]"
                 >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => quickGenerateMutation.mutate()}
-                  disabled={!quickGenTopic || quickGenerateMutation.isPending}
-                  className="bg-amber-500 hover:bg-amber-600 text-white gap-2"
-                  data-testid="button-quick-generate"
-                >
-                  {quickGenerateMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="w-4 h-4" />
-                      Generate Blog
-                    </>
-                  )}
+                  Close
                 </Button>
               </DialogFooter>
             </DialogContent>
