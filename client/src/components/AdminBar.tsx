@@ -33,6 +33,7 @@ import {
   Globe,
   AlertCircle,
   CheckCircle2,
+  CheckCircle,
   AlertTriangle,
   Image,
   Upload,
@@ -331,6 +332,64 @@ export default function AdminBar() {
     },
     onError: (error: Error) => {
       toast({ title: "Link Analysis Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  // Auto-Optimize SEO Mutation - One-click perfect SEO
+  const autoOptimizeMutation = useMutation({
+    mutationFn: async ({ content, title, focusKeyphrase, metaTitle, metaDescription, slug }: {
+      content: string;
+      title: string;
+      focusKeyphrase: string;
+      metaTitle?: string;
+      metaDescription?: string;
+      slug?: string;
+    }) => {
+      const response = await apiRequest("POST", "/api/blog/auto-optimize", {
+        content,
+        title,
+        focusKeyphrase,
+        metaTitle,
+        metaDescription,
+        slug
+      });
+      const data = await response.json().catch(() => ({ error: response.statusText }));
+      if (!response.ok) {
+        throw new Error(data.error || "Auto-optimization failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setGeneratedContent(data.optimizedContent);
+      toast({ 
+        title: `SEO Score: ${data.seoScore}/100`, 
+        description: `Applied ${data.appliedFixes?.length || 0} optimizations!` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Optimization Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  // Insert Links Mutation - Apply selected links to content
+  const insertLinksMutation = useMutation({
+    mutationFn: async ({ content, links }: { content: string; links: any[] }) => {
+      const response = await apiRequest("POST", "/api/blog/insert-links", { content, links });
+      const data = await response.json().catch(() => ({ error: response.statusText }));
+      if (!response.ok) {
+        throw new Error(data.error || "Link insertion failed");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setGeneratedContent(data.updatedContent);
+      toast({ 
+        title: "Links Inserted!", 
+        description: `Added ${data.totalInserted} internal links to content` 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Insert Failed", description: error.message, variant: "destructive" });
     }
   });
 
@@ -898,10 +957,14 @@ export default function AdminBar() {
               </DialogHeader>
               
               <Tabs value={quickGenTab} onValueChange={setQuickGenTab} className="w-full">
-                <TabsList className="grid w-full grid-cols-5 bg-[#32373c]">
+                <TabsList className="grid w-full grid-cols-6 bg-[#32373c]">
                   <TabsTrigger value="generate" className="text-xs data-[state=active]:bg-amber-500 data-[state=active]:text-white">
                     <Wand2 className="w-3 h-3 mr-1" />
                     Generate
+                  </TabsTrigger>
+                  <TabsTrigger value="optimize" className="text-xs data-[state=active]:bg-green-500 data-[state=active]:text-white">
+                    <Zap className="w-3 h-3 mr-1" />
+                    Optimize
                   </TabsTrigger>
                   <TabsTrigger value="keywords" className="text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white">
                     <TrendingUp className="w-3 h-3 mr-1" />
@@ -967,6 +1030,122 @@ export default function AdminBar() {
                       </>
                     )}
                   </Button>
+                </TabsContent>
+
+                {/* SEO Auto-Optimize Tab */}
+                <TabsContent value="optimize" className="space-y-4 mt-4">
+                  <div className="p-3 bg-green-900/30 border border-green-600/40 rounded-lg">
+                    <h4 className="text-sm font-semibold text-green-400 mb-1 flex items-center gap-2">
+                      <Zap className="w-4 h-4" />
+                      One-Click SEO Optimization
+                    </h4>
+                    <p className="text-xs text-[#8c8f91]">
+                      Automatically applies: keyphrase insertion, meta optimization, H2 structure, internal links, and FAQ sections.
+                    </p>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label className="text-sm">Title</Label>
+                      <Input
+                        placeholder="Blog post title..."
+                        value={quickGenTopic}
+                        onChange={(e) => setQuickGenTopic(e.target.value)}
+                        className="bg-[#32373c] border-[#3c4043] text-white"
+                        data-testid="input-optimize-title"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-sm">Focus Keyphrase</Label>
+                      <Input
+                        placeholder="e.g., laundromat investment"
+                        value={focusKeyphrase}
+                        onChange={(e) => setFocusKeyphrase(e.target.value)}
+                        className="bg-[#32373c] border-[#3c4043] text-white"
+                        data-testid="input-optimize-keyphrase"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label className="text-sm">Content to Optimize</Label>
+                    <Textarea
+                      placeholder="Paste your blog content here..."
+                      value={generatedContent}
+                      onChange={(e) => setGeneratedContent(e.target.value)}
+                      className="bg-[#32373c] border-[#3c4043] text-white min-h-[120px]"
+                      data-testid="textarea-optimize-content"
+                    />
+                  </div>
+                  
+                  <Button
+                    onClick={() => autoOptimizeMutation.mutate({
+                      content: generatedContent,
+                      title: quickGenTopic,
+                      focusKeyphrase: focusKeyphrase,
+                      metaTitle: seoTitle,
+                      metaDescription: seoDescription,
+                      slug: ''
+                    })}
+                    disabled={!generatedContent || autoOptimizeMutation.isPending}
+                    className="w-full bg-green-500 hover:bg-green-600 text-white gap-2"
+                    data-testid="button-auto-optimize"
+                  >
+                    {autoOptimizeMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Optimizing for Perfect SEO...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="w-4 h-4" />
+                        Auto-Optimize Content
+                      </>
+                    )}
+                  </Button>
+                  
+                  {autoOptimizeMutation.data && (
+                    <div className="space-y-3 mt-3">
+                      <div className="flex items-center justify-between p-3 bg-[#32373c] rounded-lg">
+                        <span className="text-sm text-white">New SEO Score</span>
+                        <Badge className={`${
+                          autoOptimizeMutation.data.seoScore >= 85 ? 'bg-green-500' :
+                          autoOptimizeMutation.data.seoScore >= 70 ? 'bg-lime-500' :
+                          autoOptimizeMutation.data.seoScore >= 55 ? 'bg-amber-500' :
+                          'bg-red-500'
+                        } text-white`}>
+                          {autoOptimizeMutation.data.seoScore}/100
+                        </Badge>
+                      </div>
+                      
+                      {autoOptimizeMutation.data.appliedFixes?.length > 0 && (
+                        <div className="p-3 bg-[#32373c] rounded-lg">
+                          <h5 className="text-sm font-semibold text-white mb-2">Applied Fixes:</h5>
+                          <ul className="space-y-1">
+                            {autoOptimizeMutation.data.appliedFixes.map((fix: string, i: number) => (
+                              <li key={i} className="text-xs text-green-400 flex items-center gap-2">
+                                <CheckCircle className="w-3 h-3" />
+                                {fix}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      <Button
+                        onClick={() => {
+                          navigator.clipboard.writeText(autoOptimizeMutation.data.optimizedContent);
+                          toast({ title: "Copied!", description: "Optimized content copied to clipboard" });
+                        }}
+                        variant="outline"
+                        className="w-full border-[#3c4043] text-white gap-2"
+                        data-testid="button-copy-optimized"
+                      >
+                        <Copy className="w-4 h-4" />
+                        Copy Optimized Content
+                      </Button>
+                    </div>
+                  )}
                 </TabsContent>
 
                 {/* Keywords Research Tab */}
@@ -1303,6 +1482,33 @@ export default function AdminBar() {
                         )}
                       </div>
                     </ScrollArea>
+                  )}
+                  
+                  {internalLinkResults && (internalLinkResults.blogLinks?.length > 0 || internalLinkResults.toolLinks?.length > 0) && generatedContent && (
+                    <Button
+                      onClick={() => {
+                        const allLinks = [
+                          ...(internalLinkResults.blogLinks || []),
+                          ...(internalLinkResults.toolLinks || [])
+                        ].slice(0, 3); // Max 3 links
+                        insertLinksMutation.mutate({ content: generatedContent, links: allLinks });
+                      }}
+                      disabled={insertLinksMutation.isPending}
+                      className="w-full bg-cyan-600 hover:bg-cyan-700 text-white gap-2 mt-3"
+                      data-testid="button-insert-all-links"
+                    >
+                      {insertLinksMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Inserting Links...
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-4 h-4" />
+                          Insert Links Into Content
+                        </>
+                      )}
+                    </Button>
                   )}
                 </TabsContent>
               </Tabs>

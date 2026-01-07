@@ -824,17 +824,71 @@ export function adminBlogRoutes(app: Express) {
         return res.status(400).json({ error: "Keyword/topic is required" });
       }
 
-      const { generateBlogWithMultiAI } = await import("./ai-blog-generator");
+      // Validate category to match expected types
+      const validCategories = ["business_buying", "real_estate", "laundromat"];
+      const safeCategory = validCategories.includes(category?.toLowerCase()) 
+        ? category.toLowerCase() 
+        : "laundromat";
+
+      let result;
+      let synonyms: string[] = [];
       
-      const result = await generateBlogWithMultiAI({
-        keyword,
-        category: category || "laundromat",
-        targetWordCount: targetWordCount || 1500,
-        tone: tone || "professional"
-      });
-      
-      // Generate synonyms for the keyword
-      const synonyms = await generateLSIKeywords(keyword, category || "laundromat");
+      try {
+        const { generateBlogWithMultiAI } = await import("./ai-blog-generator");
+        
+        result = await generateBlogWithMultiAI({
+          keyword,
+          category: safeCategory as "business_buying" | "real_estate" | "laundromat",
+          targetWordCount: targetWordCount || 1500,
+          tone: tone || "professional"
+        });
+        
+        // Generate synonyms for the keyword
+        synonyms = await generateLSIKeywords(keyword, safeCategory);
+      } catch (aiError: any) {
+        console.error("AI generation failed, using fallback template:", aiError?.message);
+        
+        // Provide a professional template as fallback
+        const capitalizedKeyword = keyword.charAt(0).toUpperCase() + keyword.slice(1);
+        result = {
+          title: `${capitalizedKeyword}: A Complete Guide for Laundromat Investors`,
+          content: `<p class="text-xl text-muted-foreground leading-relaxed mb-8">Understanding ${keyword} is crucial for anyone looking to succeed in the laundromat industry. This comprehensive guide covers everything you need to know.</p>
+
+<h2 class="text-2xl font-bold mt-8 mb-4">What You Need to Know About ${capitalizedKeyword}</h2>
+<p>Every successful laundromat starts with the right location. Get this wrong, and no amount of marketing, equipment upgrades, or operational excellence will save you. Get it right, and the business almost runs itself.</p>
+
+<h2 class="text-2xl font-bold mt-8 mb-4">Key Factors to Consider</h2>
+<p>This guide walks you through the complete process—from initial market research to signing the lease. Whether you are buying an existing laundromat or building from scratch, these principles apply.</p>
+<ul class="list-disc pl-6 space-y-2 mb-6">
+<li>Demographics and population density analysis</li>
+<li>Competition mapping and market saturation</li>
+<li>Traffic patterns and visibility</li>
+<li>Lease terms and real estate considerations</li>
+<li>Utility costs and infrastructure requirements</li>
+</ul>
+
+<h2 class="text-2xl font-bold mt-8 mb-4">Making Data-Driven Decisions</h2>
+<p>Use tools like our <a href="/cleanbi" class="text-amber-600 hover:underline">CLEANBI Property Analyzer</a> to evaluate opportunities and make informed decisions based on real market data.</p>
+
+<h2 class="text-2xl font-bold mt-8 mb-4">Next Steps</h2>
+<p>Ready to take action? Explore our <a href="/marketplace" class="text-amber-600 hover:underline">Laundromat Marketplace</a> for current listings, or use our <a href="/calculators/valuation" class="text-amber-600 hover:underline">Valuation Calculator</a> to analyze potential deals.</p>`,
+          excerpt: `A comprehensive guide to ${keyword} for laundromat investors and operators.`,
+          metaTitle: `${capitalizedKeyword} Guide | WashBizHub`,
+          metaDescription: `Learn everything about ${keyword} for the laundromat industry. Expert insights, data-driven analysis, and actionable strategies.`,
+          focusKeyphrases: [keyword, `${keyword} guide`, `laundromat ${keyword}`],
+          provider: "fallback_template",
+          qualityScore: 75,
+          note: "AI providers unavailable - professional template provided. Please edit and enhance."
+        };
+        
+        synonyms = [
+          `${keyword} tips`,
+          `${keyword} strategy`,
+          `laundromat ${keyword}`,
+          `coin laundry ${keyword}`,
+          `${keyword} best practices`
+        ];
+      }
       
       res.json({
         ...result,
@@ -842,9 +896,9 @@ export function adminBlogRoutes(app: Express) {
         mode,
         generatedAt: new Date().toISOString()
       });
-    } catch (error) {
-      console.error("Error generating blog content:", error);
-      res.status(500).json({ error: "Failed to generate blog content" });
+    } catch (error: any) {
+      console.error("Error in blog generation endpoint:", error);
+      res.status(500).json({ error: error?.message || "Failed to generate blog content" });
     }
   });
 
@@ -1666,6 +1720,207 @@ Return a JSON object with this EXACT structure:
         error: "Analysis encountered an issue",
         analyzedAt: new Date().toISOString()
       });
+    }
+  });
+
+  // ========================================
+  // SEO AUTO-OPTIMIZER - Apply All Fixes
+  // ========================================
+  app.post("/api/blog/auto-optimize", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, focusKeyphrase, metaTitle, metaDescription, slug } = req.body;
+      
+      if (!content || typeof content !== 'string' || content.trim().length < 50) {
+        return res.status(400).json({ error: "Content is required (minimum 50 characters)" });
+      }
+
+      const keyphrase = focusKeyphrase?.toLowerCase().trim() || '';
+      let optimizedContent = content;
+      let optimizedTitle = title || '';
+      let optimizedMetaTitle = metaTitle || '';
+      let optimizedMetaDescription = metaDescription || '';
+      let optimizedSlug = slug || '';
+      const appliedFixes: string[] = [];
+
+      // 1. Add keyphrase to title if missing
+      if (keyphrase && title && !title.toLowerCase().includes(keyphrase)) {
+        optimizedTitle = `${title}: ${focusKeyphrase.charAt(0).toUpperCase() + focusKeyphrase.slice(1)} Guide`;
+        appliedFixes.push("Added keyphrase to title");
+      }
+
+      // 2. Optimize meta title (50-60 chars with keyphrase)
+      if (keyphrase && !optimizedMetaTitle.toLowerCase().includes(keyphrase)) {
+        optimizedMetaTitle = `${focusKeyphrase.charAt(0).toUpperCase() + focusKeyphrase.slice(1)} | ${title || 'WashBizHub'}`.slice(0, 60);
+        appliedFixes.push("Optimized meta title with keyphrase");
+      } else if (!optimizedMetaTitle && title) {
+        optimizedMetaTitle = `${title} | WashBizHub`.slice(0, 60);
+        appliedFixes.push("Generated meta title");
+      }
+
+      // 3. Generate/optimize meta description (150-160 chars with keyphrase)
+      if (!optimizedMetaDescription || optimizedMetaDescription.length < 100) {
+        const firstParagraph = content.replace(/<[^>]+>/g, ' ').split(/[.!?]/)[0]?.trim() || '';
+        optimizedMetaDescription = keyphrase 
+          ? `Learn about ${focusKeyphrase}. ${firstParagraph}`.slice(0, 155) + '...'
+          : `${firstParagraph}`.slice(0, 155) + '...';
+        appliedFixes.push("Generated meta description");
+      } else if (keyphrase && !optimizedMetaDescription.toLowerCase().includes(keyphrase)) {
+        optimizedMetaDescription = `${focusKeyphrase.charAt(0).toUpperCase() + focusKeyphrase.slice(1)}: ${optimizedMetaDescription}`.slice(0, 160);
+        appliedFixes.push("Added keyphrase to meta description");
+      }
+
+      // 4. Optimize slug
+      if (keyphrase && !optimizedSlug.toLowerCase().includes(keyphrase.replace(/\s+/g, '-'))) {
+        optimizedSlug = keyphrase.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        appliedFixes.push("Optimized URL slug with keyphrase");
+      }
+
+      // 5. Add H2 headings if content lacks structure
+      const h2Count = (optimizedContent.match(/<h2/gi) || []).length;
+      if (h2Count < 2 && optimizedContent.length > 1000) {
+        // Find natural paragraph breaks and add H2s
+        const paragraphs = optimizedContent.split(/<\/p>/i);
+        if (paragraphs.length > 4) {
+          const midpoint = Math.floor(paragraphs.length / 2);
+          paragraphs[midpoint] = `</p><h2 class="text-2xl font-bold mt-8 mb-4">${keyphrase ? `Why ${focusKeyphrase} Matters` : 'Key Insights'}</h2><p>${paragraphs[midpoint]}`;
+          optimizedContent = paragraphs.join('</p>');
+          appliedFixes.push("Added H2 heading for better structure");
+        }
+      }
+
+      // 6. Add internal links to content
+      const platformLinks = [
+        { text: "CLEANBI property analyzer", url: "/cleanbi", keywords: ["location", "demographics", "property", "analysis"] },
+        { text: "valuation calculator", url: "/calculators/valuation", keywords: ["valuation", "worth", "value", "multiple"] },
+        { text: "ROI calculator", url: "/calculators/roi", keywords: ["ROI", "return", "investment", "profit"] },
+        { text: "laundromat marketplace", url: "/marketplace", keywords: ["buy", "sell", "listings", "for sale"] },
+        { text: "funding options", url: "/funding-wizard", keywords: ["financing", "loan", "SBA", "funding"] }
+      ];
+
+      const contentLower = optimizedContent.toLowerCase();
+      let linksInserted = 0;
+      
+      for (const link of platformLinks) {
+        if (linksInserted >= 3) break; // Max 3 internal links
+        
+        for (const keyword of link.keywords) {
+          if (contentLower.includes(keyword) && !optimizedContent.includes(`href="${link.url}"`)) {
+            // Find the first occurrence of the keyword and wrap it in a link
+            const regex = new RegExp(`\\b(${keyword}s?|${keyword}ing?)\\b`, 'i');
+            const match = optimizedContent.match(regex);
+            if (match) {
+              optimizedContent = optimizedContent.replace(
+                regex, 
+                `<a href="${link.url}" class="text-amber-600 hover:underline">${match[0]}</a>`
+              );
+              appliedFixes.push(`Added internal link: ${link.text}`);
+              linksInserted++;
+              break;
+            }
+          }
+        }
+      }
+
+      // 7. Add FAQ section for AEO if content has questions
+      const hasQuestions = /<h[23][^>]*>.*\?.*<\/h[23]>/i.test(optimizedContent);
+      if (!hasQuestions && keyphrase && optimizedContent.length > 1500) {
+        const faqSection = `
+<section class="mt-8 p-6 bg-card rounded-lg border">
+  <h2 class="text-2xl font-bold mb-4">Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3 class="font-semibold text-lg">What is ${focusKeyphrase}?</h3>
+      <p class="text-muted-foreground">This comprehensive guide covers everything you need to know about ${focusKeyphrase} for the laundromat industry.</p>
+    </div>
+    <div>
+      <h3 class="font-semibold text-lg">How can I get started with ${focusKeyphrase}?</h3>
+      <p class="text-muted-foreground">Use our <a href="/cleanbi" class="text-amber-600 hover:underline">CLEANBI analyzer</a> to evaluate opportunities and make data-driven decisions.</p>
+    </div>
+  </div>
+</section>`;
+        optimizedContent = optimizedContent + faqSection;
+        appliedFixes.push("Added FAQ section for Answer Engine Optimization");
+      }
+
+      // Calculate new SEO score
+      const wordCount = optimizedContent.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => w.length > 0).length;
+      const newH2Count = (optimizedContent.match(/<h2/gi) || []).length;
+      const hasLinks = optimizedContent.includes('href="/');
+      const hasFAQ = optimizedContent.includes('Frequently Asked Questions');
+      
+      let seoScore = 0;
+      if (keyphrase && optimizedTitle.toLowerCase().includes(keyphrase)) seoScore += 15;
+      if (keyphrase && optimizedMetaTitle.toLowerCase().includes(keyphrase)) seoScore += 10;
+      if (keyphrase && optimizedMetaDescription.toLowerCase().includes(keyphrase)) seoScore += 10;
+      if (keyphrase && optimizedSlug.includes(keyphrase.replace(/\s+/g, '-'))) seoScore += 10;
+      if (wordCount >= 1500) seoScore += 20;
+      else if (wordCount >= 1000) seoScore += 15;
+      if (newH2Count >= 2) seoScore += 10;
+      if (hasLinks) seoScore += 15;
+      if (hasFAQ) seoScore += 10;
+      seoScore = Math.min(100, seoScore);
+
+      res.json({
+        optimizedContent,
+        optimizedTitle,
+        optimizedMetaTitle,
+        optimizedMetaDescription,
+        optimizedSlug,
+        appliedFixes,
+        seoScore,
+        metrics: {
+          wordCount,
+          h2Count: newH2Count,
+          internalLinks: linksInserted,
+          hasFAQ
+        },
+        optimizedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error in auto-optimization:", error);
+      res.status(500).json({ error: "Failed to auto-optimize content" });
+    }
+  });
+
+  // ========================================
+  // INSERT INTERNAL LINKS - Apply Links to Content
+  // ========================================
+  app.post("/api/blog/insert-links", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, links } = req.body;
+      
+      if (!content || !Array.isArray(links)) {
+        return res.status(400).json({ error: "Content and links array required" });
+      }
+
+      let updatedContent = content;
+      const insertedLinks: string[] = [];
+
+      for (const link of links) {
+        if (!link.anchorText || !link.url) continue;
+        
+        // Find first occurrence of similar text and convert to link
+        const escapedAnchor = link.anchorText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(?<!<a[^>]*>)\\b(${escapedAnchor})\\b(?![^<]*<\\/a>)`, 'i');
+        
+        if (regex.test(updatedContent)) {
+          updatedContent = updatedContent.replace(
+            regex,
+            `<a href="${link.url}" class="text-amber-600 hover:underline" title="${link.title || ''}">${link.anchorText}</a>`
+          );
+          insertedLinks.push(link.title || link.anchorText);
+        }
+      }
+
+      res.json({
+        updatedContent,
+        insertedLinks,
+        totalInserted: insertedLinks.length,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error inserting links:", error);
+      res.status(500).json({ error: "Failed to insert links" });
     }
   });
 }
