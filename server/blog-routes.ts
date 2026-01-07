@@ -2193,6 +2193,506 @@ Return a JSON object with this EXACT structure:
       res.status(500).json({ error: "Failed to optimize SEO" });
     }
   });
+
+  // ========================================
+  // ONE-CLICK PERFECTION ENDPOINTS (Gemini-powered)
+  // ========================================
+
+  // One-click perfect blog - makes all SEO fixes at once to achieve 100 score
+  app.post("/api/blog/ai/perfect-blog", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, metaTitle, metaDescription, slug, featuredImageAlt, focusKeyphrase, category } = req.body;
+
+      if (!content || !title) {
+        return res.status(400).json({ error: "Content and title are required" });
+      }
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const wordCount = content.split(/\s+/).filter((w: string) => w.length > 0).length;
+      const keyphraseLower = focusKeyphrase?.toLowerCase() || title.toLowerCase().split(' ').slice(0, 3).join(' ');
+
+      const prompt = `You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience. Your task is to PERFECT this blog post for maximum SEO ranking.
+
+CURRENT CONTENT:
+Title: ${title}
+Meta Title: ${metaTitle || 'MISSING'}
+Meta Description: ${metaDescription || 'MISSING'}
+Focus Keyphrase: ${focusKeyphrase || keyphraseLower}
+Slug: ${slug || 'MISSING'}
+Featured Image Alt: ${featuredImageAlt || 'MISSING'}
+Category: ${category || 'General'}
+Word Count: ${wordCount}
+
+CONTENT:
+${content.substring(0, 8000)}
+
+GENERATE A PERFECT VERSION with these requirements:
+
+1. SEO-PERFECT META DATA:
+   - Meta Title: 50-60 chars, keyword at start, compelling
+   - Meta Description: 150-160 chars, keyword included, clear CTA
+   - URL Slug: lowercase, hyphenated, includes main keyword
+   - Featured Image Alt: Descriptive, includes keyword naturally
+
+2. CONTENT ENHANCEMENTS:
+   - Add "Larry's Take" callout box with insider insight
+   - Ensure keyphrase density is 1-2% (naturally placed)
+   - Add internal links to: /cleanbi-explorer, /marketplace, /calculators
+   - Structure with proper H2, H3 hierarchy
+   - Add FAQ section with 3 common questions
+   - Include specific numbers and real examples
+   - Add strong CTA at the end
+
+3. E-E-A-T SIGNALS:
+   - Experience: Add real-world scenarios
+   - Expertise: Include industry statistics
+   - Authority: Reference Larry's 25+ years experience
+   - Trust: Add specific, verifiable claims
+
+Return ONLY valid JSON (no markdown):
+{
+  "optimizedContent": "Full HTML content with all enhancements...",
+  "metaTitle": "Perfect 50-60 char title with keyword",
+  "metaDescription": "Perfect 150-160 char description with CTA",
+  "slug": "seo-optimized-url-slug",
+  "featuredImageAlt": "Descriptive alt text with keyword",
+  "focusKeyphrase": "${keyphraseLower}",
+  "seoScore": 100,
+  "fixes": [
+    {"issue": "what was fixed", "before": "old value", "after": "new value"}
+  ],
+  "internalLinks": [
+    {"text": "anchor text", "url": "/path", "context": "where added"}
+  ],
+  "faqAdded": [
+    {"question": "Q1?", "answer": "A1"}
+  ]
+}`;
+
+      const result = await model.generateContent(prompt);
+      const responseText = result.response.text();
+
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Failed to parse AI response");
+      }
+
+      const optimized = JSON.parse(jsonMatch[0]);
+
+      res.json({
+        success: true,
+        original: { title, metaTitle, metaDescription, slug, wordCount, featuredImageAlt },
+        optimized: {
+          content: optimized.optimizedContent,
+          metaTitle: optimized.metaTitle,
+          metaDescription: optimized.metaDescription,
+          slug: optimized.slug,
+          featuredImageAlt: optimized.featuredImageAlt,
+          focusKeyphrase: optimized.focusKeyphrase || keyphraseLower
+        },
+        seoScore: optimized.seoScore || 100,
+        fixes: optimized.fixes || [],
+        internalLinks: optimized.internalLinks || [],
+        faqAdded: optimized.faqAdded || [],
+        perfectedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error perfecting blog:", error);
+      res.status(500).json({ error: "Failed to perfect blog" });
+    }
+  });
+
+  // Individual fix: Meta Title
+  app.post("/api/blog/ai/fix-meta-title", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { title, focusKeyphrase, currentMetaTitle } = req.body;
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent(`Generate a perfect SEO meta title for:
+Title: ${title}
+Focus Keyphrase: ${focusKeyphrase || title}
+Current: ${currentMetaTitle || 'None'}
+
+Requirements:
+- 50-60 characters exactly
+- Put keyphrase at the START
+- Make it compelling and click-worthy
+- End with "| WashBizHub"
+
+Return ONLY the meta title text, nothing else.`);
+
+      const metaTitle = result.response.text().trim().replace(/^["']|["']$/g, '');
+      res.json({ metaTitle, length: metaTitle.length });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate meta title" });
+    }
+  });
+
+  // Individual fix: Meta Description
+  app.post("/api/blog/ai/fix-meta-description", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { title, focusKeyphrase, content } = req.body;
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent(`Generate a perfect SEO meta description:
+Title: ${title}
+Keyphrase: ${focusKeyphrase || title}
+Content preview: ${(content || '').substring(0, 500)}
+
+Requirements:
+- 150-160 characters exactly
+- Include the keyphrase naturally
+- Include a clear CTA (Learn how, Discover, Get expert tips)
+- Make it compelling for clicks
+
+Return ONLY the meta description text.`);
+
+      const metaDescription = result.response.text().trim().replace(/^["']|["']$/g, '');
+      res.json({ metaDescription, length: metaDescription.length });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate meta description" });
+    }
+  });
+
+  // Individual fix: URL Slug
+  app.post("/api/blog/ai/fix-slug", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { title, focusKeyphrase } = req.body;
+      const keyphrase = focusKeyphrase || title;
+
+      const slug = keyphrase
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .substring(0, 60);
+
+      res.json({ slug });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate slug" });
+    }
+  });
+
+  // Individual fix: Alt Text
+  app.post("/api/blog/ai/fix-alt-text", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { title, focusKeyphrase } = req.body;
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent(`Generate descriptive alt text for a featured image about:
+Topic: ${title}
+Keyphrase: ${focusKeyphrase || title}
+
+Requirements:
+- 80-125 characters
+- Describe what the image should show
+- Include the keyphrase naturally
+- Be specific and descriptive
+
+Return ONLY the alt text.`);
+
+      const altText = result.response.text().trim().replace(/^["']|["']$/g, '');
+      res.json({ altText });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate alt text" });
+    }
+  });
+
+  // Individual fix: Add Internal Links
+  app.post("/api/blog/ai/add-internal-links", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, focusKeyphrase } = req.body;
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent(`Add 3-5 relevant internal links to this content.
+
+CONTENT:
+${(content || '').substring(0, 6000)}
+
+AVAILABLE INTERNAL PAGES:
+- /cleanbi-explorer - CLEANBI property analysis tool
+- /marketplace - Laundromat listings for sale
+- /calculators/valuation - Business valuation calculator
+- /calculators/roi - ROI calculator
+- /guides/buying - Buying guide
+- /guides/due-diligence - Due diligence checklist
+- /blog - More articles
+
+Find natural places in the content to add these links. Return the content with HTML anchor tags added.
+
+Return ONLY the modified HTML content with links added.`);
+
+      const enhancedContent = result.response.text().trim();
+      res.json({ content: enhancedContent });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add internal links" });
+    }
+  });
+
+  // Individual fix: Add FAQ Section
+  app.post("/api/blog/ai/add-faq", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { title, focusKeyphrase, content } = req.body;
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent(`Generate a FAQ section for this blog post.
+
+Title: ${title}
+Keyphrase: ${focusKeyphrase || title}
+Content preview: ${(content || '').substring(0, 2000)}
+
+Generate 3-5 common questions people ask about this topic. Answer each concisely (2-3 sentences).
+
+Return ONLY HTML in this format:
+<section class="faq-section">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item"><h3>Question 1?</h3><p>Answer 1.</p></div>
+<div class="faq-item"><h3>Question 2?</h3><p>Answer 2.</p></div>
+</section>`);
+
+      const faqHtml = result.response.text().trim();
+      res.json({ faqHtml });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate FAQ" });
+    }
+  });
+
+  // Individual fix: Add Larry's Take
+  app.post("/api/blog/ai/add-larrys-take", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { title, focusKeyphrase } = req.body;
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "Gemini AI not configured" });
+      }
+
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const result = await model.generateContent(`You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience.
+
+Write a "Larry's Take" insider insight for this blog post:
+Title: ${title}
+Topic: ${focusKeyphrase || title}
+
+Write 2-3 sentences of real-world wisdom only an industry veteran would know. Include:
+- A specific number or statistic
+- A common mistake to avoid
+- A pro tip
+
+Return ONLY HTML in this format:
+<div class="larrys-take" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-left: 4px solid #d4af37; padding: 1.5rem; margin: 2rem 0; border-radius: 8px;">
+<p style="color: #d4af37; font-weight: bold; margin-bottom: 0.5rem;">Larry's Take</p>
+<p style="color: #e5e5e5; font-style: italic;">[Your insight here]</p>
+</div>`);
+
+      const larrysHtml = result.response.text().trim();
+      res.json({ larrysHtml });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate Larry's Take" });
+    }
+  });
+
+  // AI Image Generation (DALL-E)
+  app.post("/api/ai/generate-image", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { prompt, size = "1024x1024" } = req.body;
+
+      if (!prompt) {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(503).json({ error: "OpenAI API not configured" });
+      }
+
+      const OpenAI = (await import("openai")).default;
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const enhancedPrompt = `Professional business image for laundromat industry blog: ${prompt}. Clean, modern, high-quality photography style suitable for professional website.`;
+
+      const response = await openai.images.generate({
+        model: "dall-e-3",
+        prompt: enhancedPrompt,
+        n: 1,
+        size: size as "1024x1024" | "1792x1024" | "1024x1792",
+        quality: "standard"
+      });
+
+      const imageUrl = response.data[0]?.url;
+
+      if (!imageUrl) {
+        return res.status(500).json({ error: "No image generated" });
+      }
+
+      res.json({ 
+        url: imageUrl, 
+        prompt: enhancedPrompt,
+        revisedPrompt: response.data[0]?.revised_prompt 
+      });
+    } catch (error: any) {
+      console.error("AI image generation error:", error);
+      res.status(500).json({ error: error.message || "Failed to generate image" });
+    }
+  });
+
+  // Real-time SEO Analysis
+  app.post("/api/blog/ai/analyze-seo", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, metaTitle, metaDescription, slug, featuredImageAlt, focusKeyphrase } = req.body;
+
+      const issues: Array<{ issue: string; severity: 'critical' | 'warning' | 'suggestion'; fix: string }> = [];
+      let score = 0;
+
+      // Meta Title Analysis
+      if (!metaTitle || metaTitle.length === 0) {
+        issues.push({ issue: "Missing meta title", severity: "critical", fix: "fix-meta-title" });
+      } else if (metaTitle.length < 30) {
+        issues.push({ issue: "Meta title too short (< 30 chars)", severity: "warning", fix: "fix-meta-title" });
+      } else if (metaTitle.length > 60) {
+        issues.push({ issue: "Meta title too long (> 60 chars)", severity: "warning", fix: "fix-meta-title" });
+      } else {
+        score += 15;
+      }
+
+      // Meta Description Analysis
+      if (!metaDescription || metaDescription.length === 0) {
+        issues.push({ issue: "Missing meta description", severity: "critical", fix: "fix-meta-description" });
+      } else if (metaDescription.length < 120) {
+        issues.push({ issue: "Meta description too short (< 120 chars)", severity: "warning", fix: "fix-meta-description" });
+      } else if (metaDescription.length > 160) {
+        issues.push({ issue: "Meta description too long (> 160 chars)", severity: "warning", fix: "fix-meta-description" });
+      } else {
+        score += 15;
+      }
+
+      // URL Slug Analysis
+      if (!slug || slug.length === 0) {
+        issues.push({ issue: "Missing URL slug", severity: "critical", fix: "fix-slug" });
+      } else if (slug.includes(' ') || slug !== slug.toLowerCase()) {
+        issues.push({ issue: "Slug has spaces or uppercase letters", severity: "warning", fix: "fix-slug" });
+      } else {
+        score += 10;
+      }
+
+      // Featured Image Alt Text
+      if (!featuredImageAlt || featuredImageAlt.length === 0) {
+        issues.push({ issue: "Missing featured image alt text", severity: "warning", fix: "fix-alt-text" });
+      } else {
+        score += 10;
+      }
+
+      // Content Analysis
+      const wordCount = (content || '').split(/\s+/).filter((w: string) => w.length > 0).length;
+      if (wordCount < 600) {
+        issues.push({ issue: `Content too short (${wordCount} words, need 600+)`, severity: "warning", fix: "add-content" });
+      } else if (wordCount >= 1500) {
+        score += 15;
+      } else {
+        score += 10;
+      }
+
+      // Internal Links Check
+      const hasInternalLinks = (content || '').includes('href="/') || (content || '').includes('href="https://washbizhub.com');
+      if (!hasInternalLinks) {
+        issues.push({ issue: "No internal links found", severity: "warning", fix: "add-internal-links" });
+      } else {
+        score += 10;
+      }
+
+      // FAQ Section Check
+      const hasFaq = (content || '').toLowerCase().includes('frequently asked') || (content || '').includes('faq-section');
+      if (!hasFaq) {
+        issues.push({ issue: "No FAQ section", severity: "suggestion", fix: "add-faq" });
+      } else {
+        score += 10;
+      }
+
+      // Larry's Take Check
+      const hasLarrysTake = (content || '').includes("Larry's Take") || (content || '').includes('larrys-take');
+      if (!hasLarrysTake) {
+        issues.push({ issue: "No Larry's Take callout", severity: "suggestion", fix: "add-larrys-take" });
+      } else {
+        score += 10;
+      }
+
+      // Focus Keyphrase Check
+      if (!focusKeyphrase || focusKeyphrase.length === 0) {
+        issues.push({ issue: "No focus keyphrase set", severity: "warning", fix: "set-keyphrase" });
+      } else {
+        const keyphraseInTitle = (title || '').toLowerCase().includes(focusKeyphrase.toLowerCase());
+        const keyphraseInMeta = (metaTitle || '').toLowerCase().includes(focusKeyphrase.toLowerCase());
+        if (!keyphraseInTitle && !keyphraseInMeta) {
+          issues.push({ issue: "Focus keyphrase not in title or meta title", severity: "warning", fix: "fix-meta-title" });
+        } else {
+          score += 5;
+        }
+      }
+
+      // Normalize score to 100
+      const maxScore = 100;
+      const normalizedScore = Math.min(Math.round((score / 100) * maxScore), 100);
+
+      res.json({
+        seoScore: normalizedScore,
+        issues,
+        criticalCount: issues.filter(i => i.severity === 'critical').length,
+        warningCount: issues.filter(i => i.severity === 'warning').length,
+        suggestionCount: issues.filter(i => i.severity === 'suggestion').length,
+        wordCount,
+        hasInternalLinks,
+        hasFaq,
+        hasLarrysTake,
+        canAchieve100: issues.length === 0
+      });
+    } catch (error) {
+      console.error("Error analyzing SEO:", error);
+      res.status(500).json({ error: "Failed to analyze SEO" });
+    }
+  });
 }
 
 // Helper function to generate LSI (Latent Semantic Indexing) keywords
@@ -2314,362 +2814,6 @@ function calculateSEOScore(data: {
   return Math.min(100, score);
 }
 
-// ========================================
-// GEMINI ONE-CLICK PERFECT BLOG - Analyze & Fix Everything
-// ========================================
-app.post("/api/blog/ai/perfect-blog", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { 
-      content, 
-      title, 
-      metaTitle, 
-      metaDescription, 
-      focusKeyphrase,
-      slug,
-      featuredImageUrl,
-      featuredImageAlt,
-      category
-    } = req.body;
-
-    if (!content || !title) {
-      return res.status(400).json({ error: "Content and title are required" });
-    }
-
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    // Analyze current state
-    const wordCount = content.split(/\s+/).filter((w: string) => w.length > 0).length;
-    const keyphraseLower = focusKeyphrase?.toLowerCase() || title.toLowerCase().split(' ').slice(0, 3).join(' ');
-    
-    const prompt = `You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience. Your task is to PERFECT this blog post for maximum SEO ranking.
-
-CURRENT CONTENT:
-Title: ${title}
-Meta Title: ${metaTitle || 'MISSING'}
-Meta Description: ${metaDescription || 'MISSING'}
-Focus Keyphrase: ${focusKeyphrase || keyphraseLower}
-Slug: ${slug || 'MISSING'}
-Featured Image Alt: ${featuredImageAlt || 'MISSING'}
-Category: ${category || 'General'}
-Word Count: ${wordCount}
-
-CONTENT:
-${content.substring(0, 8000)}
-
-GENERATE A PERFECT VERSION with these requirements:
-
-1. SEO-PERFECT META DATA:
-   - Meta Title: 50-60 chars, keyword at start, compelling
-   - Meta Description: 150-160 chars, keyword included, clear CTA
-   - URL Slug: lowercase, hyphenated, includes main keyword
-   - Featured Image Alt: Descriptive, includes keyword naturally
-
-2. CONTENT ENHANCEMENTS:
-   - Add "Larry's Take" callout box with insider insight
-   - Ensure keyphrase density is 1-2% (naturally placed)
-   - Add internal links to: /cleanbi-explorer, /marketplace, /calculators
-   - Structure with proper H2, H3 hierarchy
-   - Add FAQ section with 3 common questions
-   - Include specific numbers and real examples
-   - Add strong CTA at the end
-
-3. E-E-A-T SIGNALS:
-   - Experience: Add real-world scenarios
-   - Expertise: Include industry statistics
-   - Authority: Reference Larry's 25+ years experience
-   - Trust: Add specific, verifiable claims
-
-Return ONLY valid JSON (no markdown):
-{
-  "optimizedContent": "Full HTML content with all enhancements...",
-  "metaTitle": "Perfect 50-60 char title with keyword",
-  "metaDescription": "Perfect 150-160 char description with CTA",
-  "slug": "seo-optimized-url-slug",
-  "featuredImageAlt": "Descriptive alt text with keyword",
-  "focusKeyphrase": "${keyphraseLower}",
-  "seoScore": 95-100,
-  "fixes": [
-    {"issue": "what was fixed", "before": "old value", "after": "new value"}
-  ],
-  "internalLinks": [
-    {"text": "anchor text", "url": "/path", "context": "where added"}
-  ],
-  "faqAdded": [
-    {"question": "Q1?", "answer": "A1"}
-  ]
-}`;
-
-    const result = await model.generateContent(prompt);
-    const responseText = result.response.text();
-    
-    // Parse JSON response
-    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error("Failed to parse AI response");
-    }
-
-    const optimized = JSON.parse(jsonMatch[0]);
-
-    res.json({
-      success: true,
-      original: {
-        title,
-        metaTitle,
-        metaDescription,
-        slug,
-        wordCount,
-        featuredImageAlt
-      },
-      optimized: {
-        content: optimized.optimizedContent,
-        metaTitle: optimized.metaTitle,
-        metaDescription: optimized.metaDescription,
-        slug: optimized.slug,
-        featuredImageAlt: optimized.featuredImageAlt,
-        focusKeyphrase: optimized.focusKeyphrase || keyphraseLower
-      },
-      seoScore: optimized.seoScore || 100,
-      fixes: optimized.fixes || [],
-      internalLinks: optimized.internalLinks || [],
-      faqAdded: optimized.faqAdded || [],
-      perfectedAt: new Date().toISOString()
-    });
-  } catch (error) {
-    console.error("Error perfecting blog:", error);
-    res.status(500).json({ error: "Failed to perfect blog" });
-  }
-});
-
-// ========================================
-// GEMINI INDIVIDUAL FIX ENDPOINTS
-// ========================================
-app.post("/api/blog/ai/fix-meta-title", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { title, focusKeyphrase, currentMetaTitle } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    const result = await model.generateContent(`Generate a perfect SEO meta title for:
-Title: ${title}
-Focus Keyphrase: ${focusKeyphrase || title}
-Current: ${currentMetaTitle || 'None'}
-
-Requirements:
-- 50-60 characters exactly
-- Put keyphrase at the START
-- Make it compelling and click-worthy
-- End with "| WashBizHub"
-
-Return ONLY the meta title text, nothing else.`);
-
-    const metaTitle = result.response.text().trim().replace(/^["']|["']$/g, '');
-    res.json({ metaTitle, length: metaTitle.length });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to generate meta title" });
-  }
-});
-
-app.post("/api/blog/ai/fix-meta-description", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { title, focusKeyphrase, content } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    const result = await model.generateContent(`Generate a perfect SEO meta description:
-Title: ${title}
-Keyphrase: ${focusKeyphrase || title}
-Content preview: ${(content || '').substring(0, 500)}
-
-Requirements:
-- 150-160 characters exactly
-- Include the keyphrase naturally
-- Include a clear CTA (Learn how, Discover, Get expert tips)
-- Make it compelling for clicks
-
-Return ONLY the meta description text.`);
-
-    const metaDescription = result.response.text().trim().replace(/^["']|["']$/g, '');
-    res.json({ metaDescription, length: metaDescription.length });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to generate meta description" });
-  }
-});
-
-app.post("/api/blog/ai/fix-slug", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { title, focusKeyphrase } = req.body;
-    const keyphrase = focusKeyphrase || title;
-    
-    // Generate SEO-optimized slug
-    const slug = keyphrase
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .substring(0, 60);
-    
-    res.json({ slug });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to generate slug" });
-  }
-});
-
-app.post("/api/blog/ai/fix-alt-text", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { title, focusKeyphrase } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    const result = await model.generateContent(`Generate descriptive alt text for a featured image about:
-Topic: ${title}
-Keyphrase: ${focusKeyphrase || title}
-
-Requirements:
-- 80-125 characters
-- Describe what the image should show
-- Include the keyphrase naturally
-- Be specific and descriptive
-
-Return ONLY the alt text.`);
-
-    const altText = result.response.text().trim().replace(/^["']|["']$/g, '');
-    res.json({ altText });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to generate alt text" });
-  }
-});
-
-app.post("/api/blog/ai/add-internal-links", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { content, focusKeyphrase } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    const result = await model.generateContent(`Add 3-5 relevant internal links to this content.
-
-CONTENT:
-${content.substring(0, 6000)}
-
-AVAILABLE INTERNAL PAGES:
-- /cleanbi-explorer - CLEANBI property analysis tool
-- /marketplace - Laundromat listings for sale
-- /calculators/valuation - Business valuation calculator
-- /calculators/roi - ROI calculator
-- /guides/buying - Buying guide
-- /guides/due-diligence - Due diligence checklist
-- /blog - More articles
-
-Find natural places in the content to add these links. Return the content with HTML anchor tags added.
-
-Return ONLY the modified HTML content with links added.`);
-
-    const enhancedContent = result.response.text().trim();
-    res.json({ content: enhancedContent });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to add internal links" });
-  }
-});
-
-app.post("/api/blog/ai/add-faq", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { title, focusKeyphrase, content } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    const result = await model.generateContent(`Generate a FAQ section for this blog post.
-
-Title: ${title}
-Keyphrase: ${focusKeyphrase || title}
-Content preview: ${(content || '').substring(0, 2000)}
-
-Generate 3-5 common questions people ask about this topic. Answer each concisely (2-3 sentences).
-
-Return ONLY HTML in this format:
-<section class="faq-section">
-<h2>Frequently Asked Questions</h2>
-<div class="faq-item"><h3>Question 1?</h3><p>Answer 1.</p></div>
-<div class="faq-item"><h3>Question 2?</h3><p>Answer 2.</p></div>
-</section>`);
-
-    const faqHtml = result.response.text().trim();
-    res.json({ faqHtml });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to generate FAQ" });
-  }
-});
-
-app.post("/api/blog/ai/add-larrys-take", isAdmin, async (req: Request, res: Response) => {
-  try {
-    const { title, focusKeyphrase, content } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({ error: "Gemini AI not configured" });
-    }
-
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    const result = await model.generateContent(`You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience.
-
-Write a "Larry's Take" insider insight for this blog post:
-Title: ${title}
-Topic: ${focusKeyphrase || title}
-
-Write 2-3 sentences of real-world wisdom only an industry veteran would know. Include:
-- A specific number or statistic
-- A common mistake to avoid
-- A pro tip
-
-Return ONLY HTML in this format:
-<div class="larrys-take" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-left: 4px solid #d4af37; padding: 1.5rem; margin: 2rem 0; border-radius: 8px;">
-<p style="color: #d4af37; font-weight: bold; margin-bottom: 0.5rem;">💡 Larry's Take</p>
-<p style="color: #e5e5e5; font-style: italic;">[Your insight here]</p>
-</div>`);
-
-    const larrysHtml = result.response.text().trim();
-    res.json({ larrysHtml });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to generate Larry's Take" });
-  }
-});
-
 // Helper function to generate default keywords when AI is unavailable
 function getDefaultKeywords(topic: string) {
   const base = topic.toLowerCase().trim();
@@ -2702,4 +2846,282 @@ function getDefaultKeywords(topic: string) {
       { keyword: `${base} mistakes to avoid`, opportunity: "medium", notes: "Problem-solution content" }
     ]
   };
+}
+
+// ========================================
+// GEMINI ONE-CLICK PERFECT BLOG FUNCTIONS (called from routes)
+// ========================================
+export async function perfectBlogWithGemini(data: {
+  content: string;
+  title: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  focusKeyphrase?: string;
+  slug?: string;
+  featuredImageAlt?: string;
+  category?: string;
+}) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const wordCount = data.content.split(/\s+/).filter((w: string) => w.length > 0).length;
+  const keyphraseLower = data.focusKeyphrase?.toLowerCase() || data.title.toLowerCase().split(' ').slice(0, 3).join(' ');
+  
+  const prompt = `You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience. Your task is to PERFECT this blog post for maximum SEO ranking.
+
+CURRENT CONTENT:
+Title: ${data.title}
+Meta Title: ${data.metaTitle || 'MISSING'}
+Meta Description: ${data.metaDescription || 'MISSING'}
+Focus Keyphrase: ${data.focusKeyphrase || keyphraseLower}
+Slug: ${data.slug || 'MISSING'}
+Featured Image Alt: ${data.featuredImageAlt || 'MISSING'}
+Category: ${data.category || 'General'}
+Word Count: ${wordCount}
+
+CONTENT:
+${data.content.substring(0, 8000)}
+
+GENERATE A PERFECT VERSION with these requirements:
+
+1. SEO-PERFECT META DATA:
+   - Meta Title: 50-60 chars, keyword at start, compelling
+   - Meta Description: 150-160 chars, keyword included, clear CTA
+   - URL Slug: lowercase, hyphenated, includes main keyword
+   - Featured Image Alt: Descriptive, includes keyword naturally
+
+2. CONTENT ENHANCEMENTS:
+   - Add "Larry's Take" callout box with insider insight
+   - Ensure keyphrase density is 1-2% (naturally placed)
+   - Add internal links to: /cleanbi-explorer, /marketplace, /calculators
+   - Structure with proper H2, H3 hierarchy
+   - Add FAQ section with 3 common questions
+   - Include specific numbers and real examples
+   - Add strong CTA at the end
+
+3. E-E-A-T SIGNALS:
+   - Experience: Add real-world scenarios
+   - Expertise: Include industry statistics
+   - Authority: Reference Larry's 25+ years experience
+   - Trust: Add specific, verifiable claims
+
+Return ONLY valid JSON (no markdown):
+{
+  "optimizedContent": "Full HTML content with all enhancements...",
+  "metaTitle": "Perfect 50-60 char title with keyword",
+  "metaDescription": "Perfect 150-160 char description with CTA",
+  "slug": "seo-optimized-url-slug",
+  "featuredImageAlt": "Descriptive alt text with keyword",
+  "focusKeyphrase": "${keyphraseLower}",
+  "seoScore": 95,
+  "fixes": [
+    {"issue": "what was fixed", "before": "old value", "after": "new value"}
+  ],
+  "internalLinks": [
+    {"text": "anchor text", "url": "/path", "context": "where added"}
+  ],
+  "faqAdded": [
+    {"question": "Q1?", "answer": "A1"}
+  ]
+}`;
+
+  const result = await model.generateContent(prompt);
+  const responseText = result.response.text();
+  
+  const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error("Failed to parse AI response");
+  }
+
+  const optimized = JSON.parse(jsonMatch[0]);
+
+  return {
+    success: true,
+    original: {
+      title: data.title,
+      metaTitle: data.metaTitle,
+      metaDescription: data.metaDescription,
+      slug: data.slug,
+      wordCount,
+      featuredImageAlt: data.featuredImageAlt
+    },
+    optimized: {
+      content: optimized.optimizedContent,
+      metaTitle: optimized.metaTitle,
+      metaDescription: optimized.metaDescription,
+      slug: optimized.slug,
+      featuredImageAlt: optimized.featuredImageAlt,
+      focusKeyphrase: optimized.focusKeyphrase || keyphraseLower
+    },
+    seoScore: optimized.seoScore || 100,
+    fixes: optimized.fixes || [],
+    internalLinks: optimized.internalLinks || [],
+    faqAdded: optimized.faqAdded || [],
+    perfectedAt: new Date().toISOString()
+  };
+}
+
+export async function fixMetaTitleWithGemini(title: string, focusKeyphrase?: string, currentMetaTitle?: string) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const result = await model.generateContent(`Generate a perfect SEO meta title for:
+Title: ${title}
+Focus Keyphrase: ${focusKeyphrase || title}
+Current: ${currentMetaTitle || 'None'}
+
+Requirements:
+- 50-60 characters exactly
+- Put keyphrase at the START
+- Make it compelling and click-worthy
+- End with "| WashBizHub"
+
+Return ONLY the meta title text, nothing else.`);
+
+  return result.response.text().trim().replace(/^["']|["']$/g, '');
+}
+
+export async function fixMetaDescriptionWithGemini(title: string, focusKeyphrase?: string, content?: string) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const result = await model.generateContent(`Generate a perfect SEO meta description:
+Title: ${title}
+Keyphrase: ${focusKeyphrase || title}
+Content preview: ${(content || '').substring(0, 500)}
+
+Requirements:
+- 150-160 characters exactly
+- Include the keyphrase naturally
+- Include a clear CTA (Learn how, Discover, Get expert tips)
+- Make it compelling for clicks
+
+Return ONLY the meta description text.`);
+
+  return result.response.text().trim().replace(/^["']|["']$/g, '');
+}
+
+export async function fixAltTextWithGemini(title: string, focusKeyphrase?: string) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const result = await model.generateContent(`Generate descriptive alt text for a featured image about:
+Topic: ${title}
+Keyphrase: ${focusKeyphrase || title}
+
+Requirements:
+- 80-125 characters
+- Describe what the image should show
+- Include the keyphrase naturally
+- Be specific and descriptive
+
+Return ONLY the alt text.`);
+
+  return result.response.text().trim().replace(/^["']|["']$/g, '');
+}
+
+export async function addInternalLinksWithGemini(content: string, focusKeyphrase?: string) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const result = await model.generateContent(`Add 3-5 relevant internal links to this content.
+
+CONTENT:
+${content.substring(0, 6000)}
+
+AVAILABLE INTERNAL PAGES:
+- /cleanbi-explorer - CLEANBI property analysis tool
+- /marketplace - Laundromat listings for sale
+- /calculators/valuation - Business valuation calculator
+- /calculators/roi - ROI calculator
+- /guides/buying - Buying guide
+- /guides/due-diligence - Due diligence checklist
+- /blog - More articles
+
+Find natural places in the content to add these links. Return the content with HTML anchor tags added.
+
+Return ONLY the modified HTML content with links added.`);
+
+  return result.response.text().trim();
+}
+
+export async function addFaqWithGemini(title: string, focusKeyphrase?: string, content?: string) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const result = await model.generateContent(`Generate a FAQ section for this blog post.
+
+Title: ${title}
+Keyphrase: ${focusKeyphrase || title}
+Content preview: ${(content || '').substring(0, 2000)}
+
+Generate 3-5 common questions people ask about this topic. Answer each concisely (2-3 sentences).
+
+Return ONLY HTML in this format:
+<section class="faq-section">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item"><h3>Question 1?</h3><p>Answer 1.</p></div>
+<div class="faq-item"><h3>Question 2?</h3><p>Answer 2.</p></div>
+</section>`);
+
+  return result.response.text().trim();
+}
+
+export async function addLarrysTakeWithGemini(title: string, focusKeyphrase?: string) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Gemini AI not configured");
+  }
+
+  const { GoogleGenerativeAI } = await import("@google/generative-ai");
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const result = await model.generateContent(`You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience.
+
+Write a "Larry's Take" insider insight for this blog post:
+Title: ${title}
+Topic: ${focusKeyphrase || title}
+
+Write 2-3 sentences of real-world wisdom only an industry veteran would know. Include:
+- A specific number or statistic
+- A common mistake to avoid
+- A pro tip
+
+Return ONLY HTML in this format:
+<div class="larrys-take" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-left: 4px solid #d4af37; padding: 1.5rem; margin: 2rem 0; border-radius: 8px;">
+<p style="color: #d4af37; font-weight: bold; margin-bottom: 0.5rem;">Larry's Take</p>
+<p style="color: #e5e5e5; font-style: italic;">[Your insight here]</p>
+</div>`);
+
+  return result.response.text().trim();
 }

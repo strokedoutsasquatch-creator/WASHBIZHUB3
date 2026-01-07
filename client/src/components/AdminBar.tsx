@@ -652,6 +652,167 @@ export default function AdminBar() {
     }
   });
 
+  // ========================================
+  // ONE-CLICK FIX MUTATIONS (Gemini-powered)
+  // ========================================
+
+  // Fix Meta Title
+  const fixMetaTitleMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/fix-meta-title", {
+        title: seoTitle || "Untitled",
+        focusKeyphrase,
+        currentMetaTitle: seoTitle
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setSeoTitle(data.metaTitle);
+      toast({ title: "Meta Title Fixed!", description: `${data.length} characters` });
+    },
+    onError: () => toast({ title: "Fix Failed", variant: "destructive" })
+  });
+
+  // Fix Meta Description
+  const fixMetaDescMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/fix-meta-description", {
+        title: seoTitle,
+        focusKeyphrase,
+        content: seoDescription
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setSeoDescription(data.metaDescription);
+      toast({ title: "Meta Description Fixed!", description: `${data.length} characters` });
+    },
+    onError: () => toast({ title: "Fix Failed", variant: "destructive" })
+  });
+
+  // Fix Alt Text
+  const fixAltTextMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/fix-alt-text", {
+        title: seoTitle,
+        focusKeyphrase
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setFeaturedImageAlt(data.altText);
+      toast({ title: "Alt Text Generated!", description: "SEO-optimized alt text applied" });
+    },
+    onError: () => toast({ title: "Fix Failed", variant: "destructive" })
+  });
+
+  // Add Internal Links
+  const addInternalLinksMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/add-internal-links", {
+        content: generatedContent,
+        focusKeyphrase
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedContent(data.content);
+      toast({ title: "Internal Links Added!", description: "Content updated with links" });
+    },
+    onError: () => toast({ title: "Fix Failed", variant: "destructive" })
+  });
+
+  // Add FAQ Section
+  const addFaqMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/add-faq", {
+        title: seoTitle || generatedTitle,
+        focusKeyphrase,
+        content: generatedContent
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedContent(prev => prev + "\n\n" + data.faqHtml);
+      toast({ title: "FAQ Section Added!", description: "FAQ appended to content" });
+    },
+    onError: () => toast({ title: "Fix Failed", variant: "destructive" })
+  });
+
+  // Add Larry's Take
+  const addLarrysTakeMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/add-larrys-take", {
+        title: seoTitle || generatedTitle,
+        focusKeyphrase
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedContent(prev => prev + "\n\n" + data.larrysHtml);
+      toast({ title: "Larry's Take Added!", description: "Expert insight appended" });
+    },
+    onError: () => toast({ title: "Fix Failed", variant: "destructive" })
+  });
+
+  // Perfect All - One-click to fix everything
+  const perfectAllMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/blog/ai/perfect-blog", {
+        content: generatedContent,
+        title: generatedTitle || seoTitle,
+        metaTitle: seoTitle,
+        metaDescription: seoDescription,
+        slug: "",
+        featuredImageAlt,
+        focusKeyphrase,
+        category: quickGenCategory
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.optimized) {
+        setGeneratedContent(data.optimized.content || generatedContent);
+        setSeoTitle(data.optimized.metaTitle || seoTitle);
+        setSeoDescription(data.optimized.metaDescription || seoDescription);
+        setFeaturedImageAlt(data.optimized.featuredImageAlt || featuredImageAlt);
+        setFocusKeyphrase(data.optimized.focusKeyphrase || focusKeyphrase);
+      }
+      toast({ 
+        title: `SEO Score: ${data.seoScore}/100`, 
+        description: `Applied ${data.fixes?.length || 0} fixes for perfection!` 
+      });
+    },
+    onError: () => toast({ title: "Perfection Failed", variant: "destructive" })
+  });
+
+  // AI Image Generation
+  const [aiImagePrompt, setAiImagePrompt] = useState("");
+  const [aiImageGenerating, setAiImageGenerating] = useState(false);
+
+  const generateAiImageMutation = useMutation({
+    mutationFn: async (prompt: string) => {
+      setAiImageGenerating(true);
+      const response = await apiRequest("POST", "/api/ai/generate-image", {
+        prompt,
+        size: "1024x1024"
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.url) {
+        setFeaturedImageUrl(data.url);
+        toast({ title: "Image Generated!", description: "AI image set as featured image" });
+      }
+      setAiImageGenerating(false);
+      setAiImagePrompt("");
+    },
+    onError: (error: Error) => {
+      setAiImageGenerating(false);
+      toast({ title: "Generation Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
   const openSeoEditor = () => {
     setSeoEditorOpen(true);
     setSeoTab("basic");
@@ -1853,9 +2014,22 @@ export default function AdminBar() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <Label className="text-sm">SEO Title</Label>
-                        <span className={`text-xs ${seoTitle.length >= 50 && seoTitle.length <= 60 ? 'text-green-400' : seoTitle.length > 60 ? 'text-red-400' : 'text-amber-400'}`}>
-                          {seoTitle.length}/60
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-xs ${seoTitle.length >= 50 && seoTitle.length <= 60 ? 'text-green-400' : seoTitle.length > 60 ? 'text-red-400' : 'text-amber-400'}`}>
+                            {seoTitle.length}/60
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-5 px-2 text-xs text-amber-400 hover:text-amber-300"
+                            onClick={() => fixMetaTitleMutation.mutate()}
+                            disabled={fixMetaTitleMutation.isPending}
+                            data-testid="button-fix-meta-title"
+                          >
+                            {fixMetaTitleMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
+                            Fix
+                          </Button>
+                        </div>
                       </div>
                       <Input
                         placeholder="Page title for search engines"
@@ -1869,9 +2043,22 @@ export default function AdminBar() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <Label className="text-sm">Meta Description</Label>
-                        <span className={`text-xs ${seoDescription.length >= 150 && seoDescription.length <= 160 ? 'text-green-400' : seoDescription.length > 160 ? 'text-red-400' : 'text-amber-400'}`}>
-                          {seoDescription.length}/160
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-xs ${seoDescription.length >= 150 && seoDescription.length <= 160 ? 'text-green-400' : seoDescription.length > 160 ? 'text-red-400' : 'text-amber-400'}`}>
+                            {seoDescription.length}/160
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-5 px-2 text-xs text-amber-400 hover:text-amber-300"
+                            onClick={() => fixMetaDescMutation.mutate()}
+                            disabled={fixMetaDescMutation.isPending}
+                            data-testid="button-fix-meta-desc"
+                          >
+                            {fixMetaDescMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
+                            Fix
+                          </Button>
+                        </div>
                       </div>
                       <Textarea
                         placeholder="Brief description for search results"
@@ -1976,7 +2163,20 @@ export default function AdminBar() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label className="text-sm">Image Alt Text</Label>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm">Image Alt Text</Label>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-5 px-2 text-xs text-amber-400 hover:text-amber-300"
+                          onClick={() => fixAltTextMutation.mutate()}
+                          disabled={fixAltTextMutation.isPending}
+                          data-testid="button-fix-alt-text"
+                        >
+                          {fixAltTextMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
+                          AI Generate
+                        </Button>
+                      </div>
                       <Input
                         placeholder="Descriptive alt text for accessibility"
                         value={featuredImageAlt}
@@ -1996,6 +2196,33 @@ export default function AdminBar() {
                           Focus keyphrase found in alt text
                         </p>
                       )}
+                    </div>
+
+                    {/* AI Image Generation */}
+                    <div className="p-3 bg-[#0f1215] rounded-lg border border-[#3c4043] mt-4">
+                      <Label className="text-sm text-amber-400 flex items-center gap-2 mb-2">
+                        <Sparkles className="w-4 h-4" />
+                        AI Image Generator
+                      </Label>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Describe the image you want..."
+                          value={aiImagePrompt}
+                          onChange={(e) => setAiImagePrompt(e.target.value)}
+                          className="bg-[#32373c] border-[#3c4043] text-white flex-1 text-xs"
+                          data-testid="input-ai-image-prompt"
+                        />
+                        <Button
+                          size="sm"
+                          className="bg-amber-500 hover:bg-amber-600 text-white"
+                          onClick={() => generateAiImageMutation.mutate(aiImagePrompt)}
+                          disabled={aiImageGenerating || !aiImagePrompt.trim()}
+                          data-testid="button-generate-ai-image"
+                        >
+                          {aiImageGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-[#8c8f91] mt-1">Generate a unique AI image for your blog</p>
                     </div>
                   </TabsContent>
 
@@ -2069,7 +2296,7 @@ export default function AdminBar() {
 
                   {/* Audit Tab */}
                   <TabsContent value="audit" className="space-y-4 mt-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <Button
                         onClick={runQuickAudit}
                         disabled={seoAuditStatus === "loading"}
@@ -2081,7 +2308,20 @@ export default function AdminBar() {
                         ) : (
                           <Zap className="w-4 h-4" />
                         )}
-                        Run SEO Audit
+                        Audit
+                      </Button>
+                      <Button
+                        onClick={() => perfectAllMutation.mutate()}
+                        disabled={perfectAllMutation.isPending}
+                        className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white gap-2"
+                        data-testid="button-perfect-all"
+                      >
+                        {perfectAllMutation.isPending ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-4 h-4" />
+                        )}
+                        Perfect All
                       </Button>
                       {seoAuditResults && (
                         <div className="text-right">
@@ -2096,17 +2336,27 @@ export default function AdminBar() {
                     {seoAuditResults && (
                       <>
                         <div className="grid grid-cols-5 gap-2">
-                          <div className="text-center p-2 bg-[#0f1215] rounded">
+                          <div className="text-center p-2 bg-[#0f1215] rounded cursor-pointer hover:bg-[#1a1d21] transition-colors" onClick={() => seoAuditResults.titleScore < 25 && fixMetaTitleMutation.mutate()}>
                             <div className={`text-lg font-bold ${getScoreColor(seoAuditResults.titleScore, 25)}`}>
                               {seoAuditResults.titleScore}
                             </div>
                             <div className="text-xs text-[#8c8f91]">Title</div>
+                            {seoAuditResults.titleScore < 25 && (
+                              <div className="text-[10px] text-amber-400 mt-1">
+                                {fixMetaTitleMutation.isPending ? "Fixing..." : "Click to fix"}
+                              </div>
+                            )}
                           </div>
-                          <div className="text-center p-2 bg-[#0f1215] rounded">
+                          <div className="text-center p-2 bg-[#0f1215] rounded cursor-pointer hover:bg-[#1a1d21] transition-colors" onClick={() => seoAuditResults.descriptionScore < 25 && fixMetaDescMutation.mutate()}>
                             <div className={`text-lg font-bold ${getScoreColor(seoAuditResults.descriptionScore, 25)}`}>
                               {seoAuditResults.descriptionScore}
                             </div>
                             <div className="text-xs text-[#8c8f91]">Desc</div>
+                            {seoAuditResults.descriptionScore < 25 && (
+                              <div className="text-[10px] text-amber-400 mt-1">
+                                {fixMetaDescMutation.isPending ? "Fixing..." : "Click to fix"}
+                              </div>
+                            )}
                           </div>
                           <div className="text-center p-2 bg-[#0f1215] rounded">
                             <div className={`text-lg font-bold ${getScoreColor(seoAuditResults.keyphraseScore, 25)}`}>
@@ -2114,11 +2364,16 @@ export default function AdminBar() {
                             </div>
                             <div className="text-xs text-[#8c8f91]">Key</div>
                           </div>
-                          <div className="text-center p-2 bg-[#0f1215] rounded">
+                          <div className="text-center p-2 bg-[#0f1215] rounded cursor-pointer hover:bg-[#1a1d21] transition-colors" onClick={() => seoAuditResults.imageScore < 15 && fixAltTextMutation.mutate()}>
                             <div className={`text-lg font-bold ${getScoreColor(seoAuditResults.imageScore, 15)}`}>
                               {seoAuditResults.imageScore}
                             </div>
                             <div className="text-xs text-[#8c8f91]">Image</div>
+                            {seoAuditResults.imageScore < 15 && (
+                              <div className="text-[10px] text-amber-400 mt-1">
+                                {fixAltTextMutation.isPending ? "Fixing..." : "Click to fix"}
+                              </div>
+                            )}
                           </div>
                           <div className="text-center p-2 bg-[#0f1215] rounded">
                             <div className={`text-lg font-bold ${getScoreColor(seoAuditResults.socialScore, 10)}`}>
@@ -2126,6 +2381,43 @@ export default function AdminBar() {
                             </div>
                             <div className="text-xs text-[#8c8f91]">Social</div>
                           </div>
+                        </div>
+
+                        {/* Quick Fix Buttons */}
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs h-7 border-amber-500/50 text-amber-400 hover:bg-amber-500/20"
+                            onClick={() => addInternalLinksMutation.mutate()}
+                            disabled={addInternalLinksMutation.isPending || !generatedContent}
+                            data-testid="button-add-links"
+                          >
+                            {addInternalLinksMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Link2 className="w-3 h-3 mr-1" />}
+                            Add Links
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs h-7 border-blue-500/50 text-blue-400 hover:bg-blue-500/20"
+                            onClick={() => addFaqMutation.mutate()}
+                            disabled={addFaqMutation.isPending}
+                            data-testid="button-add-faq"
+                          >
+                            {addFaqMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <FileCheck className="w-3 h-3 mr-1" />}
+                            Add FAQ
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs h-7 border-purple-500/50 text-purple-400 hover:bg-purple-500/20"
+                            onClick={() => addLarrysTakeMutation.mutate()}
+                            disabled={addLarrysTakeMutation.isPending}
+                            data-testid="button-add-larrys-take"
+                          >
+                            {addLarrysTakeMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Award className="w-3 h-3 mr-1" />}
+                            Larry's Take
+                          </Button>
                         </div>
 
                         <div className="border border-[#3c4043] rounded-lg p-3 bg-[#0f1215] max-h-48 overflow-y-auto">
