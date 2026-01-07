@@ -2609,6 +2609,68 @@ export default function AdminBar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="h-7 px-2 text-[#c3c4c7] hover:text-white hover:bg-[#32373c] gap-1"
+                  data-testid="admin-bar-analytics-menu"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Analytics
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56 bg-[#1d2327] border-[#3c4043] text-[#c3c4c7]">
+                <DropdownMenuLabel className="text-xs text-[#8c8f91]">Performance</DropdownMenuLabel>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/admin/analytics')}
+                  data-testid="admin-bar-analytics-dashboard"
+                >
+                  <BarChart3 className="w-4 h-4 mr-2" /> Analytics Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => window.open('https://analytics.google.com/analytics/web/?authuser=0#/p478451100/reports/intelligenthome', '_blank')}
+                  data-testid="admin-bar-analytics-ga4"
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" /> Google Analytics 4
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => window.open('https://search.google.com/search-console?resource_id=sc-domain%3Awashbizhub.com', '_blank')}
+                  data-testid="admin-bar-analytics-gsc"
+                >
+                  <Search className="w-4 h-4 mr-2" /> Search Console
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-[#3c4043]" />
+                <DropdownMenuLabel className="text-xs text-[#8c8f91]">Revenue & Users</DropdownMenuLabel>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => window.open('https://dashboard.stripe.com/dashboard', '_blank')}
+                  data-testid="admin-bar-analytics-stripe"
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" /> Stripe Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/admin/users')}
+                  data-testid="admin-bar-analytics-users"
+                >
+                  <Users className="w-4 h-4 mr-2" /> User Management
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/admin/feedback-dashboard')}
+                  data-testid="admin-bar-analytics-feedback"
+                >
+                  <MessageSquare className="w-4 h-4 mr-2" /> User Feedback
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button 
               variant="ghost" 
               size="sm" 

@@ -350,15 +350,40 @@ export function generateAuthorSchema(author = AUTHOR_NICK) {
 
 export function generateFAQSchema(faqs: { question: string; answer: string }[]) {
   if (!faqs || faqs.length === 0) return null;
+  
+  // Strip HTML for plain text answers (Google requirement)
+  const stripHtml = (html: string): string => {
+    if (!html) return '';
+    return html
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  // Filter to only valid FAQs (min 10 char question, 25 char answer)
+  const validFaqs = faqs.filter(faq => {
+    const q = faq.question?.trim();
+    const a = stripHtml(faq.answer);
+    return q && a && q.length >= 10 && a.length >= 25;
+  });
+
+  if (validFaqs.length === 0) return null;
+
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
+    "mainEntity": validFaqs.map(faq => ({
       "@type": "Question",
-      "name": faq.question,
+      "name": faq.question.trim(),
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": faq.answer
+        "text": stripHtml(faq.answer)
       }
     }))
   };

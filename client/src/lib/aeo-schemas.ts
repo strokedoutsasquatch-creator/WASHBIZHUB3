@@ -26,16 +26,43 @@ interface FAQItem {
   answer: string;
 }
 
+/**
+ * Strips HTML tags and decodes entities for plain text.
+ * Google requires FAQ answers to be plain text.
+ */
+function stripHtmlTags(html: string): string {
+  if (!html) return '';
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function generateFAQSchema(faqs: FAQItem[]) {
+  // Filter to only valid FAQs (min 10 char question, 25 char answer)
+  const validFaqs = faqs.filter(faq => {
+    const q = faq.question?.trim();
+    const a = stripHtmlTags(faq.answer);
+    return q && a && q.length >= 10 && a.length >= 25;
+  });
+
+  if (validFaqs.length === 0) return null;
+
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
+    "mainEntity": validFaqs.map(faq => ({
       "@type": "Question",
-      "name": faq.question,
+      "name": faq.question.trim(),
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": faq.answer
+        "text": stripHtmlTags(faq.answer)
       }
     }))
   };

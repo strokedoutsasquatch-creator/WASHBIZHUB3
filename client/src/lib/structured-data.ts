@@ -28,20 +28,59 @@ export interface FAQSchemaOptions {
   mainEntity?: boolean;
 }
 
+/**
+ * Strips HTML tags and decodes entities for plain text answers.
+ * Google requires FAQ answers to be plain text or properly formatted HTML.
+ */
+function stripHtmlTags(html: string): string {
+  if (!html) return '';
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Validates FAQ items to ensure they meet Google's requirements:
+ * - Question must be at least 10 characters
+ * - Answer must be at least 25 characters
+ * - Both must be non-empty after stripping HTML
+ */
+function validateFAQItem(faq: FAQItem): boolean {
+  const question = faq.question?.trim();
+  const answer = stripHtmlTags(faq.answer);
+  
+  return !!(
+    question && 
+    answer && 
+    question.length >= 10 && 
+    answer.length >= 25
+  );
+}
+
 export function generateFAQSchema(options: FAQSchemaOptions): object {
   const { faqs, mainEntity = true } = options;
   
-  if (faqs.length === 0) return {};
+  // Filter to only valid FAQs
+  const validFaqs = faqs.filter(validateFAQItem);
+  
+  if (validFaqs.length === 0) return {};
   
   return sanitizeSchemaObject({
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
+    "mainEntity": validFaqs.map(faq => ({
       "@type": "Question",
-      "name": faq.question,
+      "name": faq.question.trim(),
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": faq.answer
+        "text": stripHtmlTags(faq.answer)
       }
     }))
   });

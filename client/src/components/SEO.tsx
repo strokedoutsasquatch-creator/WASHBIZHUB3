@@ -265,16 +265,38 @@ export function SEO({
     }))
   } : null;
 
+  // Helper to strip HTML and validate FAQ items for Google
+  const stripHtml = (html: string): string => {
+    if (!html) return '';
+    return html
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  // Filter FAQs to only valid ones (Google requires proper Q&A format)
+  const validFaqs = faqs.filter(faq => {
+    const q = faq.question?.trim();
+    const a = stripHtml(faq.answer);
+    return q && a && q.length >= 10 && a.length >= 25;
+  });
+
   // FAQPage structured data for AEO (Answer Engine Optimization)
-  const faqData = faqs.length > 0 ? {
+  const faqData = validFaqs.length > 0 ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
+    "mainEntity": validFaqs.map(faq => ({
       "@type": "Question",
-      "name": faq.question,
+      "name": faq.question.trim(),
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": faq.answer
+        "text": stripHtml(faq.answer)
       }
     }))
   } : null;
