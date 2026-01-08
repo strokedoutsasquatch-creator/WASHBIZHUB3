@@ -45,12 +45,13 @@ const MARKETPLACE_PILLAR: NavPillar = {
   label: "Marketplace",
   icon: ShoppingBag,
   color: "#d4af37",
-  tagline: "Buy, Sell & Discover Laundromats",
+  tagline: "Buy, Sell & Discover Everything Laundromat",
   items: [
-    { href: "/marketplace", label: "Browse Listings", desc: "All laundromats for sale", featured: true, icon: ShoppingBag },
+    { href: "/digital-showroom", label: "Digital Showroom", desc: "Equipment, parts, services & professionals", featured: true, icon: ShoppingBag, badge: "New" },
+    { href: "/laundromat-listings", label: "Laundromats for Sale", desc: "Browse businesses nationwide", icon: Building2 },
     { href: "/list-your-laundromat", label: "List Your Laundromat", desc: "Reach qualified buyers", icon: Plus },
-    { href: "/brokers", label: "Find a Broker", desc: "Verified industry brokers", icon: Building2 },
-    { href: "/equipment-for-sale", label: "Equipment Marketplace", desc: "Buy & sell equipment", icon: MapPin },
+    { href: "/list-equipment", label: "Sell Equipment", desc: "List equipment for sale", icon: Wrench },
+    { href: "/join-directory", label: "Join Directory", desc: "Brokers, techs & vendors", icon: Building2 },
   ]
 };
 
