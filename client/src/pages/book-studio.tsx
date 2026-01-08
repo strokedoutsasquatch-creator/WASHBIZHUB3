@@ -3646,6 +3646,7 @@ export default function BookStudio() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="8.5x8.5">Square (8.5" x 8.5")</SelectItem>
+                    <SelectItem value="8.25x8.25">Square Alt (8.25" x 8.25")</SelectItem>
                     <SelectItem value="8x10">Portrait (8" x 10")</SelectItem>
                     <SelectItem value="6x9">Trade (6" x 9")</SelectItem>
                     <SelectItem value="7x10">Large (7" x 10")</SelectItem>

@@ -1896,8 +1896,13 @@ router.post("/export/kdp-illustrated", async (req, res) => {
     // Page dimensions = trim size + bleed on all sides
     const pageWidth = size.width + (bleedAmount * 2);
     const pageHeight = size.height + (bleedAmount * 2);
-    // Safe area starts 0.25" from trim edge (0.375" from bleed edge when bleed is active)
-    const safeAreaOffset = bleedAmount + 0.25;
+    // Apply user-selected margin configuration
+    const marginTop = bleedAmount + selectedMargins.top;
+    const marginBottom = bleedAmount + selectedMargins.bottom;
+    const marginInside = bleedAmount + selectedMargins.inside;
+    const marginOutside = bleedAmount + selectedMargins.outside;
+    // Safe area offset (legacy - use margins for text positioning)
+    const safeAreaOffset = bleedAmount + selectedMargins.outside;
     
     const pageIllustrations = project.pageIllustrations || [];
     
@@ -1937,10 +1942,14 @@ router.post("/export/kdp-illustrated", async (req, res) => {
     }
     .safe-area {
       position: absolute;
-      top: ${safeAreaOffset}in;
-      left: ${safeAreaOffset}in;
-      right: ${safeAreaOffset}in;
-      bottom: ${safeAreaOffset}in;
+      top: ${marginTop}in;
+      left: ${marginInside}in;
+      right: ${marginOutside}in;
+      bottom: ${marginBottom}in;
+    }
+    .page:nth-child(even) .safe-area {
+      left: ${marginOutside}in;
+      right: ${marginInside}in;
     }
     .illustration-full {
       width: 100%;
