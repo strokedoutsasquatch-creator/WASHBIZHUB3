@@ -291,7 +291,7 @@ export default function EnterprisePricing() {
       <SEO 
         title="Enterprise Pricing | Distributor Command Center | WashBizHub"
         description="Flexible pricing for equipment distributors. Fleet monitoring, AI diagnostics, parts intelligence, and dispatch - all in one white-label platform."
-        keywords="laundry equipment distributor software, fleet management pricing, service dispatch software, commercial laundry enterprise"
+        keywords={["laundry equipment distributor software", "fleet management pricing", "service dispatch software", "commercial laundry enterprise"]}
         ogType="website"
       />
 

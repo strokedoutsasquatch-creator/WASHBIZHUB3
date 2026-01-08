@@ -196,7 +196,7 @@ export default function EquipmentMixOptimizer() {
       <SEO 
         title="Equipment Mix Optimizer | Laundromat Revenue Calculator"
         description="Optimize your laundromat equipment mix for maximum revenue. Calculate ARR impact of adding or removing washers and dryers with diminishing returns analysis."
-        keywords="laundromat equipment, washer dryer mix, ARR calculator, revenue optimization, equipment planning"
+        keywords={["laundromat equipment", "washer dryer mix", "ARR calculator", "revenue optimization", "equipment planning"]}
       />
       
       <div className="min-h-screen bg-gradient-to-br from-[#0f1d2f] via-[#1e3a5f] to-[#0f1d2f]">

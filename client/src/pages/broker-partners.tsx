@@ -237,8 +237,8 @@ export default function BrokerPartnersPage() {
       <SEO
         title="Become a Verified Laundromat Broker | WashBizHub Broker Partner Program"
         description="Join WashBizHub's verified broker network and receive qualified laundromat buyer leads. Free listing for licensed brokers. Access CLEANBI analytics, valuation tools, and 50,000+ monthly buyers."
-        keywords="laundromat broker, business broker, sell laundromat, laundry business broker, coin laundry broker, laundromat listings, broker leads, commercial broker"
-        canonical="/broker-partners"
+        keywords={["laundromat broker", "business broker", "sell laundromat", "laundry business broker", "coin laundry broker", "laundromat listings", "broker leads", "commercial broker"]}
+        canonicalUrl="/broker-partners"
         ogType="website"
       />
       <Helmet>

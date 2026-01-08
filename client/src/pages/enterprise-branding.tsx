@@ -151,7 +151,7 @@ export default function EnterpriseBranding() {
       <SEO 
         title="White-Label Branding | Enterprise Settings | WashBizHub"
         description="Customize your white-label platform with your brand colors, logo, and styling."
-        keywords="white label branding, custom branding, enterprise customization"
+        keywords={["white label branding", "custom branding", "enterprise customization"]}
         ogType="website"
       />
 

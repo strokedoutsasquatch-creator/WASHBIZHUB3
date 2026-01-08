@@ -199,6 +199,9 @@ export function SEO({
   const siteName = "WashBizHub";
   const fullTitle = title.includes('WashBizHub') ? title : `${title} | ${siteName} - #1 Laundromat Resource`;
   const baseUrl = import.meta.env.VITE_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://washbizhub.com');
+  
+  // Defensive: ensure keywords is always an array (handles accidental string input)
+  const safeKeywords = Array.isArray(keywords) ? keywords : (typeof keywords === 'string' ? (keywords as string).split(',').map(k => k.trim()) : []);
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
   const canonical = canonicalUrl ? `${baseUrl}${canonicalUrl}` : `${baseUrl}${currentPath}`;
   const safeOgImage = ogImage || "/washbizhub-og-image.jpg";
@@ -560,7 +563,7 @@ export function SEO({
       <title>{fullTitle}</title>
       <meta name="title" content={fullTitle} />
       <meta name="description" content={description} />
-      {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+      {safeKeywords.length > 0 && <meta name="keywords" content={safeKeywords.join(", ")} />}
       
       {/* Canonical URL */}
       <link rel="canonical" href={canonical} />
