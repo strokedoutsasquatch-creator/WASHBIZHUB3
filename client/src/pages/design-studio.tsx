@@ -48,8 +48,7 @@ import { PropertyDataPanel } from "@/components/design-studio/PropertyDataPanel"
 import { SavedLayoutsPanel } from "@/components/design-studio/SavedLayoutsPanel";
 import { WhatIfSimulatorPanel } from "@/components/design-studio/WhatIfSimulatorPanel";
 
-const Canvas = lazy(() => import("@react-three/fiber").then(m => ({ default: m.Canvas })));
-const ThreeScene = lazy(() => import("./design-studio-3d-scene"));
+// 3D mode removed to reduce bundle size - using 2D layout with ROI forecasting
 
 interface PlacedEquipment {
   id: string;
@@ -1292,7 +1291,6 @@ export default function DesignStudio() {
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const canvas2DRef = useRef<HTMLDivElement>(null);
   
-  const [studioType, setStudioType] = useState<"2d" | "3d">("2d");
   const [dimensions, setDimensions] = useState({ width: 3600, depth: 2400 });
   const [placedEquipment, setPlacedEquipment] = useState<PlacedEquipment[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -1300,7 +1298,6 @@ export default function DesignStudio() {
   const [snapToGrid, setSnapToGrid] = useState(true);
   const [showRulers, setShowRulers] = useState(true);
   const [zoom, setZoom] = useState(1);
-  const [ambientIntensity, setAmbientIntensity] = useState(0.5);
   const [showLabels, setShowLabels] = useState(true);
   
   const [searchQuery, setSearchQuery] = useState("");
@@ -2710,18 +2707,10 @@ export default function DesignStudio() {
 
           <div className="mb-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <Tabs value={studioType} onValueChange={(v) => setStudioType(v as "2d" | "3d")} className="w-full md:w-auto">
-                <TabsList className="grid w-full max-w-xs grid-cols-2 bg-white/10">
-                  <TabsTrigger value="2d" className="data-[state=active]:bg-[#39CCCC] data-[state=active]:text-[#001F3F]" data-testid="tab-2d">
-                    <Layers className="w-4 h-4 mr-2" />
-                    2D View
-                  </TabsTrigger>
-                  <TabsTrigger value="3d" className="data-[state=active]:bg-[#39CCCC] data-[state=active]:text-[#001F3F]" data-testid="tab-3d">
-                    <Move3D className="w-4 h-4 mr-2" />
-                    3D View
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <Badge className="bg-[#39CCCC]/20 text-[#39CCCC] border-[#39CCCC]/30">
+                <Layers className="w-4 h-4 mr-1" />
+                2D Layout Studio
+              </Badge>
               
               <Dialog>
                 <DialogTrigger asChild>
@@ -3256,25 +3245,6 @@ export default function DesignStudio() {
                     </Button>
                   </div>
 
-                  {studioType === "3d" && (
-                    <>
-                      <Separator className="bg-white/10" />
-                      <div>
-                        <Label className="text-white/80 text-xs mb-2 block flex items-center gap-1">
-                          <Sun className="h-3 w-3" />
-                          Lighting
-                        </Label>
-                        <Slider
-                          value={[ambientIntensity]}
-                          onValueChange={([v]) => setAmbientIntensity(v)}
-                          min={0.1}
-                          max={1}
-                          step={0.1}
-                          className="w-full"
-                        />
-                      </div>
-                    </>
-                  )}
 
                   <Separator className="bg-white/10" />
 
@@ -3342,32 +3312,28 @@ export default function DesignStudio() {
                       <p>Show 4" duct paths from dryers to exterior walls</p>
                     </TooltipContent>
                   </Tooltip>
-                  {studioType === "2d" && (
-                    <>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => setZoom(z => Math.min(z + 0.1, 2))}
-                        className="h-8 w-8 border-white/20 text-white/70"
-                        aria-label="Zoom in"
-                        data-testid="button-zoom-in"
-                      >
-                        <ZoomIn className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => setZoom(z => Math.max(z - 0.1, 0.5))}
-                        className="h-8 w-8 border-white/20 text-white/70"
-                        aria-label="Zoom out"
-                        data-testid="button-zoom-out"
-                      >
-                        <ZoomOut className="h-3 w-3" />
-                      </Button>
-                      <span className="text-white/50 text-xs">{Math.round(zoom * 100)}%</span>
-                    </>
-                  )}
-                  {backgroundImage && studioType === "2d" && (
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setZoom(z => Math.min(z + 0.1, 2))}
+                    className="h-8 w-8 border-white/20 text-white/70"
+                    aria-label="Zoom in"
+                    data-testid="button-zoom-in"
+                  >
+                    <ZoomIn className="h-3 w-3" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setZoom(z => Math.max(z - 0.1, 0.5))}
+                    className="h-8 w-8 border-white/20 text-white/70"
+                    aria-label="Zoom out"
+                    data-testid="button-zoom-out"
+                  >
+                    <ZoomOut className="h-3 w-3" />
+                  </Button>
+                  <span className="text-white/50 text-xs">{Math.round(zoom * 100)}%</span>
+                  {backgroundImage && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
@@ -3433,53 +3399,15 @@ export default function DesignStudio() {
 
               <Card className="bg-white/5 backdrop-blur border-white/10 overflow-hidden" ref={canvasContainerRef}>
                 <CardContent className="p-0">
-                  {studioType === "3d" ? (
-                    <div className="w-full h-[400px] md:h-[500px] relative" data-testid="canvas-3d-stage">
-                      <Suspense fallback={
-                        <div className="absolute inset-0 flex items-center justify-center bg-[#1a1a2e]">
-                          <div className="text-center text-white/60">
-                            <div className="animate-spin w-8 h-8 border-2 border-[#39CCCC] border-t-transparent rounded-full mx-auto mb-2" />
-                            <p className="text-sm">Loading 3D Scene...</p>
-                          </div>
-                        </div>
-                      }>
-                        <Canvas shadows>
-                          <ThreeScene 
-                            equipment={placedEquipment}
-                            selectedId={selectedId}
-                            onSelect={setSelectedId}
-                            ambientIntensity={ambientIntensity}
-                            showLabels={showLabels}
-                            canvasWidth={canvasSize.width}
-                            canvasHeight={canvasSize.height}
-                          />
-                        </Canvas>
-                      </Suspense>
-                      
-                      {placedEquipment.length === 0 && (
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <div className="text-center text-white/40">
-                            <Move3D className="h-12 w-12 md:h-16 md:w-16 mx-auto mb-4 opacity-50" />
-                            <p className="text-base md:text-lg font-medium">Add equipment to see your 3D layout</p>
-                            <p className="text-xs md:text-sm">Use starter templates or add equipment manually</p>
-                          </div>
-                        </div>
-                      )}
-                      
-                      <div className="absolute bottom-2 left-2 bg-black/60 text-white/60 text-[10px] px-2 py-1 rounded">
-                        Orbit to rotate • Scroll to zoom • Click to select
-                      </div>
-                    </div>
-                  ) : (
-                    <div 
-                      className="relative overflow-hidden"
-                      style={{ 
-                        width: '100%',
-                        height: canvasSize.height * zoom,
-                        background: '#1a1a2e'
-                      }}
-                      data-testid="canvas-2d-stage"
-                    >
+                  <div 
+                    className="relative overflow-hidden"
+                    style={{ 
+                      width: '100%',
+                      height: canvasSize.height * zoom,
+                      background: '#1a1a2e'
+                    }}
+                    data-testid="canvas-2d-stage"
+                  >
                       <div
                         ref={canvas2DRef}
                         style={{
@@ -3674,7 +3602,6 @@ export default function DesignStudio() {
                         ))}
                       </div>
                     </div>
-                  )}
                 </CardContent>
               </Card>
 
