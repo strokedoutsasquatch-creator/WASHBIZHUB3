@@ -792,6 +792,10 @@ export function BlogSEOEditor({
             onGenerateBlog={handleGenerateBlog}
             onGenerateSynonyms={(kw) => generateSynonymsMutation.mutate(kw)}
             isGeneratingSynonyms={generateSynonymsMutation.isPending}
+            uploadContentImageMutation={uploadContentImageMutation}
+            uploadFeaturedImageMutation={uploadFeaturedImageMutation}
+            handleContentImageUpload={handleContentImageUpload}
+            handleFeaturedImageUpload={handleFeaturedImageUpload}
           />
         </TabsContent>
 
@@ -911,7 +915,11 @@ function ContentTab({
   synonyms,
   onGenerateBlog,
   onGenerateSynonyms,
-  isGeneratingSynonyms
+  isGeneratingSynonyms,
+  uploadContentImageMutation,
+  uploadFeaturedImageMutation,
+  handleContentImageUpload,
+  handleFeaturedImageUpload
 }: { 
   formData: BlogFormData; 
   setFormData: (data: BlogFormData) => void;
@@ -926,6 +934,10 @@ function ContentTab({
   onGenerateBlog: () => void;
   onGenerateSynonyms: (keyword: string) => void;
   isGeneratingSynonyms: boolean;
+  uploadContentImageMutation: { isPending: boolean; mutate: (file: File) => void };
+  uploadFeaturedImageMutation: { isPending: boolean; mutate: (file: File) => void };
+  handleContentImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleFeaturedImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   const readingTime = Math.ceil(wordCount / 200);
 
