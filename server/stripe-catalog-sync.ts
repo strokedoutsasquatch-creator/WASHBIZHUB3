@@ -267,6 +267,86 @@ export const PRODUCT_CATALOG = {
       }
     },
   },
+
+  // ================================================
+  // DIGITAL SHOWROOM - EQUIPMENT MARKETPLACE
+  // ================================================
+  showroom: {
+    equipmentBasic: {
+      name: 'Equipment Listing - Basic',
+      description: 'List one equipment item for 30 days. Includes 5 photos and standard placement.',
+      metadata: { tier: 'basic', product_line: 'showroom', listing_type: 'equipment' },
+      prices: {
+        oneTime: { amount: 1900, interval: null, envKey: 'STRIPE_SHOWROOM_EQUIPMENT_BASIC_PRICE_ID' },
+      }
+    },
+    equipmentFeatured: {
+      name: 'Equipment Listing - Featured',
+      description: 'Featured equipment listing for 30 days. Priority placement, 15 photos, highlighted in search.',
+      metadata: { tier: 'featured', product_line: 'showroom', listing_type: 'equipment' },
+      prices: {
+        oneTime: { amount: 4900, interval: null, envKey: 'STRIPE_SHOWROOM_EQUIPMENT_FEATURED_PRICE_ID' },
+      }
+    },
+    equipmentPremium: {
+      name: 'Equipment Listing - Premium',
+      description: 'Premium equipment listing for 60 days. Top placement, unlimited photos, video support, social promotion.',
+      metadata: { tier: 'premium', product_line: 'showroom', listing_type: 'equipment' },
+      prices: {
+        oneTime: { amount: 9900, interval: null, envKey: 'STRIPE_SHOWROOM_EQUIPMENT_PREMIUM_PRICE_ID' },
+      }
+    },
+    vendorMonthly: {
+      name: 'Equipment Vendor Subscription',
+      description: 'Unlimited equipment listings for distributors and vendors. Priority support and analytics dashboard.',
+      metadata: { tier: 'vendor', product_line: 'showroom' },
+      prices: {
+        monthly: { amount: 9900, interval: 'month' as const, envKey: 'STRIPE_SHOWROOM_VENDOR_MONTHLY_PRICE_ID' },
+        annual: { amount: 99000, interval: 'year' as const, envKey: 'STRIPE_SHOWROOM_VENDOR_ANNUAL_PRICE_ID' },
+      }
+    },
+    boostListing: {
+      name: 'Showroom Boost - 7 Days',
+      description: 'Boost any listing to featured placement for 7 days.',
+      metadata: { tier: 'boost', product_line: 'showroom' },
+      prices: {
+        oneTime: { amount: 1900, interval: null, envKey: 'STRIPE_SHOWROOM_BOOST_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // PROFESSIONAL DIRECTORY LISTINGS
+  // ================================================
+  professionalDirectory: {
+    basic: {
+      name: 'Professional Directory - Basic',
+      description: 'Basic listing in the professional directory. Includes profile, contact info, and service areas.',
+      metadata: { tier: 'basic', product_line: 'professional_directory' },
+      prices: {
+        monthly: { amount: 2900, interval: 'month' as const, envKey: 'STRIPE_PRODIR_BASIC_MONTHLY_PRICE_ID' },
+        annual: { amount: 29000, interval: 'year' as const, envKey: 'STRIPE_PRODIR_BASIC_ANNUAL_PRICE_ID' },
+      }
+    },
+    featured: {
+      name: 'Professional Directory - Featured',
+      description: 'Featured listing with priority placement, logo display, expanded bio, and verification badge.',
+      metadata: { tier: 'featured', product_line: 'professional_directory' },
+      prices: {
+        monthly: { amount: 7900, interval: 'month' as const, envKey: 'STRIPE_PRODIR_FEATURED_MONTHLY_PRICE_ID' },
+        annual: { amount: 79000, interval: 'year' as const, envKey: 'STRIPE_PRODIR_FEATURED_ANNUAL_PRICE_ID' },
+      }
+    },
+    premium: {
+      name: 'Professional Directory - Premium',
+      description: 'Premium listing with top placement, video profile, reviews section, lead generation, and dedicated support.',
+      metadata: { tier: 'premium', product_line: 'professional_directory' },
+      prices: {
+        monthly: { amount: 14900, interval: 'month' as const, envKey: 'STRIPE_PRODIR_PREMIUM_MONTHLY_PRICE_ID' },
+        annual: { amount: 149000, interval: 'year' as const, envKey: 'STRIPE_PRODIR_PREMIUM_ANNUAL_PRICE_ID' },
+      }
+    },
+  },
 };
 
 interface SyncResult {

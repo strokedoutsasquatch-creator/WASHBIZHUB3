@@ -305,33 +305,33 @@ export function Header() {
                 </NavigationMenuList>
               </NavigationMenu>
 
-              {/* Equipment Dropdown */}
+              {/* Marketplace Dropdown */}
               <NavigationMenu>
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger 
-                      className={`px-3 py-2 text-sm font-medium ${
-                        isActive('/equipment-marketplace') || isActive('/list-equipment') || isActive('/aadvantage-equipment')
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
+                      className={`px-3 py-2 text-sm font-semibold ${
+                        isActive('/digital-showroom') || isActive('/equipment-marketplace') || isActive('/list-equipment') || isActive('/join-directory')
+                          ? 'text-[#C8A661]'
+                          : 'text-[#C8A661]'
                       }`}
-                      data-testid="button-nav-equipment"
+                      data-testid="button-nav-marketplace"
                     >
-                      Equipment
+                      Marketplace
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <div className="w-[340px] p-4">
+                      <div className="w-[380px] p-4">
                         <div className="mb-3">
-                          <h4 className="text-sm font-semibold text-foreground">Equipment Center</h4>
-                          <p className="text-xs text-muted-foreground">Buy, sell & finance equipment</p>
+                          <h4 className="text-sm font-semibold text-foreground">Digital Showroom</h4>
+                          <p className="text-xs text-muted-foreground">Equipment, parts, services & professionals</p>
                         </div>
                         <div className="space-y-1">
-                          <Link href="/equipment-marketplace">
-                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-equipment-marketplace">
+                          <Link href="/digital-showroom">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer bg-accent/5 border border-accent/20" data-testid="link-digital-showroom">
                               <Wrench className="w-4 h-4 text-[#C8A661]" />
                               <div>
-                                <p className="text-sm font-medium">Equipment Marketplace</p>
-                                <p className="text-xs text-muted-foreground">Used washers, dryers & parts</p>
+                                <p className="text-sm font-medium text-[#C8A661]">Digital Showroom</p>
+                                <p className="text-xs text-muted-foreground">Browse all equipment, parts & services</p>
                               </div>
                             </div>
                           </Link>
@@ -340,7 +340,16 @@ export function Header() {
                               <Building2 className="w-4 h-4 text-muted-foreground" />
                               <div>
                                 <p className="text-sm font-medium">Sell Equipment</p>
-                                <p className="text-xs text-muted-foreground">List your equipment free</p>
+                                <p className="text-xs text-muted-foreground">List your equipment</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/join-directory">
+                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-join-directory">
+                              <Users className="w-4 h-4 text-muted-foreground" />
+                              <div>
+                                <p className="text-sm font-medium">Join Directory</p>
+                                <p className="text-xs text-muted-foreground">List as broker, tech, or vendor</p>
                               </div>
                             </div>
                           </Link>

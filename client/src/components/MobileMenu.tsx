@@ -38,6 +38,18 @@ interface MenuSection {
 
 const mobileSections: MenuSection[] = [
   {
+    id: "marketplace",
+    title: "Marketplace",
+    icon: ShoppingBag,
+    items: [
+      { href: "/digital-showroom", label: "Digital Showroom", icon: ShoppingBag, featured: true },
+      { href: "/list-equipment", label: "Sell Equipment", icon: Tag, featured: true },
+      { href: "/join-directory", label: "Join Directory", icon: Users, featured: true },
+      { href: "/equipment-funding", label: "Equipment Financing", icon: DollarSign, featured: true },
+      { href: "/aadvantage-equipment", label: "AAdvantage Laundry", icon: Package, featured: true },
+    ]
+  },
+  {
     id: "listings",
     title: "Listings",
     icon: Building2,
@@ -47,17 +59,6 @@ const mobileSections: MenuSection[] = [
       { href: "/brokers", label: "Find a Broker", icon: Users },
       { href: "/broker-partners", label: "Become a Partner", icon: User, featured: true },
       { href: "/cleanbi-explorer", label: "CLEANBI Explorer", icon: MapPin, featured: true },
-    ]
-  },
-  {
-    id: "equipment",
-    title: "Equipment",
-    icon: Package,
-    items: [
-      { href: "/equipment-marketplace", label: "Equipment Marketplace", icon: Package, featured: true },
-      { href: "/list-equipment", label: "Sell Equipment", icon: Tag, featured: true },
-      { href: "/equipment-funding", label: "Equipment Financing", icon: DollarSign, featured: true },
-      { href: "/aadvantage-equipment", label: "AAdvantage Laundry", icon: Package, featured: true },
     ]
   },
   {
