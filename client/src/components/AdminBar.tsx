@@ -1096,6 +1096,13 @@ export default function AdminBar() {
               >
                 <Sparkles className="w-4 h-4 mr-2 text-amber-400" /> Quick Generate Blog
               </DropdownMenuItem>
+              <DropdownMenuItem 
+                className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                onClick={() => setLocation('/book-studio')}
+                data-testid="admin-bar-book-studio"
+              >
+                <BookOpen className="w-4 h-4 mr-2 text-[#C8A661]" /> Book Studio
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 

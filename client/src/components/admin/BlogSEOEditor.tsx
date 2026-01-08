@@ -25,7 +25,7 @@ import {
 
 interface BlogSEOEditorProps {
   formData: BlogFormData;
-  setFormData: (data: BlogFormData) => void;
+  setFormData: React.Dispatch<React.SetStateAction<BlogFormData>>;
   isEditing: boolean;
   onSave: () => void;
   onCancel: () => void;
@@ -150,16 +150,22 @@ export function BlogSEOEditor({
   };
 
   useEffect(() => {
+    const updates: Partial<BlogFormData> = {};
+    
     if (formData.title && !formData.slug) {
-      setFormData({ ...formData, slug: generateSlug(formData.title) });
+      updates.slug = generateSlug(formData.title);
     }
     if (formData.title && !formData.metaTitle) {
-      setFormData({ ...formData, metaTitle: formData.title.substring(0, 70) });
+      updates.metaTitle = formData.title.substring(0, 70);
     }
     if (formData.excerpt && !formData.metaDescription) {
-      setFormData({ ...formData, metaDescription: formData.excerpt.substring(0, 160) });
+      updates.metaDescription = formData.excerpt.substring(0, 160);
     }
-  }, [formData.title, formData.excerpt]);
+    
+    if (Object.keys(updates).length > 0) {
+      setFormData(prev => ({ ...prev, ...updates }));
+    }
+  }, [formData.title, formData.excerpt, formData.slug, formData.metaTitle, formData.metaDescription, setFormData]);
 
   const seoAnalysis = useMemo((): SEOAnalysis => {
     const problems: string[] = [];

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 import { AuthGuard } from "@/components/AuthGuard";
@@ -13,21 +13,163 @@ import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import ContentEditable from "react-contenteditable";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Progress } from "@/components/ui/progress";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
+
+// TipTap Enterprise Editor
+import { useEditor, EditorContent, BubbleMenu, FloatingMenu } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { Underline } from "@tiptap/extension-underline";
+import { TextAlign } from "@tiptap/extension-text-align";
+import { Placeholder } from "@tiptap/extension-placeholder";
+import { Highlight } from "@tiptap/extension-highlight";
+import { TextStyle } from "@tiptap/extension-text-style";
+import { FontFamily } from "@tiptap/extension-font-family";
+import { Color } from "@tiptap/extension-color";
+import { Link } from "@tiptap/extension-link";
+import { Image } from "@tiptap/extension-image";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table-row";
+import { TableCell } from "@tiptap/extension-table-cell";
+import { TableHeader } from "@tiptap/extension-table-header";
+import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
 import {
   BookOpen, PenTool, Brain, Search, FileText, Loader2, CheckCircle2,
   Sparkles, Upload, Download, Send, Wand2, BookMarked, Lightbulb, Zap,
   Globe, RefreshCw, Copy, ExternalLink, Save, Plus, Trash2, Move,
   Image as ImageIcon, Layout, Type, AlignLeft, AlignCenter, AlignRight,
-  Bold, Italic, Underline, List, ListOrdered, Heading1, Heading2, Heading3,
+  Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, Heading1, Heading2, Heading3,
   MessageSquare, Settings, FileDown, Printer, Share2, Eye, ChevronRight,
   ChevronDown, ChevronUp, ChevronLeft, GripVertical, X, MoreVertical, FileImage, Video, Mic,
   Play, Pause, RotateCcw, Clock, Users, Target, TrendingUp, Star,
-  Palette, Layers, Grid, BookCopy, Library, FolderOpen, FilePlus
+  Palette, Layers, Grid, BookCopy, Library, FolderOpen, FilePlus,
+  Undo2, Redo2, Strikethrough, Quote, Code, Link2, Table2, Minus, HighlighterIcon,
+  Maximize2, Minimize2, AlertTriangle, SpellCheck, FileUp, History, Bot,
+  MessageCircle, Eraser, WandSparkles, BookCheck, FileQuestion
 } from "lucide-react";
+
+// AI Model Configuration for Multi-AI Orchestration
+type AIModel = "gemini" | "claude" | "gpt4" | "perplexity" | "grok";
+
+interface AIModelConfig {
+  id: AIModel;
+  name: string;
+  provider: string;
+  description: string;
+  strengths: string[];
+  icon: string;
+  color: string;
+  tier: "free" | "paid" | "research";
+}
+
+const AI_MODELS: AIModelConfig[] = [
+  {
+    id: "gemini",
+    name: "Gemini 1.5 Pro",
+    provider: "Google",
+    description: "Fast research and analysis",
+    strengths: ["Research", "Fact-checking", "Scene description"],
+    icon: "G",
+    color: "#4285F4",
+    tier: "free"
+  },
+  {
+    id: "claude",
+    name: "Claude 3.5 Sonnet",
+    provider: "Anthropic",
+    description: "Nuanced creative writing",
+    strengths: ["Long-form prose", "Character development", "Dialogue"],
+    icon: "C",
+    color: "#FF6B35",
+    tier: "paid"
+  },
+  {
+    id: "gpt4",
+    name: "GPT-4o",
+    provider: "OpenAI",
+    description: "Versatile content generation",
+    strengths: ["Versatile", "Editing", "Structure"],
+    icon: "O",
+    color: "#10A37F",
+    tier: "paid"
+  },
+  {
+    id: "perplexity",
+    name: "Perplexity",
+    provider: "Perplexity AI",
+    description: "Real-time research with citations",
+    strengths: ["Sourced facts", "Current events", "Citations"],
+    icon: "P",
+    color: "#1FB8CD",
+    tier: "research"
+  },
+  {
+    id: "grok",
+    name: "Grok",
+    provider: "xAI",
+    description: "Bold, unconventional style",
+    strengths: ["Humor", "Wit", "Trending topics"],
+    icon: "X",
+    color: "#000000",
+    tier: "free"
+  }
+];
+
+// Manuscript upload types
+interface ManuscriptAnalysis {
+  wordCount: number;
+  chapterCount: number;
+  estimatedReadTime: string;
+  suggestedGenre: string;
+  keyThemes: string[];
+  writingStyleAnalysis: string;
+  improvementSuggestions: string[];
+  chapters: {
+    title: string;
+    content: string;
+    wordCount: number;
+  }[];
+}
+
+// Conversation memory for AI
+interface ConversationContext {
+  bookTitle: string;
+  bookDescription: string;
+  genre: string;
+  targetAudience: string;
+  currentChapter: string;
+  previousMessages: AIMessage[];
+  characterNotes: string[];
+  plotPoints: string[];
+  styleGuide: string;
+}
+
+// Spell check suggestion
+interface SpellSuggestion {
+  word: string;
+  suggestions: string[];
+  position: { from: number; to: number };
+  type: "spelling" | "grammar" | "style";
+}
+
+// KDP Trim Size Configuration
+interface TrimSize {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  margins: {
+    top: number;
+    bottom: number;
+    inside: number;
+    outside: number;
+  };
+  bleed: boolean;
+}
 
 interface Chapter {
   id: string;
@@ -154,6 +296,31 @@ const AGE_RANGES = [
   { id: "adult", name: "Adult" }
 ];
 
+// KDP Trim Sizes with professional margins (inches)
+const KDP_TRIM_SIZES: TrimSize[] = [
+  { id: "5x8", name: "5\" x 8\"", width: 5, height: 8, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: false },
+  { id: "5.5x8.5", name: "5.5\" x 8.5\" (Standard)", width: 5.5, height: 8.5, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: false },
+  { id: "6x9", name: "6\" x 9\" (Trade)", width: 6, height: 9, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: false },
+  { id: "7x10", name: "7\" x 10\"", width: 7, height: 10, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: false },
+  { id: "8x10", name: "8\" x 10\"", width: 8, height: 10, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: false },
+  { id: "8.5x8.5", name: "8.5\" x 8.5\" (Square)", width: 8.5, height: 8.5, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: true },
+  { id: "8.5x11", name: "8.5\" x 11\" (Letter)", width: 8.5, height: 11, margins: { top: 0.5, bottom: 0.5, inside: 0.75, outside: 0.5 }, bleed: false },
+];
+
+// Professional book fonts
+const BOOK_FONTS = [
+  { id: "georgia", name: "Georgia", category: "Serif" },
+  { id: "garamond", name: "Garamond", category: "Serif" },
+  { id: "times", name: "Times New Roman", category: "Serif" },
+  { id: "palatino", name: "Palatino", category: "Serif" },
+  { id: "baskerville", name: "Baskerville", category: "Serif" },
+  { id: "bookman", name: "Bookman", category: "Serif" },
+  { id: "arial", name: "Arial", category: "Sans-Serif" },
+  { id: "helvetica", name: "Helvetica", category: "Sans-Serif" },
+  { id: "verdana", name: "Verdana", category: "Sans-Serif" },
+  { id: "courier", name: "Courier New", category: "Monospace" },
+];
+
 interface CharacterDescription {
   id: string;
   name: string;
@@ -233,13 +400,16 @@ const FONT_FAMILIES = [
   { id: "Palatino", name: "Palatino (Elegant)" }
 ];
 
-const AI_MODELS = [
-  { id: "gemini", name: "Gemini Pro", icon: "🔷", tier: "free" },
-  { id: "grok", name: "Grok", icon: "🤖", tier: "free" },
-  { id: "claude", name: "Claude", icon: "🧠", tier: "paid" },
-  { id: "gpt4", name: "GPT-4o", icon: "✨", tier: "paid" },
-  { id: "perplexity", name: "Perplexity", icon: "🔍", tier: "research" },
-];
+interface SavedProject {
+  id: string;
+  title: string;
+  author: string;
+  genre: string;
+  status: string;
+  wordCount: number;
+  updatedAt: string;
+  coverImage?: string;
+}
 
 export default function BookStudio() {
   const { toast } = useToast();
@@ -299,6 +469,16 @@ export default function BookStudio() {
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"editor" | "reviewer">("editor");
+  
+  // Library and import features
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [savedProjects, setSavedProjects] = useState<SavedProject[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [importingMarkdown, setImportingMarkdown] = useState(false);
+  const [showExportDialog, setShowExportDialog] = useState(false);
+  const [selectedTrimSize, setSelectedTrimSize] = useState("7x10");
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   // Cover settings
   const [coverSettings, setCoverSettings] = useState({
@@ -313,9 +493,137 @@ export default function BookStudio() {
     textColor: "#ffffff"
   });
 
-  // Derived state for easier access
+  // ============================================================================
+  // ENTERPRISE BOOK STUDIO ENHANCEMENTS
+  // ============================================================================
+  
+  // Multi-AI Model Selection
+  const [activeAIModel, setActiveAIModel] = useState<AIModel>("gemini");
+  
+  // AI Conversation Memory and Context
+  const [conversationContext, setConversationContext] = useState<ConversationContext>({
+    bookTitle: "",
+    bookDescription: "",
+    genre: "",
+    targetAudience: "",
+    currentChapter: "",
+    previousMessages: [],
+    characterNotes: [],
+    plotPoints: [],
+    styleGuide: ""
+  });
+  
+  // AI Assistant Panel State
+  const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const [aiAssistantMode, setAIAssistantMode] = useState<"chat" | "generate" | "analyze" | "polish">("chat");
+  const [aiIsThinking, setAIIsThinking] = useState(false);
+  
+  // Manuscript Upload & Analysis
+  const [showManuscriptUpload, setShowManuscriptUpload] = useState(false);
+  const [manuscriptAnalysis, setManuscriptAnalysis] = useState<ManuscriptAnalysis | null>(null);
+  const [isAnalyzingManuscript, setIsAnalyzingManuscript] = useState(false);
+  const manuscriptInputRef = useRef<HTMLInputElement>(null);
+  
+  // Spell Check
+  const [spellCheckEnabled, setSpellCheckEnabled] = useState(true);
+  const [spellSuggestions, setSpellSuggestions] = useState<SpellSuggestion[]>([]);
+  
+  // KDP Export Settings
+  const [kdpSettings, setKdpSettings] = useState({
+    trimSize: "6x9",
+    includeBleed: false,
+    fontFamily: "georgia",
+    fontSize: 12,
+    lineHeight: 1.6,
+    pageNumbers: true,
+    chapterHeaders: true,
+    includeTableOfContents: true,
+    includeTitlePage: true,
+    includeCopyrightPage: true,
+    includeAboutAuthor: true
+  });
+  
+  // TipTap Editor Instance
+  const tiptapEditor = useEditor({
+    extensions: [
+      StarterKit.configure({
+        heading: {
+          levels: [1, 2, 3, 4, 5, 6]
+        }
+      }),
+      Underline,
+      TextAlign.configure({
+        types: ['heading', 'paragraph']
+      }),
+      Placeholder.configure({
+        placeholder: 'Begin writing your masterpiece...'
+      }),
+      Highlight.configure({
+        multicolor: true
+      }),
+      TextStyle,
+      FontFamily.configure({
+        types: ['textStyle']
+      }),
+      Color.configure({
+        types: ['textStyle']
+      }),
+      Link.configure({
+        openOnClick: false
+      }),
+      Image.configure({
+        inline: true,
+        allowBase64: true
+      }),
+      Table.configure({
+        resizable: true
+      }),
+      TableRow,
+      TableCell,
+      TableHeader,
+      HorizontalRule
+    ],
+    content: editorContent,
+    editorProps: {
+      attributes: {
+        class: 'prose prose-lg max-w-none min-h-[600px] focus:outline-none text-gray-800 leading-relaxed p-8',
+        style: 'font-family: Georgia, serif;',
+        spellcheck: spellCheckEnabled ? 'true' : 'false'
+      }
+    },
+    onUpdate: ({ editor }) => {
+      const html = editor.getHTML();
+      setEditorContent(html);
+      
+      if (currentChapterIndex !== null) {
+        const wordCount = updateWordCount(html);
+        setProject(prev => ({
+          ...prev,
+          chapters: prev.chapters.map((ch, i) => 
+            i === currentChapterIndex 
+              ? { ...ch, content: html, wordCount, updatedAt: new Date().toISOString() }
+              : ch
+          ),
+          updatedAt: new Date().toISOString()
+        }));
+      }
+    }
+  }, [currentChapterIndex, spellCheckEnabled]);
+
+  // Derived state - must be defined before useEffects that reference it
+  const currentChapter = currentChapterIndex !== null ? project.chapters[currentChapterIndex] : null;
   const pageIllustrations = project.pageIllustrations || [];
   const characters = project.characters || [];
+  
+  // Sync TipTap editor content when chapter changes
+  useEffect(() => {
+    if (tiptapEditor && currentChapter?.content !== undefined) {
+      const currentContent = tiptapEditor.getHTML();
+      if (currentContent !== currentChapter.content) {
+        tiptapEditor.commands.setContent(currentChapter.content || '');
+      }
+    }
+  }, [currentChapter?.content, tiptapEditor]);
   
   // Keep currentPageIndex in bounds
   useEffect(() => {
@@ -327,8 +635,6 @@ export default function BookStudio() {
       setCurrentPageIndex(0);
     }
   }, [pageIllustrations.length, currentPageIndex]);
-
-  const currentChapter = currentChapterIndex !== null ? project.chapters[currentChapterIndex] : null;
 
   const updateWordCount = useCallback((content: string) => {
     const text = content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -801,6 +1107,16 @@ export default function BookStudio() {
 
               <Button variant="outline" size="sm" onClick={saveProject} className="border-slate-600 text-white" data-testid="button-save">
                 <Save className="w-4 h-4 mr-1" /> Save
+              </Button>
+
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setShowManuscriptUpload(true)}
+                className="border-slate-600 text-white"
+                data-testid="button-import-manuscript"
+              >
+                <FileUp className="w-4 h-4 mr-1" /> Import
               </Button>
               
               <Button 
@@ -2066,18 +2382,346 @@ export default function BookStudio() {
                   </div>
                 ) : currentChapter ? (
                   <div className="bg-white rounded-lg shadow-xl min-h-[800px]">
+                    {/* Enterprise TipTap Toolbar */}
+                    <div className="sticky top-0 z-10 bg-slate-100 border-b border-slate-300 p-2 flex flex-wrap items-center gap-1">
+                      {/* Undo/Redo */}
+                      <div className="flex items-center gap-0.5 pr-2 border-r border-slate-300">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => tiptapEditor?.chain().focus().undo().run()}
+                              disabled={!tiptapEditor?.can().undo()}
+                              data-testid="button-undo"
+                            >
+                              <Undo2 className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Undo</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => tiptapEditor?.chain().focus().redo().run()}
+                              disabled={!tiptapEditor?.can().redo()}
+                              data-testid="button-redo"
+                            >
+                              <Redo2 className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Redo</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* Text Formatting */}
+                      <div className="flex items-center gap-0.5 pr-2 border-r border-slate-300">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('bold') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleBold().run()}
+                              data-testid="button-bold"
+                            >
+                              <Bold className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Bold (Ctrl+B)</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('italic') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleItalic().run()}
+                              data-testid="button-italic"
+                            >
+                              <Italic className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Italic (Ctrl+I)</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('underline') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleUnderline().run()}
+                              data-testid="button-underline"
+                            >
+                              <UnderlineIcon className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Underline (Ctrl+U)</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('strike') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleStrike().run()}
+                              data-testid="button-strikethrough"
+                            >
+                              <Strikethrough className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Strikethrough</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('highlight') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleHighlight().run()}
+                              data-testid="button-highlight"
+                            >
+                              <HighlighterIcon className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Highlight</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* Headings */}
+                      <div className="flex items-center gap-0.5 pr-2 border-r border-slate-300">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 gap-1" data-testid="button-heading-menu">
+                              <Type className="h-4 w-4" />
+                              <ChevronDown className="h-3 w-3" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuLabel>Heading Level</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => tiptapEditor?.chain().focus().setParagraph().run()}>
+                              Paragraph
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => tiptapEditor?.chain().focus().toggleHeading({ level: 1 }).run()}>
+                              <Heading1 className="h-4 w-4 mr-2" /> Heading 1
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => tiptapEditor?.chain().focus().toggleHeading({ level: 2 }).run()}>
+                              <Heading2 className="h-4 w-4 mr-2" /> Heading 2
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => tiptapEditor?.chain().focus().toggleHeading({ level: 3 }).run()}>
+                              <Heading3 className="h-4 w-4 mr-2" /> Heading 3
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+
+                      {/* Alignment */}
+                      <div className="flex items-center gap-0.5 pr-2 border-r border-slate-300">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive({ textAlign: 'left' }) ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().setTextAlign('left').run()}
+                              data-testid="button-align-left"
+                            >
+                              <AlignLeft className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Align Left</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive({ textAlign: 'center' }) ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().setTextAlign('center').run()}
+                              data-testid="button-align-center"
+                            >
+                              <AlignCenter className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Align Center</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive({ textAlign: 'right' }) ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().setTextAlign('right').run()}
+                              data-testid="button-align-right"
+                            >
+                              <AlignRight className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Align Right</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* Lists */}
+                      <div className="flex items-center gap-0.5 pr-2 border-r border-slate-300">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('bulletList') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleBulletList().run()}
+                              data-testid="button-bullet-list"
+                            >
+                              <List className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Bullet List</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('orderedList') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleOrderedList().run()}
+                              data-testid="button-ordered-list"
+                            >
+                              <ListOrdered className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Numbered List</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('blockquote') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleBlockquote().run()}
+                              data-testid="button-blockquote"
+                            >
+                              <Quote className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Block Quote</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* Insert Elements */}
+                      <div className="flex items-center gap-0.5 pr-2 border-r border-slate-300">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => tiptapEditor?.chain().focus().setHorizontalRule().run()}
+                              data-testid="button-horizontal-rule"
+                            >
+                              <Minus className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Horizontal Rule</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${tiptapEditor?.isActive('codeBlock') ? 'bg-slate-200' : ''}`}
+                              onClick={() => tiptapEditor?.chain().focus().toggleCodeBlock().run()}
+                              data-testid="button-code-block"
+                            >
+                              <Code className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Code Block</TooltipContent>
+                        </Tooltip>
+                      </div>
+
+                      {/* AI Tools */}
+                      <div className="flex items-center gap-1 ml-auto">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className={`h-8 gap-1 ${spellCheckEnabled ? 'text-green-600' : 'text-slate-400'}`}
+                              onClick={() => setSpellCheckEnabled(!spellCheckEnabled)}
+                              data-testid="button-spell-check"
+                            >
+                              <SpellCheck className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Spell Check {spellCheckEnabled ? 'On' : 'Off'}</TooltipContent>
+                        </Tooltip>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 gap-1 text-[#C8A661]"
+                          onClick={() => setShowAIAssistant(true)}
+                          data-testid="button-ai-assistant"
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          AI Assistant
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 gap-1" data-testid="button-ai-model-select">
+                              <Badge 
+                                variant="outline" 
+                                className="h-5 text-xs"
+                                style={{ borderColor: AI_MODELS.find(m => m.id === activeAIModel)?.color }}
+                              >
+                                {AI_MODELS.find(m => m.id === activeAIModel)?.icon}
+                              </Badge>
+                              <ChevronDown className="h-3 w-3" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Select AI Model</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {AI_MODELS.map(model => (
+                              <DropdownMenuItem
+                                key={model.id}
+                                onClick={() => setActiveAIModel(model.id)}
+                                className="flex items-center gap-2"
+                              >
+                                <Badge 
+                                  variant="outline" 
+                                  className="h-5 w-5 text-xs justify-center"
+                                  style={{ borderColor: model.color, color: model.color }}
+                                >
+                                  {model.icon}
+                                </Badge>
+                                <div className="flex-1">
+                                  <div className="font-medium">{model.name}</div>
+                                  <div className="text-xs text-muted-foreground">{model.description}</div>
+                                </div>
+                                {activeAIModel === model.id && <CheckCircle2 className="h-4 w-4 text-green-500" />}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </div>
+
+                    {/* Editor Content */}
                     <div className="p-8">
                       <h1 className="text-3xl font-serif font-bold text-gray-900 mb-8 text-center">
                         {currentChapter.title}
                       </h1>
-                      <ContentEditable
-                        innerRef={editorRef}
-                        html={editorContent}
-                        onChange={handleEditorChange}
-                        className="prose prose-lg max-w-none min-h-[600px] focus:outline-none text-gray-800 leading-relaxed"
-                        style={{ fontFamily: "Georgia, serif" }}
-                        data-testid="editor-content"
-                      />
+                      {tiptapEditor && (
+                        <EditorContent 
+                          editor={tiptapEditor} 
+                          className="min-h-[600px]"
+                          data-testid="editor-content"
+                        />
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -2914,6 +3558,395 @@ export default function BookStudio() {
                 Send Invite
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI Writing Assistant Dialog */}
+      <Dialog open={showAIAssistant} onOpenChange={setShowAIAssistant}>
+        <DialogContent className="max-w-4xl h-[80vh] bg-slate-900 text-white border-slate-700 flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-[#C8A661]" />
+              AI Writing Assistant
+              <Badge 
+                variant="outline" 
+                className="ml-2 text-xs"
+                style={{ borderColor: AI_MODELS.find(m => m.id === activeAIModel)?.color }}
+              >
+                {AI_MODELS.find(m => m.id === activeAIModel)?.name}
+              </Badge>
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Your intelligent co-author with memory of your book's context
+            </DialogDescription>
+          </DialogHeader>
+          
+          {/* Mode Selector */}
+          <div className="flex gap-2 pb-2 border-b border-slate-700">
+            {[
+              { id: "chat", label: "Chat", icon: MessageCircle, desc: "Conversational writing help" },
+              { id: "generate", label: "Generate", icon: Wand2, desc: "Create new content" },
+              { id: "analyze", label: "Analyze", icon: Search, desc: "Review and improve" },
+              { id: "polish", label: "Polish", icon: WandSparkles, desc: "Perfect your prose" }
+            ].map(mode => (
+              <Button
+                key={mode.id}
+                variant={aiAssistantMode === mode.id ? "default" : "outline"}
+                size="sm"
+                className={aiAssistantMode === mode.id ? "bg-[#C8A661] text-white" : "border-slate-600"}
+                onClick={() => setAIAssistantMode(mode.id as typeof aiAssistantMode)}
+                data-testid={`button-ai-mode-${mode.id}`}
+              >
+                <mode.icon className="h-4 w-4 mr-1" />
+                {mode.label}
+              </Button>
+            ))}
+          </div>
+
+          {/* Chat Messages Area */}
+          <ScrollArea className="flex-1 pr-4">
+            <div className="space-y-4 py-4">
+              {aiChat.length === 0 ? (
+                <div className="text-center text-slate-500 py-8">
+                  <Bot className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p className="text-lg">How can I help with your writing today?</p>
+                  <p className="text-sm mt-2">I have context about "{project.title || 'your book'}" and can help with:</p>
+                  <div className="flex flex-wrap gap-2 justify-center mt-4">
+                    {[
+                      "Expand this section",
+                      "Improve flow",
+                      "Add more detail",
+                      "Simplify language",
+                      "Generate chapter outline",
+                      "Check consistency"
+                    ].map(suggestion => (
+                      <Button
+                        key={suggestion}
+                        variant="outline"
+                        size="sm"
+                        className="border-slate-600 text-slate-300"
+                        onClick={() => setAiInput(suggestion)}
+                      >
+                        {suggestion}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                aiChat.map((msg, idx) => (
+                  <div 
+                    key={idx} 
+                    className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    {msg.role === 'assistant' && (
+                      <div 
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                        style={{ backgroundColor: AI_MODELS.find(m => m.id === activeAIModel)?.color }}
+                      >
+                        {AI_MODELS.find(m => m.id === activeAIModel)?.icon}
+                      </div>
+                    )}
+                    <div 
+                      className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                        msg.role === 'user' 
+                          ? 'bg-[#C8A661] text-white' 
+                          : 'bg-slate-800 text-slate-100'
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      <p className="text-[10px] opacity-60 mt-1">
+                        {new Date(msg.timestamp).toLocaleTimeString()}
+                      </p>
+                    </div>
+                    {msg.role === 'user' && (
+                      <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center text-xs font-bold shrink-0">
+                        You
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+              {aiIsThinking && (
+                <div className="flex gap-3">
+                  <div 
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold"
+                    style={{ backgroundColor: AI_MODELS.find(m => m.id === activeAIModel)?.color }}
+                  >
+                    {AI_MODELS.find(m => m.id === activeAIModel)?.icon}
+                  </div>
+                  <div className="bg-slate-800 rounded-lg px-4 py-2 flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span className="text-slate-400">Thinking...</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+
+          {/* Context Info */}
+          <div className="bg-slate-800/50 rounded-lg p-2 text-xs text-slate-400 flex items-center gap-4">
+            <div className="flex items-center gap-1">
+              <BookOpen className="w-3 h-3" />
+              <span>{project.title || "Untitled"}</span>
+            </div>
+            {currentChapter && (
+              <div className="flex items-center gap-1">
+                <FileText className="w-3 h-3" />
+                <span>{currentChapter.title}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-1">
+              <History className="w-3 h-3" />
+              <span>{aiChat.length} messages in memory</span>
+            </div>
+          </div>
+
+          {/* Input Area */}
+          <div className="flex gap-2 pt-2">
+            <Textarea
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              placeholder={
+                aiAssistantMode === 'chat' ? "Ask me anything about your writing..." :
+                aiAssistantMode === 'generate' ? "Describe what content to generate..." :
+                aiAssistantMode === 'analyze' ? "Paste text to analyze or ask for review..." :
+                "Paste text to polish and improve..."
+              }
+              className="flex-1 bg-slate-800 border-slate-600 text-white resize-none"
+              rows={2}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  if (aiInput.trim()) {
+                    const userMessage: AIMessage = {
+                      role: 'user',
+                      content: aiInput,
+                      timestamp: new Date().toISOString()
+                    };
+                    setAiChat(prev => [...prev, userMessage]);
+                    setAiInput('');
+                    setAIIsThinking(true);
+                    
+                    // Simulate AI response (will be replaced with real API call)
+                    setTimeout(() => {
+                      const aiResponse: AIMessage = {
+                        role: 'assistant',
+                        content: `I understand you're working on "${project.title || 'your book'}". ${
+                          aiAssistantMode === 'generate' ? "Here's generated content based on your request:\n\n[Generated content would appear here]" :
+                          aiAssistantMode === 'analyze' ? "Here's my analysis:\n\n[Analysis would appear here]" :
+                          aiAssistantMode === 'polish' ? "Here's the polished version:\n\n[Polished content would appear here]" :
+                          "How can I help you further with this?"
+                        }`,
+                        timestamp: new Date().toISOString()
+                      };
+                      setAiChat(prev => [...prev, aiResponse]);
+                      setAIIsThinking(false);
+                    }, 1500);
+                  }
+                }
+              }}
+              data-testid="input-ai-chat"
+            />
+            <div className="flex flex-col gap-1">
+              <Button 
+                className="bg-[#C8A661] hover:bg-[#b89551]"
+                disabled={!aiInput.trim() || aiIsThinking}
+                onClick={() => {
+                  if (aiInput.trim()) {
+                    const userMessage: AIMessage = {
+                      role: 'user',
+                      content: aiInput,
+                      timestamp: new Date().toISOString()
+                    };
+                    setAiChat(prev => [...prev, userMessage]);
+                    setAiInput('');
+                    setAIIsThinking(true);
+                    
+                    setTimeout(() => {
+                      const aiResponse: AIMessage = {
+                        role: 'assistant',
+                        content: `Working on "${project.title || 'your book'}"...`,
+                        timestamp: new Date().toISOString()
+                      };
+                      setAiChat(prev => [...prev, aiResponse]);
+                      setAIIsThinking(false);
+                    }, 1500);
+                  }
+                }}
+                data-testid="button-send-ai"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+              {currentChapter && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="icon"
+                      className="border-slate-600"
+                      onClick={() => {
+                        const text = tiptapEditor?.getText() || '';
+                        setAiInput(`Please analyze and improve this text:\n\n${text.substring(0, 500)}...`);
+                      }}
+                    >
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Insert current chapter text</TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Manuscript Upload Dialog */}
+      <Dialog open={showManuscriptUpload} onOpenChange={setShowManuscriptUpload}>
+        <DialogContent className="max-w-2xl bg-slate-900 text-white border-slate-700">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileUp className="w-5 h-5 text-[#C8A661]" />
+              Import Manuscript
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Upload your existing manuscript for AI analysis and import
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Upload Zone */}
+            <div 
+              className="border-2 border-dashed border-slate-600 rounded-lg p-8 text-center cursor-pointer hover:border-[#C8A661] transition-colors"
+              onClick={() => manuscriptInputRef.current?.click()}
+            >
+              <input
+                ref={manuscriptInputRef}
+                type="file"
+                accept=".docx,.md,.txt,.pdf"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setIsAnalyzingManuscript(true);
+                    toast({ title: "Analyzing manuscript...", description: file.name });
+                    
+                    // Simulate analysis (will be replaced with real API)
+                    setTimeout(() => {
+                      setManuscriptAnalysis({
+                        wordCount: 45000,
+                        chapterCount: 12,
+                        estimatedReadTime: "3-4 hours",
+                        suggestedGenre: "Business & Finance",
+                        keyThemes: ["Entrepreneurship", "Investment", "Due Diligence"],
+                        writingStyleAnalysis: "Clear, professional tone with industry expertise. Good use of examples and actionable advice.",
+                        improvementSuggestions: [
+                          "Consider adding more visual diagrams",
+                          "Some chapters could benefit from case studies",
+                          "Strengthen the conclusion with key takeaways"
+                        ],
+                        chapters: [
+                          { title: "Introduction", content: "Sample content...", wordCount: 2500 },
+                          { title: "Chapter 1: Getting Started", content: "Sample...", wordCount: 4000 }
+                        ]
+                      });
+                      setIsAnalyzingManuscript(false);
+                    }, 3000);
+                  }
+                }}
+                data-testid="input-manuscript-upload"
+              />
+              <Upload className="w-12 h-12 mx-auto mb-4 text-slate-400" />
+              <p className="text-lg text-white">Drop your manuscript here</p>
+              <p className="text-sm text-slate-400 mt-2">Supports DOCX, Markdown, TXT, and PDF</p>
+            </div>
+
+            {/* Analysis Results */}
+            {isAnalyzingManuscript && (
+              <div className="bg-slate-800/50 rounded-lg p-4 flex items-center gap-4">
+                <Loader2 className="w-6 h-6 animate-spin text-[#C8A661]" />
+                <div>
+                  <p className="font-medium">Analyzing your manuscript...</p>
+                  <p className="text-sm text-slate-400">This may take a moment for larger files</p>
+                </div>
+              </div>
+            )}
+
+            {manuscriptAnalysis && !isAnalyzingManuscript && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-2xl font-bold text-[#C8A661]">{manuscriptAnalysis.wordCount.toLocaleString()}</p>
+                    <p className="text-xs text-slate-400">Words</p>
+                  </div>
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-2xl font-bold text-[#C8A661]">{manuscriptAnalysis.chapterCount}</p>
+                    <p className="text-xs text-slate-400">Chapters</p>
+                  </div>
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-2xl font-bold text-[#C8A661]">{manuscriptAnalysis.estimatedReadTime}</p>
+                    <p className="text-xs text-slate-400">Read Time</p>
+                  </div>
+                </div>
+
+                <div className="bg-slate-800/50 rounded-lg p-4">
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <BookCheck className="w-4 h-4 text-green-400" />
+                    AI Analysis
+                  </h4>
+                  <p className="text-sm text-slate-300 mb-3">{manuscriptAnalysis.writingStyleAnalysis}</p>
+                  
+                  <h5 className="text-sm font-medium mb-1 text-slate-400">Improvement Suggestions:</h5>
+                  <ul className="text-sm space-y-1">
+                    {manuscriptAnalysis.improvementSuggestions.map((suggestion, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-slate-300">
+                        <Lightbulb className="w-3 h-3 mt-1 text-amber-400 shrink-0" />
+                        {suggestion}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    className="flex-1 border-slate-600"
+                    onClick={() => {
+                      setManuscriptAnalysis(null);
+                    }}
+                  >
+                    Upload Different File
+                  </Button>
+                  <Button 
+                    className="flex-1 bg-[#C8A661] hover:bg-[#b89551]"
+                    onClick={() => {
+                      if (manuscriptAnalysis) {
+                        // Import chapters into project
+                        const newChapters = manuscriptAnalysis.chapters.map((ch, idx) => ({
+                          id: crypto.randomUUID(),
+                          title: ch.title,
+                          content: ch.content,
+                          wordCount: ch.wordCount,
+                          status: "draft" as const,
+                          images: []
+                        }));
+                        setProject(prev => ({
+                          ...prev,
+                          chapters: [...prev.chapters, ...newChapters],
+                          wordCount: prev.wordCount + manuscriptAnalysis.wordCount
+                        }));
+                        toast({ title: "Manuscript imported!", description: `${newChapters.length} chapters added` });
+                        setShowManuscriptUpload(false);
+                        setManuscriptAnalysis(null);
+                      }
+                    }}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Import to Project
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
