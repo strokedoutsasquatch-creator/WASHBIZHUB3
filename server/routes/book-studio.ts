@@ -1426,6 +1426,104 @@ IMPORTANT: Return ONLY valid JSON, no markdown formatting.`;
   }
 });
 
+// Generate Full Book Structure with chapters, appendices, index, and TOC
+router.post("/generate-full-structure", async (req, res) => {
+  try {
+    const { title, description, genre, targetAudience, chapterCount, includeAppendix, includeIndex, aiModel } = req.body;
+
+    const prompt = `You are a professional book author creating a comprehensive book structure.
+
+Book Title: ${title}
+Description: ${description}
+Genre: ${genre}
+Target Audience: ${targetAudience || "General readers"}
+Number of Main Chapters: ${chapterCount || 12}
+Include Appendix: ${includeAppendix ? "Yes" : "No"}
+Include Index: ${includeIndex ? "Yes" : "No"}
+
+Create a COMPLETE professional book structure with:
+1. An Introduction chapter
+2. ${chapterCount || 12} main chapters with compelling titles
+3. A Conclusion chapter
+${includeAppendix ? "4. 2-3 Appendices with practical reference material" : ""}
+${includeIndex ? "5. An Index section" : ""}
+
+For each section provide:
+- A clear title
+- A 2-3 sentence description
+- The type: "intro", "standard", "conclusion", "appendix", or "index"
+- 3-5 key points for main chapters
+
+Format your response as JSON:
+{
+  "chapters": [
+    {
+      "title": "Introduction: Why This Book Matters",
+      "description": "Sets the stage for the reader journey",
+      "type": "intro",
+      "keyPoints": ["Point 1", "Point 2"]
+    },
+    {
+      "title": "Chapter 1: Starting Your Journey",
+      "description": "The first step in the process",
+      "type": "standard",
+      "keyPoints": ["Point 1", "Point 2", "Point 3"]
+    }
+  ],
+  "tableOfContents": [
+    { "title": "Introduction", "pageNumber": 1, "type": "intro" },
+    { "title": "Chapter 1: Starting Your Journey", "pageNumber": 5, "type": "standard" }
+  ]
+}
+
+IMPORTANT: Return ONLY valid JSON, no markdown formatting.`;
+
+    const result = await callAI(aiModel || "gemini", prompt);
+    
+    let parsed;
+    try {
+      const jsonMatch = result.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        parsed = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error("No JSON found");
+      }
+    } catch (e) {
+      // Fallback structure
+      parsed = { 
+        chapters: [
+          { title: "Introduction", description: "Introduction to the book", type: "intro", keyPoints: [] },
+          ...Array.from({ length: chapterCount || 10 }, (_, i) => ({
+            title: `Chapter ${i + 1}`,
+            description: `Main content chapter ${i + 1}`,
+            type: "standard",
+            keyPoints: []
+          })),
+          { title: "Conclusion", description: "Wrapping up the book", type: "conclusion", keyPoints: [] },
+          ...(includeAppendix ? [
+            { title: "Appendix A: Resources", description: "Additional resources", type: "appendix", keyPoints: [] },
+            { title: "Appendix B: Templates", description: "Ready-to-use templates", type: "appendix", keyPoints: [] }
+          ] : []),
+          ...(includeIndex ? [{ title: "Index", description: "Alphabetical index", type: "index", keyPoints: [] }] : [])
+        ],
+        tableOfContents: []
+      };
+      
+      // Generate TOC from chapters
+      parsed.tableOfContents = parsed.chapters.map((ch: any, i: number) => ({
+        title: ch.title,
+        pageNumber: i * 20 + 1,
+        type: ch.type
+      }));
+    }
+
+    res.json(parsed);
+  } catch (error: any) {
+    console.error("Full structure generation error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 router.post("/generate-chapter", async (req, res) => {
   try {
     const { 

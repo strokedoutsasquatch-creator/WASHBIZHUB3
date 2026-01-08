@@ -847,6 +847,70 @@ export default function BookStudio() {
     }
   });
 
+  // Generate Full Book Structure with chapters, appendices, TOC
+  const generateFullBookMutation = useMutation({
+    mutationFn: async () => {
+      const optimalModel = getOptimalModel("generate");
+      const res = await apiRequest("POST", "/api/book-studio/generate-full-structure", {
+        title: project.title,
+        description: project.description,
+        genre: project.genre,
+        targetAudience: project.targetAudience,
+        chapterCount: 12,
+        includeAppendix: true,
+        includeIndex: true,
+        aiModel: optimalModel
+      });
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data.chapters) {
+        // Create chapter entries with types (intro, standard, conclusion, appendix)
+        const chaptersWithTypes = data.chapters.map((ch: any, i: number) => ({
+          id: crypto.randomUUID(),
+          title: ch.title || `Chapter ${i + 1}`,
+          content: ch.description || ch.content || "",
+          wordCount: 0,
+          status: "draft" as const,
+          images: [],
+          type: ch.type || "standard" // intro, standard, conclusion, appendix, index
+        }));
+        
+        setProject(prev => ({
+          ...prev,
+          chapters: chaptersWithTypes,
+          tableOfContents: data.tableOfContents || chaptersWithTypes.map((ch: any, i: number) => ({
+            title: ch.title,
+            pageNumber: i + 1,
+            type: ch.type
+          })),
+          status: "writing"
+        }));
+        toast({ 
+          title: "Full Book Structure Generated", 
+          description: `Created ${chaptersWithTypes.length} sections with TOC` 
+        });
+      }
+    },
+    onError: (err: any) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  });
+
+  // Auto-generate TOC from existing chapters
+  const generateTableOfContents = useCallback(() => {
+    const toc = project.chapters.map((ch, i) => ({
+      title: ch.title,
+      chapterNumber: i + 1,
+      wordCount: ch.wordCount,
+      status: ch.status,
+      type: (ch as any).type || "standard"
+    }));
+    setProject(prev => ({ ...prev, tableOfContents: toc }));
+    toast({ title: "Table of Contents Updated", description: `${toc.length} entries` });
+    return toc;
+  }, [project.chapters]);
+
   const generateChapterMutation = useMutation({
     mutationFn: async () => {
       if (!currentChapter) throw new Error("No chapter selected");
@@ -1473,19 +1537,80 @@ export default function BookStudio() {
                       data-testid="input-audience"
                     />
                   </div>
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1 bg-[#C8A661] hover:bg-[#b89551]"
+                      onClick={() => generateOutlineMutation.mutate()}
+                      disabled={generateOutlineMutation.isPending || !project.title || !project.description}
+                      data-testid="button-generate-outline"
+                    >
+                      {generateOutlineMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <Wand2 className="w-4 h-4 mr-2" />
+                      )}
+                      Outline
+                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="border-slate-600"
+                          onClick={generateTableOfContents}
+                          disabled={project.chapters.length === 0}
+                          data-testid="button-update-toc"
+                        >
+                          <BookMarked className="w-4 h-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Update Table of Contents</TooltipContent>
+                    </Tooltip>
+                  </div>
                   <Button
-                    className="w-full bg-[#C8A661] hover:bg-[#b89551]"
-                    onClick={() => generateOutlineMutation.mutate()}
-                    disabled={generateOutlineMutation.isPending || !project.title || !project.description}
-                    data-testid="button-generate-outline"
+                    variant="outline"
+                    className="w-full border-indigo-500/50 text-indigo-400 hover:bg-indigo-500/10"
+                    onClick={() => generateFullBookMutation.mutate()}
+                    disabled={generateFullBookMutation.isPending || !project.title || !project.description}
+                    data-testid="button-generate-full-structure"
                   >
-                    {generateOutlineMutation.isPending ? (
+                    {generateFullBookMutation.isPending ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
-                      <Wand2 className="w-4 h-4 mr-2" />
+                      <BookOpen className="w-4 h-4 mr-2" />
                     )}
-                    Generate Outline
+                    Full Book Structure
                   </Button>
+                  
+                  {/* Show TOC if generated */}
+                  {project.tableOfContents && project.tableOfContents.length > 0 && (
+                    <div className="mt-4 p-2 bg-slate-800/50 rounded-lg border border-slate-700">
+                      <div className="flex items-center gap-2 mb-2">
+                        <BookMarked className="w-4 h-4 text-[#C8A661]" />
+                        <span className="text-xs text-slate-400 font-medium">Table of Contents</span>
+                      </div>
+                      <div className="space-y-1 text-xs">
+                        {project.tableOfContents.map((entry: any, i: number) => (
+                          <div 
+                            key={i} 
+                            className="flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer"
+                            onClick={() => {
+                              const chapterIndex = project.chapters.findIndex(ch => ch.title === entry.title);
+                              if (chapterIndex !== -1) selectChapter(chapterIndex);
+                            }}
+                          >
+                            <span className="text-slate-500 w-6">{i + 1}.</span>
+                            <span className="flex-1 truncate">{entry.title}</span>
+                            {entry.type && entry.type !== "standard" && (
+                              <Badge variant="outline" className="text-[10px] h-4 px-1">
+                                {entry.type}
+                              </Badge>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </TabsContent>
 
