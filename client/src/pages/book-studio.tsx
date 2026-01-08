@@ -594,6 +594,14 @@ export default function BookStudio() {
   const [aiAssistantMode, setAIAssistantMode] = useState<"chat" | "generate" | "analyze" | "polish">("chat");
   const [aiIsThinking, setAIIsThinking] = useState(false);
   
+  // Workspace Mode: manual (typing only), ai-assisted (AI sidebar open), hybrid (inline AI suggestions)
+  const [workspaceMode, setWorkspaceMode] = useState<"manual" | "ai-assisted" | "hybrid">("hybrid");
+  
+  // AI Image Generation State
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [imagePrompt, setImagePrompt] = useState("");
+  const [showImageDialog, setShowImageDialog] = useState(false);
+  
   // Manuscript Upload & Analysis
   const [showManuscriptUpload, setShowManuscriptUpload] = useState(false);
   const [manuscriptAnalysis, setManuscriptAnalysis] = useState<ManuscriptAnalysis | null>(null);
