@@ -2795,6 +2795,61 @@ export default function BookStudio() {
                         </Tooltip>
                       </div>
 
+                      {/* Workspace Mode Indicator */}
+                      <div className="flex items-center gap-1 pr-2 border-r border-slate-300">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-8 gap-1"
+                              data-testid="button-workspace-mode"
+                            >
+                              <Badge 
+                                variant="outline"
+                                className={`text-xs ${
+                                  workspaceMode === 'manual' ? 'border-blue-500 text-blue-600' :
+                                  workspaceMode === 'ai-assisted' ? 'border-purple-500 text-purple-600' :
+                                  'border-[#C8A661] text-[#C8A661]'
+                                }`}
+                              >
+                                {workspaceMode === 'manual' ? 'Manual' : 
+                                 workspaceMode === 'ai-assisted' ? 'AI Mode' : 'Hybrid'}
+                              </Badge>
+                              <ChevronDown className="h-3 w-3" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start">
+                            <DropdownMenuLabel>Workspace Mode</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => { setWorkspaceMode('manual'); setShowAIAssistant(false); }}>
+                              <Pencil className="h-4 w-4 mr-2 text-blue-500" />
+                              <div>
+                                <div className="font-medium">Manual</div>
+                                <div className="text-xs text-muted-foreground">Pure writing, no AI suggestions</div>
+                              </div>
+                              {workspaceMode === 'manual' && <CheckCircle2 className="h-4 w-4 ml-2 text-green-500" />}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => { setWorkspaceMode('ai-assisted'); setShowAIAssistant(true); }}>
+                              <Bot className="h-4 w-4 mr-2 text-purple-500" />
+                              <div>
+                                <div className="font-medium">AI-Assisted</div>
+                                <div className="text-xs text-muted-foreground">AI sidebar for help on demand</div>
+                              </div>
+                              {workspaceMode === 'ai-assisted' && <CheckCircle2 className="h-4 w-4 ml-2 text-green-500" />}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setWorkspaceMode('hybrid')}>
+                              <Zap className="h-4 w-4 mr-2 text-[#C8A661]" />
+                              <div>
+                                <div className="font-medium">Hybrid</div>
+                                <div className="text-xs text-muted-foreground">Type + AI suggestions inline</div>
+                              </div>
+                              {workspaceMode === 'hybrid' && <CheckCircle2 className="h-4 w-4 ml-2 text-green-500" />}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+
                       {/* AI Tools */}
                       <div className="flex items-center gap-1 ml-auto">
                         <Tooltip>
@@ -2810,6 +2865,21 @@ export default function BookStudio() {
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>Spell Check {spellCheckEnabled ? 'On' : 'Off'}</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 gap-1 text-indigo-500"
+                              onClick={() => setShowImageDialog(true)}
+                              disabled={isGeneratingImage}
+                              data-testid="button-generate-image"
+                            >
+                              {isGeneratingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Generate AI Image</TooltipContent>
                         </Tooltip>
                         <Button
                           variant="ghost"
@@ -3910,6 +3980,97 @@ export default function BookStudio() {
               >
                 <Send className="w-4 h-4 mr-2" />
                 Send Invite
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI Image Generation Dialog */}
+      <Dialog open={showImageDialog} onOpenChange={setShowImageDialog}>
+        <DialogContent className="max-w-md bg-slate-900 text-white border-slate-700">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ImageIcon className="w-5 h-5 text-indigo-400" />
+              Generate AI Illustration
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Create an AI-generated image for your chapter
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-slate-400 text-xs">Image Description</Label>
+              <Textarea
+                value={imagePrompt}
+                onChange={(e) => setImagePrompt(e.target.value)}
+                placeholder="Describe the image you want to generate... (e.g., 'A cozy laundromat interior with vintage machines and warm lighting')"
+                className="mt-1 bg-slate-800 border-slate-600 text-white min-h-[100px]"
+                data-testid="input-image-prompt"
+              />
+            </div>
+            <div className="text-xs text-slate-500">
+              Uses DALL-E 3 for high-quality professional illustrations. The image will be inserted at your cursor position.
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1 border-slate-600"
+                onClick={() => setShowImageDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700"
+                onClick={async () => {
+                  if (!imagePrompt.trim()) {
+                    toast({ title: "Please enter an image description", variant: "destructive" });
+                    return;
+                  }
+                  setIsGeneratingImage(true);
+                  try {
+                    const chapterTitle = currentChapter?.title || project.title;
+                    const res = await fetch('/api/book-studio/generate/chapter-illustration', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({
+                        chapterTitle,
+                        chapterContent: editorContent.replace(/<[^>]*>/g, ' ').slice(0, 500),
+                        bookGenre: project.genre,
+                        artStyle: project.artStyle || 'professional',
+                        customPrompt: imagePrompt
+                      })
+                    });
+                    const data = await res.json();
+                    if (data.imageUrl && tiptapEditor) {
+                      tiptapEditor.chain().focus().setImage({ src: data.imageUrl, alt: imagePrompt }).run();
+                      toast({ title: "Image Generated", description: "Illustration inserted into your chapter" });
+                      setShowImageDialog(false);
+                      setImagePrompt("");
+                    } else {
+                      toast({ title: "Generation Failed", description: data.error || "Could not generate image", variant: "destructive" });
+                    }
+                  } catch (err: any) {
+                    toast({ title: "Error", description: err.message || "Failed to generate image", variant: "destructive" });
+                  } finally {
+                    setIsGeneratingImage(false);
+                  }
+                }}
+                disabled={isGeneratingImage || !imagePrompt.trim()}
+                data-testid="button-generate-image-confirm"
+              >
+                {isGeneratingImage ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    Generate Image
+                  </>
+                )}
               </Button>
             </div>
           </div>
