@@ -593,6 +593,84 @@ export function BlogSEOEditor({
     }
   });
 
+  // Image Upload Mutations
+  const uploadFeaturedImageMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+      const response = await fetch('/api/blog/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.url) {
+        setFormData(prev => ({ ...prev, featuredImage: data.url }));
+        toast({ title: "Image Uploaded!", description: "Featured image uploaded successfully." });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: "Upload Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const uploadContentImageMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formDataUpload = new FormData();
+      formDataUpload.append('file', file);
+      const response = await fetch('/api/blog/upload-image', {
+        method: 'POST',
+        body: formDataUpload,
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.url) {
+        const imageHtml = `\n\n<figure class="my-6">\n  <img src="${data.url}" alt="[Add descriptive alt text]" class="w-full rounded-lg shadow-md" loading="lazy" />\n  <figcaption class="text-center text-sm text-muted-foreground mt-2">Image caption here</figcaption>\n</figure>\n\n`;
+        setFormData(prev => ({ ...prev, content: prev.content + imageHtml }));
+        toast({ title: "Image Added to Content!", description: "Don't forget to update the alt text and caption." });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: "Upload Failed", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const handleFeaturedImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) {
+        toast({ title: "File Too Large", description: "Maximum file size is 10MB.", variant: "destructive" });
+        return;
+      }
+      uploadFeaturedImageMutation.mutate(file);
+    }
+    e.target.value = '';
+  };
+
+  const handleContentImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) {
+        toast({ title: "File Too Large", description: "Maximum file size is 10MB.", variant: "destructive" });
+        return;
+      }
+      uploadContentImageMutation.mutate(file);
+    }
+    e.target.value = '';
+  };
+
   const handleGenerateBlog = () => {
     if (!formData.focusKeyphrase && !formData.title) {
       toast({ title: "Topic Required", description: "Enter a title or focus keyphrase first.", variant: "destructive" });
@@ -1031,15 +1109,47 @@ function ContentTab({
             id="content"
             value={formData.content}
             onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-            placeholder="Write your blog post content here. Supports Markdown formatting..."
+            placeholder="Write your blog post content here. Supports HTML formatting..."
             rows={16}
             className="font-mono text-sm"
             required
             data-testid="input-content"
           />
-          <p className="text-xs text-muted-foreground">
-            Tip: Aim for 1,500+ words for better SEO performance. Use headers (##) to structure your content.
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">
+              Tip: Aim for 1,500+ words for better SEO performance. Use headers to structure your content.
+            </p>
+            <div className="flex gap-2">
+              <label htmlFor="content-image-upload">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('content-image-upload')?.click();
+                  }}
+                  disabled={uploadContentImageMutation.isPending}
+                  data-testid="button-insert-image"
+                >
+                  {uploadContentImageMutation.isPending ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <ImageIcon className="h-3 w-3" />
+                  )}
+                  Insert Image
+                </Button>
+                <input
+                  id="content-image-upload"
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                  className="hidden"
+                  onChange={handleContentImageUpload}
+                  data-testid="input-content-image-upload"
+                />
+              </label>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1073,15 +1183,53 @@ function ContentTab({
                 </Button>
               </div>
             ) : (
-              <div className="aspect-video rounded-lg border-2 border-dashed flex items-center justify-center bg-muted/50">
+              <label 
+                htmlFor="featured-image-upload" 
+                className="aspect-video rounded-lg border-2 border-dashed flex items-center justify-center bg-muted/50 cursor-pointer hover:bg-muted/70 transition-colors"
+              >
                 <div className="text-center">
-                  <ImageIcon className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-sm text-muted-foreground">No image selected</p>
+                  {uploadFeaturedImageMutation.isPending ? (
+                    <>
+                      <Loader2 className="h-8 w-8 mx-auto text-muted-foreground mb-2 animate-spin" />
+                      <p className="text-sm text-muted-foreground">Uploading...</p>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                      <p className="text-sm font-medium text-muted-foreground">Click to upload image</p>
+                      <p className="text-xs text-muted-foreground mt-1">JPG, PNG, GIF, WebP (max 10MB)</p>
+                    </>
+                  )}
                 </div>
-              </div>
+                <input
+                  id="featured-image-upload"
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                  className="hidden"
+                  onChange={handleFeaturedImageUpload}
+                  data-testid="input-featured-image-upload"
+                />
+              </label>
             )}
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => document.getElementById('featured-image-upload')?.click()}
+                disabled={uploadFeaturedImageMutation.isPending}
+                data-testid="button-upload-featured-image"
+              >
+                {uploadFeaturedImageMutation.isPending ? (
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                ) : (
+                  <Upload className="h-3 w-3 mr-1" />
+                )}
+                Upload from Device
+              </Button>
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="featuredImage" className="text-sm">Image URL</Label>
+              <Label htmlFor="featuredImage" className="text-sm">Or paste Image URL</Label>
               <Input
                 id="featuredImage"
                 type="url"
