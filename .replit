@@ -150,6 +150,9 @@ STRIPE_PRODUCT_DIRECTORY_BOOST = "prod_TiCgql6GtoexY3"
 STRIPE_PRODUCT_DIRECTORY_SPOTLIGHT = "prod_TiCgwiCZ67ClNV"
 STRIPE_PRODUCT_DIRECTORY_PRO = "prod_TiCg8xPE9G21qp"
 NODE_OPTIONS = "--max-old-space-size=8192"
+VITE_BUILD_SOURCEMAP = "false"
+GENERATE_SOURCEMAP = "false"
+VITE_CJS_IGNORE_WARNING = "true"
 
 [userenv.production]
 APP_URL = "https://washbizhub.com"
