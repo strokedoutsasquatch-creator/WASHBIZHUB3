@@ -7,8 +7,9 @@ import { z } from "zod";
 import multer from "multer";
 import { randomUUID } from "crypto";
 import { db } from "../db";
-import { bookProjects, bookPages, larrysContentItems, contentPurchases } from "@shared/schema";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { bookProjects, bookPages, larrysContentItems, contentPurchases, bookCollaborators, bookActivities, users } from "@shared/schema";
+import { eq, desc, and, sql, or } from "drizzle-orm";
+import { Resend } from "resend";
 import { ObjectStorageService, parseObjectPath, objectStorageClient } from "../objectStorage";
 import * as mammoth from "mammoth";
 import * as pdfParse from "pdf-parse";
@@ -222,6 +223,250 @@ router.delete("/projects/:id", async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error("[BookStudio] Error deleting project:", error);
     res.status(500).json({ error: "Failed to delete project" });
+  }
+});
+
+// ============================================================================
+// BOOK COLLABORATION - Invite and manage collaborators
+// ============================================================================
+
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+
+// Get collaborators for a project
+router.get("/projects/:projectId/collaborators", async (req: Request, res: Response) => {
+  try {
+    const { projectId } = req.params;
+    const user = (req as any).user;
+    
+    if (!user?.id && !isOwner(user?.email)) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    // Verify project access
+    const [project] = await db.select().from(bookProjects).where(eq(bookProjects.id, projectId));
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    
+    // Check if user has access (owner or collaborator)
+    const isProjectOwner = isOwner(user?.email) || project.userId === user?.id;
+    const [isCollab] = await db.select().from(bookCollaborators)
+      .where(and(eq(bookCollaborators.projectId, projectId), eq(bookCollaborators.email, user?.email?.toLowerCase())));
+    
+    if (!isProjectOwner && !isCollab) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+    
+    const collaborators = await db.select().from(bookCollaborators)
+      .where(eq(bookCollaborators.projectId, projectId))
+      .orderBy(desc(bookCollaborators.createdAt));
+    
+    res.json(collaborators);
+  } catch (error: any) {
+    console.error("[BookStudio] Error fetching collaborators:", error);
+    res.status(500).json({ error: "Failed to fetch collaborators" });
+  }
+});
+
+// Invite a collaborator
+router.post("/projects/:projectId/collaborators", async (req: Request, res: Response) => {
+  try {
+    const { projectId } = req.params;
+    const { email, name, role, canEdit, canComment, canExport } = req.body;
+    const user = (req as any).user;
+    
+    if (!user?.id && !isOwner(user?.email)) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    if (!email) {
+      return res.status(400).json({ error: "Email is required" });
+    }
+    
+    // Verify project ownership
+    const [project] = await db.select().from(bookProjects).where(eq(bookProjects.id, projectId));
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    
+    if (!isOwner(user?.email) && project.userId !== user?.id) {
+      return res.status(403).json({ error: "Only the project owner can invite collaborators" });
+    }
+    
+    // Check if already invited
+    const [existing] = await db.select().from(bookCollaborators)
+      .where(and(eq(bookCollaborators.projectId, projectId), eq(bookCollaborators.email, email.toLowerCase())));
+    
+    if (existing) {
+      return res.status(400).json({ error: "This person is already a collaborator" });
+    }
+    
+    // Generate avatar color
+    const colors = ["#C8A661", "#4A90D9", "#50C878", "#FF6B6B", "#9B59B6", "#E67E22"];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    
+    // Create collaborator
+    const [collaborator] = await db.insert(bookCollaborators).values({
+      projectId,
+      email: email.toLowerCase(),
+      name: name || email.split("@")[0],
+      role: role || "editor",
+      color: randomColor,
+      canEdit: canEdit !== false,
+      canComment: canComment !== false,
+      canExport: canExport || false,
+      status: "invited",
+    }).returning();
+    
+    // Log activity
+    await db.insert(bookActivities).values({
+      projectId,
+      userId: user?.id,
+      action: "invited",
+      target: email,
+      details: `Invited ${name || email} as ${role || "editor"}`,
+    });
+    
+    // Send email invitation
+    if (resend) {
+      try {
+        const appUrl = process.env.REPLIT_DEV_DOMAIN 
+          ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+          : "https://washbizhub.com";
+        
+        await resend.emails.send({
+          from: "WashBizHub Book Studio <noreply@washbizhub.com>",
+          to: email,
+          subject: `You've been invited to collaborate on "${project.title}"`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <h2 style="color: #1a365d;">You've Been Invited to Collaborate!</h2>
+              <p>${user?.firstName || "Someone"} has invited you to collaborate on <strong>"${project.title}"</strong> on WashBizHub Book Studio.</p>
+              <p>Your role: <strong>${role || "Editor"}</strong></p>
+              <p style="margin: 20px 0;">
+                <a href="${appUrl}/book-studio" 
+                   style="background: #C8A661; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+                  Open Book Studio
+                </a>
+              </p>
+              <p style="color: #666; font-size: 14px;">
+                Sign in with ${email} to access the book and start collaborating.
+              </p>
+            </div>
+          `,
+        });
+      } catch (emailError) {
+        console.error("[BookStudio] Error sending invite email:", emailError);
+      }
+    }
+    
+    res.json(collaborator);
+  } catch (error: any) {
+    console.error("[BookStudio] Error inviting collaborator:", error);
+    res.status(500).json({ error: "Failed to invite collaborator" });
+  }
+});
+
+// Update collaborator permissions
+router.patch("/projects/:projectId/collaborators/:collaboratorId", async (req: Request, res: Response) => {
+  try {
+    const { projectId, collaboratorId } = req.params;
+    const updates = req.body;
+    const user = (req as any).user;
+    
+    if (!user?.id && !isOwner(user?.email)) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    // Verify project ownership
+    const [project] = await db.select().from(bookProjects).where(eq(bookProjects.id, projectId));
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    
+    if (!isOwner(user?.email) && project.userId !== user?.id) {
+      return res.status(403).json({ error: "Only the project owner can manage collaborators" });
+    }
+    
+    const [updated] = await db.update(bookCollaborators)
+      .set(updates)
+      .where(and(eq(bookCollaborators.id, collaboratorId), eq(bookCollaborators.projectId, projectId)))
+      .returning();
+    
+    if (!updated) {
+      return res.status(404).json({ error: "Collaborator not found" });
+    }
+    
+    res.json(updated);
+  } catch (error: any) {
+    console.error("[BookStudio] Error updating collaborator:", error);
+    res.status(500).json({ error: "Failed to update collaborator" });
+  }
+});
+
+// Remove collaborator
+router.delete("/projects/:projectId/collaborators/:collaboratorId", async (req: Request, res: Response) => {
+  try {
+    const { projectId, collaboratorId } = req.params;
+    const user = (req as any).user;
+    
+    if (!user?.id && !isOwner(user?.email)) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    // Verify project ownership
+    const [project] = await db.select().from(bookProjects).where(eq(bookProjects.id, projectId));
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    
+    if (!isOwner(user?.email) && project.userId !== user?.id) {
+      return res.status(403).json({ error: "Only the project owner can remove collaborators" });
+    }
+    
+    await db.delete(bookCollaborators)
+      .where(and(eq(bookCollaborators.id, collaboratorId), eq(bookCollaborators.projectId, projectId)));
+    
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error("[BookStudio] Error removing collaborator:", error);
+    res.status(500).json({ error: "Failed to remove collaborator" });
+  }
+});
+
+// Get activity log for a project
+router.get("/projects/:projectId/activity", async (req: Request, res: Response) => {
+  try {
+    const { projectId } = req.params;
+    const user = (req as any).user;
+    
+    if (!user?.id && !isOwner(user?.email)) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    // Check access
+    const [project] = await db.select().from(bookProjects).where(eq(bookProjects.id, projectId));
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    
+    const isProjectOwner = isOwner(user?.email) || project.userId === user?.id;
+    const [isCollab] = await db.select().from(bookCollaborators)
+      .where(and(eq(bookCollaborators.projectId, projectId), eq(bookCollaborators.email, user?.email?.toLowerCase())));
+    
+    if (!isProjectOwner && !isCollab) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+    
+    const activities = await db.select().from(bookActivities)
+      .where(eq(bookActivities.projectId, projectId))
+      .orderBy(desc(bookActivities.createdAt))
+      .limit(100);
+    
+    res.json(activities);
+  } catch (error: any) {
+    console.error("[BookStudio] Error fetching activity:", error);
+    res.status(500).json({ error: "Failed to fetch activity log" });
   }
 });
 

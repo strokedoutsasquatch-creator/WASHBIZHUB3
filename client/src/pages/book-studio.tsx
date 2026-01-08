@@ -3850,30 +3850,51 @@ export default function BookStudio() {
               </Button>
               <Button
                 className="flex-1 bg-[#C8A661] hover:bg-[#b89551]"
-                onClick={() => {
-                  if (inviteEmail.trim()) {
-                    const colors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7", "#DDA0DD"];
-                    const newCollab: Collaborator = {
-                      id: crypto.randomUUID(),
-                      name: inviteEmail.split('@')[0],
-                      email: inviteEmail,
-                      role: inviteRole,
-                      color: colors[Math.floor(Math.random() * colors.length)],
-                      isOnline: false
-                    };
-                    setCollaborators(prev => [...prev, newCollab]);
-                    setActivities(prev => [{
-                      id: crypto.randomUUID(),
-                      userId: "nick",
-                      userName: "Nick Kremers",
-                      action: "join",
-                      target: newCollab.name,
-                      timestamp: new Date().toISOString(),
-                      details: `Invited as ${inviteRole}`
-                    }, ...prev]);
-                    toast({ title: `Invitation sent to ${inviteEmail}` });
-                    setInviteEmail("");
-                    setShowInviteDialog(false);
+                onClick={async () => {
+                  if (inviteEmail.trim() && project.id) {
+                    try {
+                      const res = await fetch(`/api/book-studio/projects/${project.id}/collaborators`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                          email: inviteEmail.trim(),
+                          name: inviteEmail.split('@')[0],
+                          role: inviteRole,
+                          canEdit: inviteRole === 'editor',
+                          canComment: true,
+                          canExport: inviteRole === 'editor'
+                        })
+                      });
+                      const data = await res.json();
+                      if (res.ok) {
+                        const newCollab: Collaborator = {
+                          id: data.id,
+                          name: data.name,
+                          email: data.email,
+                          role: data.role,
+                          color: data.color || "#C8A661",
+                          isOnline: false
+                        };
+                        setCollaborators(prev => [...prev, newCollab]);
+                        setActivities(prev => [{
+                          id: crypto.randomUUID(),
+                          userId: "nick",
+                          userName: "Nick Kremers",
+                          action: "join",
+                          target: newCollab.name,
+                          timestamp: new Date().toISOString(),
+                          details: `Invited as ${inviteRole}`
+                        }, ...prev]);
+                        toast({ title: `Invitation sent to ${inviteEmail}`, description: "Email notification sent" });
+                        setInviteEmail("");
+                        setShowInviteDialog(false);
+                      } else {
+                        toast({ title: "Failed to invite", description: data.error || "Could not send invite", variant: "destructive" });
+                      }
+                    } catch (err) {
+                      toast({ title: "Error", description: "Failed to send invitation", variant: "destructive" });
+                    }
                   }
                 }}
                 disabled={!inviteEmail.trim()}
