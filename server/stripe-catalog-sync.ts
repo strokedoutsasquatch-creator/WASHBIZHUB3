@@ -347,6 +347,302 @@ export const PRODUCT_CATALOG = {
       }
     },
   },
+
+  // ================================================
+  // PARTS LISTINGS
+  // ================================================
+  partsListings: {
+    basic: {
+      name: 'Parts Listing - Basic',
+      description: 'List parts for 30 days. 3 photos, standard placement.',
+      metadata: { tier: 'basic', product_line: 'parts', listing_type: 'parts' },
+      prices: {
+        oneTime: { amount: 900, interval: null, envKey: 'STRIPE_PARTS_BASIC_PRICE_ID' },
+      }
+    },
+    featured: {
+      name: 'Parts Listing - Featured',
+      description: 'Featured parts listing for 30 days. Priority placement, 10 photos.',
+      metadata: { tier: 'featured', product_line: 'parts', listing_type: 'parts' },
+      prices: {
+        oneTime: { amount: 2900, interval: null, envKey: 'STRIPE_PARTS_FEATURED_PRICE_ID' },
+      }
+    },
+    vendorUnlimited: {
+      name: 'Parts Vendor Subscription',
+      description: 'Unlimited parts listings for distributors. Priority support and bulk upload tools.',
+      metadata: { tier: 'vendor', product_line: 'parts' },
+      prices: {
+        monthly: { amount: 4900, interval: 'month' as const, envKey: 'STRIPE_PARTS_VENDOR_MONTHLY_PRICE_ID' },
+        annual: { amount: 49000, interval: 'year' as const, envKey: 'STRIPE_PARTS_VENDOR_ANNUAL_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // SERVICE PROVIDER LISTINGS
+  // ================================================
+  serviceProviders: {
+    basic: {
+      name: 'Service Provider - Basic',
+      description: 'Basic service listing. Profile, contact info, service area coverage.',
+      metadata: { tier: 'basic', product_line: 'services' },
+      prices: {
+        monthly: { amount: 2900, interval: 'month' as const, envKey: 'STRIPE_SERVICE_BASIC_MONTHLY_PRICE_ID' },
+        annual: { amount: 29000, interval: 'year' as const, envKey: 'STRIPE_SERVICE_BASIC_ANNUAL_PRICE_ID' },
+      }
+    },
+    featured: {
+      name: 'Service Provider - Featured',
+      description: 'Featured service listing. Priority placement, reviews, and lead notifications.',
+      metadata: { tier: 'featured', product_line: 'services' },
+      prices: {
+        monthly: { amount: 7900, interval: 'month' as const, envKey: 'STRIPE_SERVICE_FEATURED_MONTHLY_PRICE_ID' },
+        annual: { amount: 79000, interval: 'year' as const, envKey: 'STRIPE_SERVICE_FEATURED_ANNUAL_PRICE_ID' },
+      }
+    },
+    premium: {
+      name: 'Service Provider - Premium',
+      description: 'Premium service listing. Top placement, video profile, instant lead alerts, verified badge.',
+      metadata: { tier: 'premium', product_line: 'services' },
+      prices: {
+        monthly: { amount: 14900, interval: 'month' as const, envKey: 'STRIPE_SERVICE_PREMIUM_MONTHLY_PRICE_ID' },
+        annual: { amount: 149000, interval: 'year' as const, envKey: 'STRIPE_SERVICE_PREMIUM_ANNUAL_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // LAUNDROMAT FOR SALE LISTINGS
+  // ================================================
+  businessListings: {
+    basic: {
+      name: 'Business Listing - Basic',
+      description: 'List your laundromat for sale. 60-day listing, 10 photos, basic placement.',
+      metadata: { tier: 'basic', product_line: 'business_sale' },
+      prices: {
+        oneTime: { amount: 9900, interval: null, envKey: 'STRIPE_BUSINESS_BASIC_PRICE_ID' },
+      }
+    },
+    featured: {
+      name: 'Business Listing - Featured',
+      description: 'Featured business listing. 90-day listing, priority placement, 20 photos, highlighted in search.',
+      metadata: { tier: 'featured', product_line: 'business_sale' },
+      prices: {
+        oneTime: { amount: 24900, interval: null, envKey: 'STRIPE_BUSINESS_FEATURED_PRICE_ID' },
+      }
+    },
+    premium: {
+      name: 'Business Listing - Premium',
+      description: 'Premium business listing. 120-day listing, top placement, video tour, broker matching, social promotion.',
+      metadata: { tier: 'premium', product_line: 'business_sale' },
+      prices: {
+        oneTime: { amount: 49900, interval: null, envKey: 'STRIPE_BUSINESS_PREMIUM_PRICE_ID' },
+      }
+    },
+    brokerPackage: {
+      name: 'Broker Listing Package',
+      description: 'Unlimited business listings for brokers. Priority placement for all listings.',
+      metadata: { tier: 'broker', product_line: 'business_sale' },
+      prices: {
+        monthly: { amount: 29900, interval: 'month' as const, envKey: 'STRIPE_BUSINESS_BROKER_MONTHLY_PRICE_ID' },
+        annual: { amount: 299000, interval: 'year' as const, envKey: 'STRIPE_BUSINESS_BROKER_ANNUAL_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // SPONSORED PLACEMENTS / ADVERTISING
+  // ================================================
+  advertising: {
+    homepageBanner: {
+      name: 'Homepage Banner Ad',
+      description: 'Premium banner placement on homepage. High visibility, 30-day rotation.',
+      metadata: { tier: 'homepage', product_line: 'advertising' },
+      prices: {
+        monthly: { amount: 49900, interval: 'month' as const, envKey: 'STRIPE_AD_HOMEPAGE_MONTHLY_PRICE_ID' },
+      }
+    },
+    categorySponsor: {
+      name: 'Category Sponsorship',
+      description: 'Sponsored placement at top of a category page. Equipment, Parts, or Services.',
+      metadata: { tier: 'category', product_line: 'advertising' },
+      prices: {
+        monthly: { amount: 29900, interval: 'month' as const, envKey: 'STRIPE_AD_CATEGORY_MONTHLY_PRICE_ID' },
+      }
+    },
+    featuredSpotlight: {
+      name: 'Featured Spotlight',
+      description: 'Rotating spotlight placement in search results and listings pages.',
+      metadata: { tier: 'spotlight', product_line: 'advertising' },
+      prices: {
+        weekly: { amount: 9900, interval: null, envKey: 'STRIPE_AD_SPOTLIGHT_WEEKLY_PRICE_ID' },
+        monthly: { amount: 19900, interval: 'month' as const, envKey: 'STRIPE_AD_SPOTLIGHT_MONTHLY_PRICE_ID' },
+      }
+    },
+    newsletterSponsorship: {
+      name: 'Newsletter Sponsorship',
+      description: 'Sponsored placement in weekly newsletter to 10,000+ subscribers.',
+      metadata: { tier: 'newsletter', product_line: 'advertising' },
+      prices: {
+        oneTime: { amount: 14900, interval: null, envKey: 'STRIPE_AD_NEWSLETTER_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // LEAD GENERATION
+  // ================================================
+  leadGeneration: {
+    buyerLeadPack: {
+      name: 'Buyer Lead Pack - 10 Leads',
+      description: 'Receive 10 qualified buyer leads in your service area. Pre-screened and verified.',
+      metadata: { tier: 'pack10', product_line: 'leads' },
+      prices: {
+        oneTime: { amount: 29900, interval: null, envKey: 'STRIPE_LEADS_PACK10_PRICE_ID' },
+      }
+    },
+    buyerLeadSubscription: {
+      name: 'Buyer Lead Subscription',
+      description: 'Unlimited buyer leads in your service area. Priority access to new inquiries.',
+      metadata: { tier: 'unlimited', product_line: 'leads' },
+      prices: {
+        monthly: { amount: 49900, interval: 'month' as const, envKey: 'STRIPE_LEADS_UNLIMITED_MONTHLY_PRICE_ID' },
+      }
+    },
+    sellerLeadPack: {
+      name: 'Seller Lead Pack - 5 Leads',
+      description: 'Receive 5 motivated seller leads. Pre-qualified business owners looking to sell.',
+      metadata: { tier: 'seller5', product_line: 'leads' },
+      prices: {
+        oneTime: { amount: 49900, interval: null, envKey: 'STRIPE_LEADS_SELLER5_PRICE_ID' },
+      }
+    },
+    serviceLeadPack: {
+      name: 'Service Lead Pack - 20 Leads',
+      description: 'Receive 20 service request leads. Owners needing repairs, maintenance, or installation.',
+      metadata: { tier: 'service20', product_line: 'leads' },
+      prices: {
+        oneTime: { amount: 19900, interval: null, envKey: 'STRIPE_LEADS_SERVICE20_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // EVENTS, WORKSHOPS & WEBINARS
+  // ================================================
+  events: {
+    webinarLive: {
+      name: 'Live Webinar Ticket',
+      description: 'Access to live webinar with Larry Larsen. Q&A session included.',
+      metadata: { tier: 'webinar', product_line: 'events' },
+      prices: {
+        oneTime: { amount: 4900, interval: null, envKey: 'STRIPE_EVENT_WEBINAR_PRICE_ID' },
+      }
+    },
+    workshopHalfDay: {
+      name: 'Half-Day Workshop',
+      description: 'Intensive 4-hour virtual workshop. Deep dive into laundromat operations or acquisition.',
+      metadata: { tier: 'workshop_half', product_line: 'events' },
+      prices: {
+        oneTime: { amount: 19900, interval: null, envKey: 'STRIPE_EVENT_WORKSHOP_HALF_PRICE_ID' },
+      }
+    },
+    workshopFullDay: {
+      name: 'Full-Day Workshop',
+      description: 'Comprehensive 8-hour virtual workshop. Complete business mastery program.',
+      metadata: { tier: 'workshop_full', product_line: 'events' },
+      prices: {
+        oneTime: { amount: 39900, interval: null, envKey: 'STRIPE_EVENT_WORKSHOP_FULL_PRICE_ID' },
+      }
+    },
+    bootcamp: {
+      name: 'Laundromat Bootcamp',
+      description: '3-day intensive bootcamp. In-person or virtual. Includes all materials and certification.',
+      metadata: { tier: 'bootcamp', product_line: 'events' },
+      prices: {
+        oneTime: { amount: 99900, interval: null, envKey: 'STRIPE_EVENT_BOOTCAMP_PRICE_ID' },
+      }
+    },
+    vipMastermind: {
+      name: 'VIP Mastermind Day',
+      description: 'Exclusive full-day mastermind with Larry and select industry experts. Limited to 20 attendees.',
+      metadata: { tier: 'vip', product_line: 'events' },
+      prices: {
+        oneTime: { amount: 249900, interval: null, envKey: 'STRIPE_EVENT_VIP_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // PHYSICAL PRODUCTS (Supplies, Chemicals, Merchandise)
+  // ================================================
+  physicalProducts: {
+    soapCommercial: {
+      name: 'Commercial Laundry Soap - Case',
+      description: 'Professional-grade laundry detergent. 4-gallon case for commercial use.',
+      metadata: { category: 'chemicals', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 8900, interval: null, envKey: 'STRIPE_PRODUCT_SOAP_CASE_PRICE_ID' },
+      }
+    },
+    fabricSoftener: {
+      name: 'Fabric Softener - Case',
+      description: 'Commercial fabric softener. 4-gallon case for dispensing systems.',
+      metadata: { category: 'chemicals', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 7900, interval: null, envKey: 'STRIPE_PRODUCT_SOFTENER_CASE_PRICE_ID' },
+      }
+    },
+    bleachCommercial: {
+      name: 'Commercial Bleach - Case',
+      description: 'Industrial-strength bleach. 4-gallon case for commercial laundry.',
+      metadata: { category: 'chemicals', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 5900, interval: null, envKey: 'STRIPE_PRODUCT_BLEACH_CASE_PRICE_ID' },
+      }
+    },
+    suppliesStarterKit: {
+      name: 'Laundromat Supplies Starter Kit',
+      description: 'Complete starter kit: soap, softener, bleach, cleaning supplies, and signage.',
+      metadata: { category: 'bundle', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 29900, interval: null, envKey: 'STRIPE_PRODUCT_STARTER_KIT_PRICE_ID' },
+      }
+    },
+    suppliesMonthlyBox: {
+      name: 'Monthly Supplies Box',
+      description: 'Monthly delivery of essential supplies based on your store size. Never run out.',
+      metadata: { category: 'subscription', product_line: 'physical' },
+      prices: {
+        monthly: { amount: 19900, interval: 'month' as const, envKey: 'STRIPE_PRODUCT_MONTHLY_BOX_PRICE_ID' },
+      }
+    },
+    merchandiseTshirt: {
+      name: 'WashBizHub T-Shirt',
+      description: 'Premium cotton t-shirt with WashBizHub logo. Show your industry pride.',
+      metadata: { category: 'merchandise', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 2900, interval: null, envKey: 'STRIPE_PRODUCT_TSHIRT_PRICE_ID' },
+      }
+    },
+    merchandiseHat: {
+      name: 'WashBizHub Hat',
+      description: 'Embroidered cap with WashBizHub logo. Adjustable fit.',
+      metadata: { category: 'merchandise', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 2400, interval: null, envKey: 'STRIPE_PRODUCT_HAT_PRICE_ID' },
+      }
+    },
+    cleaningKit: {
+      name: 'Machine Cleaning Kit',
+      description: 'Complete kit for machine maintenance: descaler, drum cleaner, rubber conditioner.',
+      metadata: { category: 'maintenance', product_line: 'physical' },
+      prices: {
+        oneTime: { amount: 4900, interval: null, envKey: 'STRIPE_PRODUCT_CLEANING_KIT_PRICE_ID' },
+      }
+    },
+  },
 };
 
 interface SyncResult {
