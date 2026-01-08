@@ -1254,7 +1254,7 @@ export default function BookStudio() {
   const formatTools = [
     { icon: Bold, command: "bold", label: "Bold" },
     { icon: Italic, command: "italic", label: "Italic" },
-    { icon: Underline, command: "underline", label: "Underline" },
+    { icon: UnderlineIcon, command: "underline", label: "Underline" },
     { icon: AlignLeft, command: "justifyLeft", label: "Align Left" },
     { icon: AlignCenter, command: "justifyCenter", label: "Center" },
     { icon: AlignRight, command: "justifyRight", label: "Align Right" },
@@ -2953,7 +2953,7 @@ export default function BookStudio() {
                             <DropdownMenuLabel>Workspace Mode</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => { setWorkspaceMode('manual'); setShowAIAssistant(false); }}>
-                              <Pencil className="h-4 w-4 mr-2 text-blue-500" />
+                              <PenTool className="h-4 w-4 mr-2 text-blue-500" />
                               <div>
                                 <div className="font-medium">Manual</div>
                                 <div className="text-xs text-muted-foreground">Pure writing, no AI suggestions</div>
