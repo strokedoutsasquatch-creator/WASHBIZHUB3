@@ -52,8 +52,11 @@ import {
   MessageCircle, Eraser, WandSparkles, BookCheck, FileQuestion
 } from "lucide-react";
 
-// AI Model Configuration for Multi-AI Orchestration
-type AIModel = "gemini" | "claude" | "gpt4" | "perplexity" | "grok";
+// AI Model Configuration for Multi-AI Orchestration with Cost Tiers
+// Strategy: Use budget AI (Gemini) for 80% of work, premium AI (Claude) for polish/perfection
+type AIModel = "gemini" | "gemini-flash" | "claude" | "gpt4" | "perplexity" | "grok";
+type CostTier = "budget" | "premium" | "research";
+type TaskType = "chat" | "generate" | "brainstorm" | "analyze" | "polish" | "perfect" | "research";
 
 interface AIModelConfig {
   id: AIModel;
@@ -63,39 +66,62 @@ interface AIModelConfig {
   strengths: string[];
   icon: string;
   color: string;
-  tier: "free" | "paid" | "research";
+  costTier: CostTier;
+  costPerToken: string; // Approximate cost indicator
+  bestFor: TaskType[];
+  isDefault?: boolean;
 }
 
+// Cost-optimized AI routing: Gemini Flash for bulk work, Claude for perfection
 const AI_MODELS: AIModelConfig[] = [
+  {
+    id: "gemini-flash",
+    name: "Gemini 2.0 Flash",
+    provider: "Google",
+    description: "Ultra-fast, ultra-cheap - ideal for chat & drafts",
+    strengths: ["Speed", "Cost-effective", "Bulk generation", "Chat"],
+    icon: "G",
+    color: "#4285F4",
+    costTier: "budget",
+    costPerToken: "$0.000075/1K",
+    bestFor: ["chat", "generate", "brainstorm", "analyze"],
+    isDefault: true
+  },
   {
     id: "gemini",
     name: "Gemini 1.5 Pro",
     provider: "Google",
-    description: "Fast research and analysis",
-    strengths: ["Research", "Fact-checking", "Scene description"],
+    description: "Research and complex analysis",
+    strengths: ["Research", "Long context", "Scene description"],
     icon: "G",
     color: "#4285F4",
-    tier: "free"
+    costTier: "budget",
+    costPerToken: "$0.00125/1K",
+    bestFor: ["analyze", "research", "generate"]
   },
   {
     id: "claude",
     name: "Claude 3.5 Sonnet",
     provider: "Anthropic",
-    description: "Nuanced creative writing",
-    strengths: ["Long-form prose", "Character development", "Dialogue"],
+    description: "Premium polish & professional editing",
+    strengths: ["Professional prose", "Nuanced editing", "Perfect grammar"],
     icon: "C",
     color: "#FF6B35",
-    tier: "paid"
+    costTier: "premium",
+    costPerToken: "$0.003/1K",
+    bestFor: ["polish", "perfect"]
   },
   {
     id: "gpt4",
     name: "GPT-4o",
     provider: "OpenAI",
-    description: "Versatile content generation",
-    strengths: ["Versatile", "Editing", "Structure"],
+    description: "Publishing-quality final review",
+    strengths: ["Structure", "Flow", "Final polish"],
     icon: "O",
     color: "#10A37F",
-    tier: "paid"
+    costTier: "premium",
+    costPerToken: "$0.005/1K",
+    bestFor: ["polish", "perfect", "analyze"]
   },
   {
     id: "perplexity",
@@ -105,19 +131,70 @@ const AI_MODELS: AIModelConfig[] = [
     strengths: ["Sourced facts", "Current events", "Citations"],
     icon: "P",
     color: "#1FB8CD",
-    tier: "research"
+    costTier: "research",
+    costPerToken: "$0.001/1K",
+    bestFor: ["research"]
   },
   {
     id: "grok",
     name: "Grok",
     provider: "xAI",
-    description: "Bold, unconventional style",
-    strengths: ["Humor", "Wit", "Trending topics"],
+    description: "Bold ideas and trending topics",
+    strengths: ["Creativity", "Trends", "Unconventional"],
     icon: "X",
     color: "#000000",
-    tier: "free"
+    costTier: "budget",
+    costPerToken: "$0.0005/1K",
+    bestFor: ["brainstorm", "chat"]
   }
 ];
+
+// Auto-route to optimal model based on task - smart cost optimization
+const getOptimalModel = (taskType: TaskType, userPreference?: AIModel): AIModel => {
+  if (userPreference) return userPreference;
+  
+  // Polish/perfect tasks go to premium AI (Claude)
+  if (taskType === "polish" || taskType === "perfect") {
+    return "claude";
+  }
+  
+  // Research tasks go to Perplexity
+  if (taskType === "research") {
+    return "perplexity";
+  }
+  
+  // Everything else uses budget AI (Gemini Flash)
+  return "gemini-flash";
+};
+
+// Keywords that trigger premium AI for perfection
+const PREMIUM_KEYWORDS = [
+  "polish", "perfect", "professional", "publish", "finalize", 
+  "edit for quality", "make it perfect", "publishing ready",
+  "final review", "proofread", "professional edit"
+];
+
+const shouldUsePremiumAI = (message: string): boolean => {
+  const lowerMessage = message.toLowerCase();
+  return PREMIUM_KEYWORDS.some(keyword => lowerMessage.includes(keyword));
+};
+
+// Get cost tier badge color
+const getCostTierColor = (tier: CostTier): string => {
+  switch (tier) {
+    case "budget": return "bg-green-500/20 text-green-400 border-green-500/30";
+    case "premium": return "bg-amber-500/20 text-amber-400 border-amber-500/30";
+    case "research": return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+  }
+};
+
+const getCostTierLabel = (tier: CostTier): string => {
+  switch (tier) {
+    case "budget": return "Budget";
+    case "premium": return "Premium";
+    case "research": return "Research";
+  }
+};
 
 // Manuscript upload types
 interface ManuscriptAnalysis {
@@ -441,7 +518,6 @@ export default function BookStudio() {
   const [editorContent, setEditorContent] = useState("");
   const [aiChat, setAiChat] = useState<AIMessage[]>([]);
   const [aiInput, setAiInput] = useState("");
-  const [selectedAI, setSelectedAI] = useState("gemini");
   const [isGenerating, setIsGenerating] = useState(false);
   const [showNewBookDialog, setShowNewBookDialog] = useState(true);
   
@@ -498,7 +574,7 @@ export default function BookStudio() {
   // ============================================================================
   
   // Multi-AI Model Selection
-  const [activeAIModel, setActiveAIModel] = useState<AIModel>("gemini");
+  const [activeAIModel, setActiveAIModel] = useState<AIModel>("gemini-flash"); // Default to budget AI
   
   // AI Conversation Memory and Context
   const [conversationContext, setConversationContext] = useState<ConversationContext>({
@@ -706,13 +782,15 @@ export default function BookStudio() {
 
   const generateOutlineMutation = useMutation({
     mutationFn: async () => {
+      // Use budget AI for outline generation (bulk work)
+      const optimalModel = getOptimalModel("generate");
       const res = await apiRequest("POST", "/api/book-studio/generate-outline", {
         title: project.title,
         description: project.description,
         genre: project.genre,
         targetAudience: project.targetAudience,
         chapterCount: 12,
-        aiModel: selectedAI
+        aiModel: optimalModel
       });
       return res.json();
     },
@@ -741,6 +819,8 @@ export default function BookStudio() {
   const generateChapterMutation = useMutation({
     mutationFn: async () => {
       if (!currentChapter) throw new Error("No chapter selected");
+      // Use budget AI for chapter generation (bulk content creation)
+      const optimalModel = getOptimalModel("generate");
       const res = await apiRequest("POST", "/api/book-studio/generate-chapter", {
         bookTitle: project.title,
         bookDescription: project.description,
@@ -753,7 +833,7 @@ export default function BookStudio() {
         targetWordCount: 3000,
         genre: project.genre,
         targetAudience: project.targetAudience,
-        aiModel: selectedAI
+        aiModel: optimalModel
       });
       return res.json();
     },
@@ -785,6 +865,30 @@ export default function BookStudio() {
         timestamp: new Date().toISOString()
       };
       setAiChat(prev => [...prev, userMessage]);
+      
+      // Smart cost-optimized routing:
+      // - If mode is "polish" OR message contains polish keywords → use Premium AI (Claude)
+      // - Otherwise → use Budget AI (Gemini Flash)
+      let optimalModel: AIModel;
+      
+      if (aiAssistantMode === "polish" || shouldUsePremiumAI(aiInput)) {
+        // Premium routing for polish/perfect tasks
+        optimalModel = "claude";
+      } else if (aiAssistantMode === "chat" || aiAssistantMode === "generate" || aiAssistantMode === "analyze") {
+        // Budget routing - only use budget-tier models
+        const budgetModels: AIModel[] = ["gemini-flash", "gemini", "grok"];
+        if (budgetModels.includes(activeAIModel)) {
+          optimalModel = activeAIModel; // User already selected a budget model
+        } else {
+          optimalModel = "gemini-flash"; // Default to cheapest
+        }
+      } else {
+        optimalModel = activeAIModel; // Respect user selection for other modes
+      }
+      
+      // Always sync UI with actual model being used
+      setActiveAIModel(optimalModel);
+      
       setAiInput("");
       setIsGenerating(true);
 
@@ -796,7 +900,8 @@ export default function BookStudio() {
           currentChapter: currentChapter?.title,
           currentContent: editorContent.substring(0, 2000)
         },
-        aiModel: selectedAI
+        aiModel: optimalModel,
+        mode: aiAssistantMode
       });
       return res.json();
     },
@@ -1088,17 +1193,33 @@ export default function BookStudio() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Select value={selectedAI} onValueChange={setSelectedAI}>
-                <SelectTrigger className="w-40 bg-slate-800 border-slate-600 text-white" data-testid="select-ai-model">
+              {/* Cost-Optimized AI Model Selector */}
+              <Select value={activeAIModel} onValueChange={(v) => setActiveAIModel(v as AIModel)}>
+                <SelectTrigger className="w-48 bg-slate-800 border-slate-600 text-white" data-testid="select-ai-model">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-slate-800 border-slate-700">
                   {AI_MODELS.map(m => (
-                    <SelectItem key={m.id} value={m.id}>
+                    <SelectItem key={m.id} value={m.id} className="text-white">
                       <span className="flex items-center gap-2">
-                        <span>{m.icon}</span>
+                        <span 
+                          className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                          style={{ backgroundColor: m.color }}
+                        >
+                          {m.icon}
+                        </span>
                         <span>{m.name}</span>
-                        {m.tier === "free" && <Badge variant="secondary" className="text-xs">Free</Badge>}
+                        <Badge 
+                          variant="outline" 
+                          className={`text-[9px] px-1 ${getCostTierColor(m.costTier)}`}
+                        >
+                          {getCostTierLabel(m.costTier)}
+                        </Badge>
+                        {m.isDefault && (
+                          <Badge variant="outline" className="text-[9px] px-1 bg-green-500/20 text-green-400 border-green-500/30">
+                            Auto
+                          </Badge>
+                        )}
                       </span>
                     </SelectItem>
                   ))}
@@ -3562,45 +3683,172 @@ export default function BookStudio() {
         </DialogContent>
       </Dialog>
 
-      {/* AI Writing Assistant Dialog */}
+      {/* AI Writing Assistant Dialog - Admin Only with Cost-Optimized AI Tiers */}
       <Dialog open={showAIAssistant} onOpenChange={setShowAIAssistant}>
         <DialogContent className="max-w-4xl h-[80vh] bg-slate-900 text-white border-slate-700 flex flex-col">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 flex-wrap">
               <Sparkles className="w-5 h-5 text-[#C8A661]" />
               AI Writing Assistant
-              <Badge 
-                variant="outline" 
-                className="ml-2 text-xs"
-                style={{ borderColor: AI_MODELS.find(m => m.id === activeAIModel)?.color }}
-              >
-                {AI_MODELS.find(m => m.id === activeAIModel)?.name}
-              </Badge>
+              {/* Current Model Badge with Cost Tier */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="ml-2 border-slate-600 gap-2">
+                    <div 
+                      className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                      style={{ backgroundColor: AI_MODELS.find(m => m.id === activeAIModel)?.color }}
+                    >
+                      {AI_MODELS.find(m => m.id === activeAIModel)?.icon}
+                    </div>
+                    <span className="text-xs">{AI_MODELS.find(m => m.id === activeAIModel)?.name}</span>
+                    <Badge 
+                      variant="outline" 
+                      className={`text-[10px] px-1 ${getCostTierColor(AI_MODELS.find(m => m.id === activeAIModel)?.costTier || "budget")}`}
+                    >
+                      {getCostTierLabel(AI_MODELS.find(m => m.id === activeAIModel)?.costTier || "budget")}
+                    </Badge>
+                    <ChevronDown className="w-3 h-3" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-72 bg-slate-800 border-slate-700">
+                  <DropdownMenuLabel className="text-slate-400 text-xs">
+                    Cost-Optimized AI Selection
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-slate-700" />
+                  
+                  {/* Budget Tier */}
+                  <DropdownMenuLabel className="text-green-400 text-xs flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-green-500" />
+                    Budget AI (Daily Use)
+                  </DropdownMenuLabel>
+                  {AI_MODELS.filter(m => m.costTier === "budget").map(model => (
+                    <DropdownMenuItem
+                      key={model.id}
+                      onClick={() => setActiveAIModel(model.id)}
+                      className={`cursor-pointer ${activeAIModel === model.id ? "bg-slate-700" : ""}`}
+                    >
+                      <div className="flex items-center gap-2 w-full">
+                        <div 
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                          style={{ backgroundColor: model.color }}
+                        >
+                          {model.icon}
+                        </div>
+                        <div className="flex-1">
+                          <div className="text-sm text-white flex items-center gap-2">
+                            {model.name}
+                            {model.isDefault && (
+                              <Badge variant="outline" className="text-[10px] px-1 bg-green-500/20 text-green-400 border-green-500/30">
+                                Default
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-400">{model.description}</div>
+                        </div>
+                        <div className="text-[10px] text-slate-500">{model.costPerToken}</div>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                  
+                  <DropdownMenuSeparator className="bg-slate-700" />
+                  
+                  {/* Premium Tier */}
+                  <DropdownMenuLabel className="text-amber-400 text-xs flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    Premium AI (Polish & Perfect)
+                  </DropdownMenuLabel>
+                  {AI_MODELS.filter(m => m.costTier === "premium").map(model => (
+                    <DropdownMenuItem
+                      key={model.id}
+                      onClick={() => setActiveAIModel(model.id)}
+                      className={`cursor-pointer ${activeAIModel === model.id ? "bg-slate-700" : ""}`}
+                    >
+                      <div className="flex items-center gap-2 w-full">
+                        <div 
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                          style={{ backgroundColor: model.color }}
+                        >
+                          {model.icon}
+                        </div>
+                        <div className="flex-1">
+                          <div className="text-sm text-white">{model.name}</div>
+                          <div className="text-[10px] text-slate-400">{model.description}</div>
+                        </div>
+                        <div className="text-[10px] text-slate-500">{model.costPerToken}</div>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                  
+                  <DropdownMenuSeparator className="bg-slate-700" />
+                  
+                  {/* Research Tier */}
+                  <DropdownMenuLabel className="text-blue-400 text-xs flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-blue-500" />
+                    Research AI (Facts & Citations)
+                  </DropdownMenuLabel>
+                  {AI_MODELS.filter(m => m.costTier === "research").map(model => (
+                    <DropdownMenuItem
+                      key={model.id}
+                      onClick={() => setActiveAIModel(model.id)}
+                      className={`cursor-pointer ${activeAIModel === model.id ? "bg-slate-700" : ""}`}
+                    >
+                      <div className="flex items-center gap-2 w-full">
+                        <div 
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                          style={{ backgroundColor: model.color }}
+                        >
+                          {model.icon}
+                        </div>
+                        <div className="flex-1">
+                          <div className="text-sm text-white">{model.name}</div>
+                          <div className="text-[10px] text-slate-400">{model.description}</div>
+                        </div>
+                        <div className="text-[10px] text-slate-500">{model.costPerToken}</div>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Your intelligent co-author with memory of your book's context
+              Smart cost optimization: Budget AI for chat/drafts, Premium AI for polish. Admin only.
             </DialogDescription>
           </DialogHeader>
           
-          {/* Mode Selector */}
-          <div className="flex gap-2 pb-2 border-b border-slate-700">
+          {/* Mode Selector with Auto-Routing Indicator */}
+          <div className="flex flex-wrap gap-2 pb-2 border-b border-slate-700">
             {[
-              { id: "chat", label: "Chat", icon: MessageCircle, desc: "Conversational writing help" },
-              { id: "generate", label: "Generate", icon: Wand2, desc: "Create new content" },
-              { id: "analyze", label: "Analyze", icon: Search, desc: "Review and improve" },
-              { id: "polish", label: "Polish", icon: WandSparkles, desc: "Perfect your prose" }
+              { id: "chat", label: "Chat", icon: MessageCircle, desc: "Conversational writing help", tier: "budget" as CostTier },
+              { id: "generate", label: "Generate", icon: Wand2, desc: "Create new content", tier: "budget" as CostTier },
+              { id: "analyze", label: "Analyze", icon: Search, desc: "Review and improve", tier: "budget" as CostTier },
+              { id: "polish", label: "Polish", icon: WandSparkles, desc: "Perfect your prose", tier: "premium" as CostTier }
             ].map(mode => (
-              <Button
-                key={mode.id}
-                variant={aiAssistantMode === mode.id ? "default" : "outline"}
-                size="sm"
-                className={aiAssistantMode === mode.id ? "bg-[#C8A661] text-white" : "border-slate-600"}
-                onClick={() => setAIAssistantMode(mode.id as typeof aiAssistantMode)}
-                data-testid={`button-ai-mode-${mode.id}`}
-              >
-                <mode.icon className="h-4 w-4 mr-1" />
-                {mode.label}
-              </Button>
+              <Tooltip key={mode.id}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={aiAssistantMode === mode.id ? "default" : "outline"}
+                    size="sm"
+                    className={`${aiAssistantMode === mode.id ? "bg-[#C8A661] text-white" : "border-slate-600"} gap-1`}
+                    onClick={() => {
+                      setAIAssistantMode(mode.id as typeof aiAssistantMode);
+                      // Auto-route to optimal model for mode
+                      const optimalModel = getOptimalModel(mode.id as TaskType);
+                      setActiveAIModel(optimalModel);
+                    }}
+                    data-testid={`button-ai-mode-${mode.id}`}
+                  >
+                    <mode.icon className="h-4 w-4" />
+                    {mode.label}
+                    <span className={`w-2 h-2 rounded-full ${mode.tier === "premium" ? "bg-amber-500" : "bg-green-500"}`} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="bg-slate-800 text-white border-slate-700">
+                  <p>{mode.desc}</p>
+                  <p className="text-xs text-slate-400">
+                    Uses {mode.tier === "premium" ? "Premium AI (Claude)" : "Budget AI (Gemini Flash)"}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
             ))}
           </div>
 
