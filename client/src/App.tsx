@@ -2342,12 +2342,7 @@ function Router() {
         </Suspense>
       </Route>
 
-      {/* Admin Routes */}
-      <Route path="/admin">
-        <Suspense fallback={<FullPageLoadingFallback />}>
-          <AdminDashboard />
-        </Suspense>
-      </Route>
+      {/* Admin Routes - specific routes first, then catch-all */}
       <Route path="/admin/ads">
         <Suspense fallback={<FullPageLoadingFallback />}>
           <AdminAds />
@@ -2426,6 +2421,12 @@ function Router() {
       <Route path="/admin/dashboard">
         <Suspense fallback={<FullPageLoadingFallback />}>
           <AdminCommandCenter />
+        </Suspense>
+      </Route>
+      {/* Admin catch-all - must be last among /admin routes */}
+      <Route path="/admin">
+        <Suspense fallback={<FullPageLoadingFallback />}>
+          <AdminDashboard />
         </Suspense>
       </Route>
 
