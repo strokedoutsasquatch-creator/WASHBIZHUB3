@@ -384,6 +384,8 @@ const IndustryEventDetail = lazy(() => import("@/pages/industry-events").then(m 
 const EquipmentBlogList = lazy(() => import("@/pages/equipment-blog").then(m => ({ default: m.EquipmentBlogList })));
 const EquipmentBlogPost = lazy(() => import("@/pages/equipment-blog").then(m => ({ default: m.EquipmentBlogPost })));
 const EquipmentMarketplace = lazy(() => import("@/pages/equipment-marketplace"));
+const DigitalShowroom = lazy(() => import("@/pages/digital-showroom"));
+const JoinDirectory = lazy(() => import("@/pages/join-directory"));
 const EquipmentDetail = lazy(() => import("@/pages/equipment-detail"));
 const EquipmentMatcher = lazy(() => import("@/pages/equipment-matcher"));
 const EquipmentWizard = lazy(() => import("@/pages/equipment-wizard"));
@@ -1731,6 +1733,21 @@ function Router() {
       <Route path="/equipment-marketplace">
         <Suspense fallback={<LoadingFallback />}>
           <EquipmentMarketplace />
+        </Suspense>
+      </Route>
+      <Route path="/digital-showroom">
+        <Suspense fallback={<LoadingFallback />}>
+          <DigitalShowroom />
+        </Suspense>
+      </Route>
+      <Route path="/showroom">
+        <Suspense fallback={<LoadingFallback />}>
+          <DigitalShowroom />
+        </Suspense>
+      </Route>
+      <Route path="/join-directory">
+        <Suspense fallback={<LoadingFallback />}>
+          <JoinDirectory />
         </Suspense>
       </Route>
       <Route path="/equipment-for-sale">

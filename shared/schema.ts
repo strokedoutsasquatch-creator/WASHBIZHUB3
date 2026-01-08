@@ -12750,12 +12750,14 @@ export const equipmentListings = pgTable("equipment_listings", {
   // Equipment Info
   title: text("title").notNull(),
   description: text("description").notNull(),
-  category: text("category").notNull(), // "washer", "dryer", "changer", "folding_table", "cart", "vending", "other"
+  category: text("category").notNull(), // "washer", "dryer", "changer", "folding_table", "cart", "vending", "parts", "other"
   brand: text("brand"),
   model: text("model"),
-  serialNumber: text("serial_number"),
+  serialNumber: text("serial_number"), // Single serial for single item
+  serialNumbers: text("serial_numbers").array(), // Array for multiple items
   yearManufactured: integer("year_manufactured"),
   condition: text("condition").notNull(), // "new", "like_new", "good", "fair", "parts"
+  quantity: integer("quantity").default(1), // Number of units available
   
   // Specs
   capacity: text("capacity"), // "20lb", "30lb", etc.
@@ -12875,6 +12877,142 @@ export const insertSupplyListingSchema = createInsertSchema(supplyListings).omit
 
 export type InsertSupplyListing = z.infer<typeof insertSupplyListingSchema>;
 export type SupplyListing = typeof supplyListings.$inferSelect;
+
+// ============================================================================
+// PROFESSIONAL DIRECTORY - Brokers, Service Technicians, Consultants
+// ============================================================================
+
+export const professionalDirectory = pgTable("professional_directory", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  
+  // Professional Info
+  name: text("name").notNull(),
+  companyName: text("company_name"),
+  title: text("title"), // "Broker", "Service Technician", "Consultant", "Distributor"
+  category: text("category").notNull(), // "broker", "service_tech", "consultant", "distributor", "accountant", "attorney"
+  specialties: text("specialties").array(), // Array of specialties
+  
+  // Certifications & Experience
+  certifications: text("certifications").array(),
+  yearsExperience: integer("years_experience"),
+  licensedStates: text("licensed_states").array(), // States where they're licensed
+  
+  // Service Areas
+  primaryState: text("primary_state").notNull(),
+  serviceStates: text("service_states").array(), // All states they serve
+  city: text("city"),
+  zipCode: text("zip_code"),
+  serviceRadius: integer("service_radius"), // Miles
+  
+  // Contact
+  email: text("email").notNull(),
+  phone: text("phone"),
+  website: text("website"),
+  preferredContact: text("preferred_contact").default("email"),
+  
+  // Profile
+  bio: text("bio"),
+  profileImage: text("profile_image"),
+  coverImage: text("cover_image"),
+  
+  // Social / Links
+  linkedIn: text("linkedin"),
+  
+  // Verification & Trust
+  verified: boolean("verified").default(false),
+  verifiedAt: timestamp("verified_at"),
+  backgroundCheck: boolean("background_check").default(false),
+  featured: boolean("featured").default(false),
+  
+  // Ratings
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0.00"),
+  reviewCount: integer("review_count").default(0),
+  
+  // Status & Metrics
+  status: text("status").default("pending"), // "pending", "active", "suspended"
+  views: integer("views").default(0),
+  inquiries: integer("inquiries").default(0),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  categoryIdx: index("prof_dir_category_idx").on(table.category),
+  stateIdx: index("prof_dir_state_idx").on(table.primaryState),
+  statusIdx: index("prof_dir_status_idx").on(table.status),
+  verifiedIdx: index("prof_dir_verified_idx").on(table.verified),
+}));
+
+export const insertProfessionalDirectorySchema = createInsertSchema(professionalDirectory).omit({
+  id: true,
+  verified: true,
+  verifiedAt: true,
+  rating: true,
+  reviewCount: true,
+  views: true,
+  inquiries: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertProfessionalDirectory = z.infer<typeof insertProfessionalDirectorySchema>;
+export type ProfessionalDirectory = typeof professionalDirectory.$inferSelect;
+
+// ============================================================================
+// SERVICE LISTINGS - Installation, Maintenance, Consulting services
+// ============================================================================
+
+export const serviceListings = pgTable("service_listings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  professionalId: varchar("professional_id").references(() => professionalDirectory.id),
+  
+  // Service Info
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // "installation", "maintenance", "repair", "consulting", "appraisal", "training"
+  
+  // Pricing
+  priceType: text("price_type").default("hourly"), // "hourly", "fixed", "quote", "free_estimate"
+  priceFrom: decimal("price_from", { precision: 10, scale: 2 }),
+  priceTo: decimal("price_to", { precision: 10, scale: 2 }),
+  currency: text("currency").default("USD"),
+  
+  // Service Area
+  serviceStates: text("service_states").array(),
+  serviceRadius: integer("service_radius"), // Miles from base location
+  remoteAvailable: boolean("remote_available").default(false),
+  
+  // Media
+  images: text("images").array(),
+  
+  // Contact
+  contactName: text("contact_name"),
+  contactEmail: text("contact_email"),
+  contactPhone: text("contact_phone"),
+  
+  // Status
+  status: text("status").default("active"),
+  views: integer("views").default(0),
+  inquiries: integer("inquiries").default(0),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  categoryIdx: index("service_listings_category_idx").on(table.category),
+  statusIdx: index("service_listings_status_idx").on(table.status),
+}));
+
+export const insertServiceListingSchema = createInsertSchema(serviceListings).omit({
+  id: true,
+  views: true,
+  inquiries: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertServiceListing = z.infer<typeof insertServiceListingSchema>;
+export type ServiceListing = typeof serviceListings.$inferSelect;
 
 // ============================================================================
 // CUSTOMER SELF-SERVICE PORTAL - Industry-Leading Customer Experience

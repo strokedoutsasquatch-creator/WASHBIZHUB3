@@ -102,7 +102,7 @@ import {
 import Stripe from "stripe";
 import { z } from "zod";
 import { db } from "./db";
-import { listings, listingFinancials, diagnosticCodes, courses, lessons, users, emailSubscribers, promoCodes, cleanbiUsage, adminActivityLog, vendors, visibilityAddOns, visibilityOrders, visibilityJobs, blogPosts, serviceGuyUsage, diagnosticIssueReports, insertDiagnosticIssueReportSchema, fixOutcomeFeedback, insertFixOutcomeFeedbackSchema, conversations, conversationParticipants, directMessages, memberProfiles, userConnections, activityEvents, insertMemberProfileSchema, websiteAssets, savedSearches, repairTickets, insertRepairTicketSchema, maintenancePlans, insertMaintenancePlanSchema, machineAssets, insertMachineAssetSchema, laundromats, partsCatalog, inventoryItems, inventoryUsage, purchaseOrders, insertPartsCatalogSchema, insertInventoryItemSchema, insertInventoryUsageSchema, insertPurchaseOrderSchema, enterpriseDistributors, distributorBranding, distributorSettings, distributorUsers, distributorCustomers, enterpriseFleetAssets, enterpriseServiceTickets, distributorParts, partsOrders, enterpriseServiceManuals, enterprisePricingPlans } from "@shared/schema";
+import { listings, listingFinancials, diagnosticCodes, courses, lessons, users, emailSubscribers, promoCodes, cleanbiUsage, adminActivityLog, vendors, visibilityAddOns, visibilityOrders, visibilityJobs, blogPosts, serviceGuyUsage, diagnosticIssueReports, insertDiagnosticIssueReportSchema, fixOutcomeFeedback, insertFixOutcomeFeedbackSchema, conversations, conversationParticipants, directMessages, memberProfiles, userConnections, activityEvents, insertMemberProfileSchema, websiteAssets, savedSearches, repairTickets, insertRepairTicketSchema, maintenancePlans, insertMaintenancePlanSchema, machineAssets, insertMachineAssetSchema, laundromats, partsCatalog, inventoryItems, inventoryUsage, purchaseOrders, insertPartsCatalogSchema, insertInventoryItemSchema, insertInventoryUsageSchema, insertPurchaseOrderSchema, enterpriseDistributors, distributorBranding, distributorSettings, distributorUsers, distributorCustomers, enterpriseFleetAssets, enterpriseServiceTickets, distributorParts, partsOrders, enterpriseServiceManuals, enterprisePricingPlans, professionalDirectory, serviceListings } from "@shared/schema";
 import { eq, or, isNull, sql, desc, and, asc, inArray, ilike, gte } from "drizzle-orm";
 
 // Type definition for AI providers
@@ -10266,24 +10266,23 @@ Review and approve at: https://washbizhub.com/admin/brokers
       const file = req.file;
       const fileExt = file.originalname.split('.').pop() || 'jpg';
       const fileName = `equipment_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `.private/equipment/${fileName}`;
 
       const objectStorageService = new ObjectStorageService();
-      const bucket = objectStorageService.getDefaultBucket();
+      const privateDir = objectStorageService.getPrivateObjectDir();
+      const fullPath = `${privateDir}/equipment/${fileName}`;
+      const { bucketName, objectName } = parseObjectPath(fullPath);
       
-      if (!bucket) {
-        return res.status(500).json({ error: "Object storage not configured" });
-      }
-
-      await bucket.file(filePath).save(file.buffer, {
+      const bucket = objectStorageClient.bucket(bucketName);
+      await bucket.file(objectName).save(file.buffer, {
         metadata: {
           contentType: file.mimetype,
         },
       });
 
-      const normalizedUrl = objectStorageService.normalizeObjectEntityPath(filePath);
+      // Set ACL to public for viewing
+      const normalizedUrl = `/objects/equipment/${fileName}`;
       
-      await objectStorageService.trySetObjectEntityAclPolicy(filePath, {
+      await objectStorageService.trySetObjectEntityAclPolicy(normalizedUrl, {
         owner: 'system',
         visibility: 'public',
       });
@@ -10356,6 +10355,190 @@ Review and approve at: https://washbizhub.com/admin/brokers
       await db.update(supplyListings)
         .set({ views: sql`${supplyListings.views} + 1` })
         .where(eq(supplyListings.id, req.params.id));
+      res.json(result[0]);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ==================== PROFESSIONAL DIRECTORY ====================
+
+  // GET /api/professional-directory - List all professionals
+  app.get("/api/professional-directory", async (req, res) => {
+    try {
+      const { category, state, verified, status = "active" } = req.query;
+      let query = db.select().from(professionalDirectory)
+        .where(eq(professionalDirectory.status, status as string))
+        .orderBy(desc(professionalDirectory.createdAt));
+      
+      const result = await query;
+      let filtered = result;
+      
+      if (category && category !== "all") {
+        filtered = filtered.filter(p => p.category === category);
+      }
+      if (state && state !== "all") {
+        filtered = filtered.filter(p => p.primaryState === state);
+      }
+      if (verified === "true") {
+        filtered = filtered.filter(p => p.verified);
+      }
+      
+      res.json(filtered);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // POST /api/professional-directory - Create professional listing
+  app.post("/api/professional-directory", async (req, res) => {
+    try {
+      const data = req.body;
+      const userId = req.user ? (req.user as any).id : null;
+      
+      const result = await db.insert(professionalDirectory).values({
+        userId,
+        name: data.name,
+        companyName: data.companyName || null,
+        title: data.title || null,
+        category: data.category,
+        specialties: data.specialties || [],
+        certifications: data.certifications || [],
+        yearsExperience: data.yearsExperience || null,
+        licensedStates: data.licensedStates || [],
+        primaryState: data.primaryState,
+        serviceStates: data.serviceStates || [],
+        city: data.city || null,
+        zipCode: data.zipCode || null,
+        serviceRadius: data.serviceRadius || null,
+        email: data.email,
+        phone: data.phone || null,
+        website: data.website || null,
+        preferredContact: data.preferredContact || "email",
+        bio: data.bio || null,
+        profileImage: data.profileImage || null,
+        coverImage: data.coverImage || null,
+        linkedIn: data.linkedIn || null,
+        status: "pending",
+      }).returning();
+      
+      res.json(result[0]);
+    } catch (error: any) {
+      console.error("Professional directory error:", error);
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // GET /api/professional-directory/:id - Get single professional
+  app.get("/api/professional-directory/:id", async (req, res) => {
+    try {
+      const result = await db.select().from(professionalDirectory)
+        .where(eq(professionalDirectory.id, req.params.id));
+      if (!result[0]) {
+        return res.status(404).json({ error: "Professional not found" });
+      }
+      // Increment views
+      await db.update(professionalDirectory)
+        .set({ views: sql`${professionalDirectory.views} + 1` })
+        .where(eq(professionalDirectory.id, req.params.id));
+      res.json(result[0]);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // PUT /api/professional-directory/:id - Update professional
+  app.put("/api/professional-directory/:id", async (req, res) => {
+    try {
+      const data = req.body;
+      const result = await db.update(professionalDirectory)
+        .set({
+          ...data,
+          updatedAt: new Date(),
+        })
+        .where(eq(professionalDirectory.id, req.params.id))
+        .returning();
+      
+      if (!result[0]) {
+        return res.status(404).json({ error: "Professional not found" });
+      }
+      res.json(result[0]);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ==================== SERVICE LISTINGS ====================
+
+  // GET /api/service-listings - List all services
+  app.get("/api/service-listings", async (req, res) => {
+    try {
+      const { category, state, status = "active" } = req.query;
+      let query = db.select().from(serviceListings)
+        .where(eq(serviceListings.status, status as string))
+        .orderBy(desc(serviceListings.createdAt));
+      
+      const result = await query;
+      let filtered = result;
+      
+      if (category && category !== "all") {
+        filtered = filtered.filter(s => s.category === category);
+      }
+      
+      res.json(filtered);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // POST /api/service-listings - Create service listing
+  app.post("/api/service-listings", async (req, res) => {
+    if (!req.user) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+    try {
+      const data = req.body;
+      const userId = (req.user as any).id;
+      
+      const result = await db.insert(serviceListings).values({
+        userId,
+        professionalId: data.professionalId || null,
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        priceType: data.priceType || "hourly",
+        priceFrom: data.priceFrom?.toString() || null,
+        priceTo: data.priceTo?.toString() || null,
+        currency: data.currency || "USD",
+        serviceStates: data.serviceStates || [],
+        serviceRadius: data.serviceRadius || null,
+        remoteAvailable: data.remoteAvailable || false,
+        images: data.images || [],
+        contactName: data.contactName || null,
+        contactEmail: data.contactEmail || null,
+        contactPhone: data.contactPhone || null,
+        status: "active",
+      }).returning();
+      
+      res.json(result[0]);
+    } catch (error: any) {
+      console.error("Service listing error:", error);
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // GET /api/service-listings/:id - Get single service
+  app.get("/api/service-listings/:id", async (req, res) => {
+    try {
+      const result = await db.select().from(serviceListings)
+        .where(eq(serviceListings.id, req.params.id));
+      if (!result[0]) {
+        return res.status(404).json({ error: "Service not found" });
+      }
+      // Increment views
+      await db.update(serviceListings)
+        .set({ views: sql`${serviceListings.views} + 1` })
+        .where(eq(serviceListings.id, req.params.id));
       res.json(result[0]);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
