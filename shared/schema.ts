@@ -1117,6 +1117,10 @@ export const parts = pgTable("parts", {
   compatibility: jsonb("compatibility").notNull(), // Array of compatible equipment models
   inStock: boolean("in_stock").default(true).notNull(),
   imageUrl: text("image_url"),
+  // Inventory tracking
+  quantityOnHand: integer("quantity_on_hand").default(0).notNull(),
+  quantityReserved: integer("quantity_reserved").default(0).notNull(),
+  lowStockThreshold: integer("low_stock_threshold").default(5),
 });
 
 export const insertPartSchema = createInsertSchema(parts).omit({
@@ -1125,6 +1129,40 @@ export const insertPartSchema = createInsertSchema(parts).omit({
 
 export type InsertPart = z.infer<typeof insertPartSchema>;
 export type Part = typeof parts.$inferSelect;
+
+// Shop Products - WashBizHub's own inventory with quantity tracking
+export const shopProducts = pgTable("shop_products", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sku: text("sku").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  category: text("category").notNull(), // "Chemicals", "Maintenance", "Bundles", "Apparel", "Subscriptions"
+  imageUrl: text("image_url"),
+  badge: text("badge"), // "Best Value", "Popular", etc.
+  // Inventory
+  quantityOnHand: integer("quantity_on_hand").default(0).notNull(),
+  quantityReserved: integer("quantity_reserved").default(0).notNull(),
+  lowStockThreshold: integer("low_stock_threshold").default(5),
+  // Status
+  isPublished: boolean("is_published").default(true).notNull(),
+  // Subscription fields (for subscription products)
+  isSubscription: boolean("is_subscription").default(false),
+  subscriptionPeriod: text("subscription_period"), // "month", "quarter", "year"
+  subscriptionFeatures: jsonb("subscription_features"), // Array of feature strings
+  // Timestamps
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertShopProductSchema = createInsertSchema(shopProducts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertShopProduct = z.infer<typeof insertShopProductSchema>;
+export type ShopProduct = typeof shopProducts.$inferSelect;
 
 // Affiliate System (20% Profit Share + UGC Content Platform)
 export const affiliates = pgTable("affiliates", {
