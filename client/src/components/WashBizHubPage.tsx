@@ -181,7 +181,7 @@ export function WashBizHubPage({
   showHeader = true,
   showFooter = true,
   canonicalUrl,
-  ogImage = '/washbizhub-og-image.png',
+  ogImage = '/washbizhub-og-image.jpg',
   ogType = 'website',
   datePublished,
   dateModified,

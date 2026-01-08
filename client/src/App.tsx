@@ -105,7 +105,7 @@ const softwareApplicationSchema = {
     "Multi-location comparison"
   ],
   "screenshot": [
-    "https://washbizhub.com/washbizhub-og-image.png"
+    "https://washbizhub.com/washbizhub-og-image.jpg"
   ],
   "offers": {
     "@type": "AggregateOffer",

@@ -425,7 +425,7 @@ export default function BrokerStorefrontPage() {
         "name": brokerName,
         "description": profile.bio || metaDescription,
         "url": `${BASE_URL}/broker/${brokerId}`,
-        "image": profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.png`,
+        "image": profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.jpg`,
         "telephone": profile.phone || undefined,
         "email": profile.email || CONSULT_EMAIL,
         ...(profile.website && { "sameAs": [profile.website] }),
@@ -450,7 +450,7 @@ export default function BrokerStorefrontPage() {
         "name": brokerName,
         "description": profile.bio || `Expert laundromat business broker with ${profile.yearsExperience || 'extensive'} years of experience.`,
         "url": `${BASE_URL}/broker/${brokerId}`,
-        "image": profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.png`,
+        "image": profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.jpg`,
         "telephone": profile.phone || undefined,
         "email": profile.email || CONSULT_EMAIL,
         "knowsAbout": profile.specializations || ["Laundromat Sales", "Business Valuation", "Due Diligence"],
@@ -513,13 +513,13 @@ export default function BrokerStorefrontPage() {
         <meta property="og:title" content={`${brokerName} - Laundromat Broker | WashBizHub`} />
         <meta property="og:description" content={metaDescription} />
         <meta property="og:url" content={`${BASE_URL}/broker/${brokerId}`} />
-        <meta property="og:image" content={profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.png`} />
+        <meta property="og:image" content={profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.jpg`} />
         <meta property="og:site_name" content="WashBizHub" />
         
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${brokerName} - Laundromat Broker`} />
         <meta name="twitter:description" content={metaDescription} />
-        <meta name="twitter:image" content={profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.png`} />
+        <meta name="twitter:image" content={profile.profileImageUrl || `${BASE_URL}/washbizhub-og-image.jpg`} />
         
         <meta name="keywords" content={`${brokerName}, laundromat broker, ${primaryRegion} laundromat, business broker, ${profile.specializations?.join(', ') || 'laundromat sales'}, coin laundry broker, sell laundromat`} />
         
