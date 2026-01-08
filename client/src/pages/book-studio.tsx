@@ -1062,13 +1062,18 @@ export default function BookStudio() {
 
   const [kdpTrimSize, setKdpTrimSize] = useState("8.5x8.5");
   const [showKdpExport, setShowKdpExport] = useState(false);
+  const [kdpBleed, setKdpBleed] = useState(true);
+  const [kdpFont, setKdpFont] = useState("georgia");
+  const [kdpMargins, setKdpMargins] = useState("standard"); // minimal, standard, generous
   
   const exportKdpMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/book-studio/export/kdp-illustrated", {
         project,
         trimSize: kdpTrimSize,
-        bleed: true
+        bleed: kdpBleed,
+        fontFamily: kdpFont,
+        margins: kdpMargins
       });
       return res.blob();
     },
@@ -3632,24 +3637,69 @@ export default function BookStudio() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div>
-              <Label>Trim Size</Label>
-              <Select value={kdpTrimSize} onValueChange={setKdpTrimSize}>
-                <SelectTrigger className="mt-1 bg-slate-800 border-slate-600" data-testid="select-kdp-trim-size">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="8.5x8.5">Square (8.5" x 8.5") - Most Popular</SelectItem>
-                  <SelectItem value="8x10">Portrait (8" x 10")</SelectItem>
-                  <SelectItem value="6x9">Trade (6" x 9")</SelectItem>
-                  <SelectItem value="7x10">Large (7" x 10")</SelectItem>
-                  <SelectItem value="8.25x6">Landscape (8.25" x 6")</SelectItem>
-                  <SelectItem value="8.25x8.25">Square Alt (8.25" x 8.25")</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-slate-500 mt-1">
-                Square format recommended for children's picture books
-              </p>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-xs text-slate-400">Trim Size</Label>
+                <Select value={kdpTrimSize} onValueChange={setKdpTrimSize}>
+                  <SelectTrigger className="mt-1 bg-slate-800 border-slate-600" data-testid="select-kdp-trim-size">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="8.5x8.5">Square (8.5" x 8.5")</SelectItem>
+                    <SelectItem value="8x10">Portrait (8" x 10")</SelectItem>
+                    <SelectItem value="6x9">Trade (6" x 9")</SelectItem>
+                    <SelectItem value="7x10">Large (7" x 10")</SelectItem>
+                    <SelectItem value="8.25x6">Landscape (8.25" x 6")</SelectItem>
+                    <SelectItem value="5x8">Pocket (5" x 8")</SelectItem>
+                    <SelectItem value="5.5x8.5">Digest (5.5" x 8.5")</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-xs text-slate-400">Font Family</Label>
+                <Select value={kdpFont} onValueChange={setKdpFont}>
+                  <SelectTrigger className="mt-1 bg-slate-800 border-slate-600" data-testid="select-kdp-font">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="georgia">Georgia (Classic)</SelectItem>
+                    <SelectItem value="times">Times New Roman</SelectItem>
+                    <SelectItem value="garamond">Garamond (Elegant)</SelectItem>
+                    <SelectItem value="palatino">Palatino</SelectItem>
+                    <SelectItem value="baskerville">Baskerville</SelectItem>
+                    <SelectItem value="caslon">Caslon</SelectItem>
+                    <SelectItem value="bookman">Bookman</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-xs text-slate-400">Page Margins</Label>
+                <Select value={kdpMargins} onValueChange={setKdpMargins}>
+                  <SelectTrigger className="mt-1 bg-slate-800 border-slate-600" data-testid="select-kdp-margins">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="minimal">Minimal (0.5")</SelectItem>
+                    <SelectItem value="standard">Standard (0.75")</SelectItem>
+                    <SelectItem value="generous">Generous (1")</SelectItem>
+                    <SelectItem value="gutter">Gutter-Optimized (inside 0.875")</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg mt-5">
+                <div>
+                  <Label className="text-xs text-slate-400">Include Bleed</Label>
+                  <p className="text-[10px] text-slate-500">+0.125" on each edge</p>
+                </div>
+                <Switch 
+                  checked={kdpBleed} 
+                  onCheckedChange={setKdpBleed}
+                  data-testid="switch-kdp-bleed"
+                />
+              </div>
             </div>
             
             <div className="bg-slate-800/50 p-4 rounded-lg space-y-2">

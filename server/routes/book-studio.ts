@@ -1854,7 +1854,29 @@ router.post("/export/pdf", async (req, res) => {
 // KDP-Ready Illustrated Children's Book Export
 router.post("/export/kdp-illustrated", async (req, res) => {
   try {
-    const { project, trimSize = "8.5x8.5", bleed = true } = req.body;
+    const { project, trimSize = "8.5x8.5", bleed = true, fontFamily = "georgia", margins = "standard" } = req.body;
+    
+    // Professional typography font stacks
+    const fontStacks: Record<string, string> = {
+      georgia: "'Georgia', 'Cambria', 'Times New Roman', serif",
+      times: "'Times New Roman', 'Times', serif",
+      garamond: "'Garamond', 'EB Garamond', 'Georgia', serif",
+      palatino: "'Palatino Linotype', 'Palatino', 'Book Antiqua', serif",
+      baskerville: "'Baskerville', 'Baskerville Old Face', 'Georgia', serif",
+      caslon: "'Adobe Caslon Pro', 'Caslon', 'Georgia', serif",
+      bookman: "'Bookman Old Style', 'Bookman', 'Georgia', serif"
+    };
+    
+    // Margin configurations for professional book layout
+    const marginConfigs: Record<string, { inside: number; outside: number; top: number; bottom: number }> = {
+      minimal: { inside: 0.5, outside: 0.5, top: 0.5, bottom: 0.5 },
+      standard: { inside: 0.75, outside: 0.625, top: 0.75, bottom: 0.625 },
+      generous: { inside: 1, outside: 0.75, top: 0.875, bottom: 0.75 },
+      gutter: { inside: 0.875, outside: 0.5, top: 0.75, bottom: 0.625 } // Extra inside margin for binding
+    };
+    
+    const selectedFont = fontStacks[fontFamily] || fontStacks.georgia;
+    const selectedMargins = marginConfigs[margins] || marginConfigs.standard;
     
     // KDP trim sizes - these are FINAL CUT dimensions (after trimming)
     const trimSizes: Record<string, { width: number; height: number; name: string }> = {
@@ -1864,6 +1886,8 @@ router.post("/export/kdp-illustrated", async (req, res) => {
       "7x10": { width: 7, height: 10, name: "Large (7\" x 10\")" },
       "8.25x6": { width: 8.25, height: 6, name: "Landscape (8.25\" x 6\")" },
       "8.25x8.25": { width: 8.25, height: 8.25, name: "Square Alt (8.25\" x 8.25\")" },
+      "5x8": { width: 5, height: 8, name: "Pocket (5\" x 8\")" },
+      "5.5x8.5": { width: 5.5, height: 8.5, name: "Digest (5.5\" x 8.5\")" },
     };
     
     const size = trimSizes[trimSize] || trimSizes["8.5x8.5"];
@@ -1890,9 +1914,11 @@ router.post("/export/kdp-illustrated", async (req, res) => {
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { 
-      font-family: 'Georgia', 'Times New Roman', serif; 
+      font-family: ${selectedFont}; 
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+      font-size: 12pt;
+      line-height: 1.6;
     }
     .page {
       width: ${pageWidth}in;
