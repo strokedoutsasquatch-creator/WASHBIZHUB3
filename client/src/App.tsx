@@ -12,21 +12,23 @@ import { LocationDesignProvider } from "@/contexts/LocationDesignContext";
 import { PersonaProvider } from "@/contexts/PersonaContext";
 import { AuthModalProvider } from "@/components/AuthModal";
 import { SignOutConfirmationProvider } from "@/components/SignOutConfirmation";
-import { NavigationMenu } from "@/components/NavigationMenu";
-import { PersonaHeader } from "@/components/PersonaHeader";
-import { MegaMenu } from "@/components/MegaMenu";
 import { Footer } from "@/components/Footer";
-import { DeferredAIChatWidget } from "@/components/DeferredAIChatWidget";
-import { FloatingFeedbackButton } from "@/components/FloatingFeedbackButton";
 import { usePageTracking } from "@/components/Analytics";
 import { useAuth } from "@/hooks/useAuth";
 import { LoadingFallback, FullPageLoadingFallback } from "@/components/LoadingFallback";
 import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PageTransition } from "@/components/PageTransition";
-import AdminBar from "@/components/AdminBar";
-import { TrialBanner } from "@/components/monetization";
-import { ExitIntentModal } from "@/components/ExitIntentModal";
+
+// Lazy load heavy shell components to reduce build memory
+const NavigationMenu = lazy(() => import("@/components/NavigationMenu").then(m => ({ default: m.NavigationMenu })));
+const PersonaHeader = lazy(() => import("@/components/PersonaHeader").then(m => ({ default: m.PersonaHeader })));
+const MegaMenu = lazy(() => import("@/components/MegaMenu").then(m => ({ default: m.MegaMenu })));
+const DeferredAIChatWidget = lazy(() => import("@/components/DeferredAIChatWidget").then(m => ({ default: m.DeferredAIChatWidget })));
+const FloatingFeedbackButton = lazy(() => import("@/components/FloatingFeedbackButton").then(m => ({ default: m.FloatingFeedbackButton })));
+const AdminBar = lazy(() => import("@/components/AdminBar"));
+const TrialBanner = lazy(() => import("@/components/monetization").then(m => ({ default: m.TrialBanner })));
+const ExitIntentModal = lazy(() => import("@/components/ExitIntentModal").then(m => ({ default: m.ExitIntentModal })));
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
@@ -2503,9 +2505,13 @@ function AppContent() {
   if (isFullScreenApp) {
     return (
       <>
-        <AdminBar />
+        <Suspense fallback={null}>
+          <AdminBar />
+        </Suspense>
         {isAuthenticated && user?.trialEndDate && (
-          <TrialBanner trialEndDate={user.trialEndDate} />
+          <Suspense fallback={null}>
+            <TrialBanner trialEndDate={user.trialEndDate} />
+          </Suspense>
         )}
         <ScrollToTop />
         <Suspense fallback={null}>
@@ -2524,9 +2530,13 @@ function AppContent() {
   
   return (
     <>
-      <AdminBar />
+      <Suspense fallback={null}>
+        <AdminBar />
+      </Suspense>
       {isAuthenticated && user?.trialEndDate && (
-        <TrialBanner trialEndDate={user.trialEndDate} />
+        <Suspense fallback={null}>
+          <TrialBanner trialEndDate={user.trialEndDate} />
+        </Suspense>
       )}
       <ScrollToTop />
       <Helmet>
@@ -2544,7 +2554,9 @@ function AppContent() {
         <Suspense fallback={null}>
           <DeferredAnalytics />
         </Suspense>
-        <MegaMenu />
+        <Suspense fallback={null}>
+          <MegaMenu />
+        </Suspense>
         <main id="main-content" role="main" className="flex-1">
           <RouteErrorBoundary>
             <PageTransition>
@@ -2556,8 +2568,10 @@ function AppContent() {
         </main>
         {!hasCustomFooter && <Footer />}
       </div>
-      {!hideChatWidget && <DeferredAIChatWidget />}
-      <FloatingFeedbackButton />
+      <Suspense fallback={null}>
+        {!hideChatWidget && <DeferredAIChatWidget />}
+        <FloatingFeedbackButton />
+      </Suspense>
     </>
   );
 }
@@ -2578,7 +2592,9 @@ function App() {
                           <AuthModalProvider>
                             <AppContent />
                             <Toaster />
-                            <ExitIntentModal />
+                            <Suspense fallback={null}>
+                              <ExitIntentModal />
+                            </Suspense>
                           </AuthModalProvider>
                         </SignOutConfirmationProvider>
                       </TooltipProvider>
@@ -2597,7 +2613,9 @@ function App() {
                         <AuthModalProvider>
                           <AppContent />
                           <Toaster />
-                          <ExitIntentModal />
+                          <Suspense fallback={null}>
+                            <ExitIntentModal />
+                          </Suspense>
                         </AuthModalProvider>
                       </SignOutConfirmationProvider>
                     </TooltipProvider>
