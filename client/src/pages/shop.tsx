@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   ShoppingBag, Package, Sparkles, Truck, 
-  CheckCircle, ArrowRight, Star, Shield, Award
+  CheckCircle, ArrowRight, Star, Shield, Award, AlertCircle
 } from "lucide-react";
 
 const SUPPLIES = [
@@ -17,7 +17,8 @@ const SUPPLIES = [
     category: "Chemicals",
     image: null,
     badge: null,
-    sku: "WBH-SOAP-001"
+    sku: "WBH-SOAP-001",
+    quantity: 24
   },
   {
     id: "fabric-softener",
@@ -27,7 +28,8 @@ const SUPPLIES = [
     category: "Chemicals",
     image: null,
     badge: null,
-    sku: "WBH-SOFT-001"
+    sku: "WBH-SOFT-001",
+    quantity: 18
   },
   {
     id: "bleach-commercial",
@@ -37,7 +39,8 @@ const SUPPLIES = [
     category: "Chemicals",
     image: null,
     badge: null,
-    sku: "WBH-BLCH-001"
+    sku: "WBH-BLCH-001",
+    quantity: 32
   },
   {
     id: "starter-kit",
@@ -47,7 +50,8 @@ const SUPPLIES = [
     category: "Bundles",
     image: null,
     badge: "Best Value",
-    sku: "WBH-STRK-001"
+    sku: "WBH-STRK-001",
+    quantity: 5
   },
   {
     id: "cleaning-kit",
@@ -57,7 +61,8 @@ const SUPPLIES = [
     category: "Maintenance",
     image: null,
     badge: null,
-    sku: "WBH-CLNK-001"
+    sku: "WBH-CLNK-001",
+    quantity: 15
   }
 ];
 
@@ -68,7 +73,8 @@ const SUBSCRIPTIONS = [
     description: "Monthly delivery of essential supplies based on your store size. Never run out.",
     price: 199,
     period: "month",
-    features: ["Auto-replenishment", "10% savings", "Free shipping", "Customizable contents"]
+    features: ["Auto-replenishment", "10% savings", "Free shipping", "Customizable contents"],
+    quantity: null // Subscriptions don't have inventory limits
   }
 ];
 
@@ -79,7 +85,8 @@ const MERCHANDISE = [
     description: "Premium cotton t-shirt with WashBizHub logo. Show your industry pride.",
     price: 29,
     category: "Apparel",
-    sku: "WBH-TSH-001"
+    sku: "WBH-TSH-001",
+    quantity: 50
   },
   {
     id: "hat",
@@ -87,9 +94,37 @@ const MERCHANDISE = [
     description: "Embroidered cap with WashBizHub logo. Adjustable fit.",
     price: 24,
     category: "Apparel",
-    sku: "WBH-HAT-001"
+    sku: "WBH-HAT-001",
+    quantity: 35
   }
 ];
+
+function StockBadge({ quantity }: { quantity: number | null }) {
+  if (quantity === null) return null;
+  
+  if (quantity === 0) {
+    return (
+      <Badge variant="outline" className="text-red-600 border-red-300 bg-red-50 dark:bg-red-900/20">
+        <AlertCircle className="w-3 h-3 mr-1" />
+        Out of Stock
+      </Badge>
+    );
+  }
+  
+  if (quantity <= 5) {
+    return (
+      <Badge variant="outline" className="text-amber-600 border-amber-300 bg-amber-50 dark:bg-amber-900/20">
+        Only {quantity} left
+      </Badge>
+    );
+  }
+  
+  return (
+    <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50 dark:bg-green-900/20">
+      {quantity} in stock
+    </Badge>
+  );
+}
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -137,10 +172,17 @@ const breadcrumbSchema = {
 };
 
 function ProductCard({ product }: { product: typeof SUPPLIES[0] }) {
+  const isOutOfStock = product.quantity === 0;
+  
   return (
-    <Card className="overflow-hidden hover-elevate" data-testid={`card-product-${product.id}`}>
-      <div className="h-48 bg-muted/50 flex items-center justify-center">
+    <Card className={`overflow-hidden hover-elevate ${isOutOfStock ? 'opacity-75' : ''}`} data-testid={`card-product-${product.id}`}>
+      <div className="h-48 bg-muted/50 flex items-center justify-center relative">
         <Package className="w-16 h-16 text-muted-foreground/30" />
+        {isOutOfStock && (
+          <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
+            <Badge variant="destructive" className="text-sm">Out of Stock</Badge>
+          </div>
+        )}
       </div>
       <CardContent className="p-6">
         <div className="flex items-start justify-between gap-2 mb-2">
@@ -151,10 +193,18 @@ function ProductCard({ product }: { product: typeof SUPPLIES[0] }) {
         </div>
         <h3 className="font-semibold text-foreground mb-2">{product.name}</h3>
         <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{product.description}</p>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 mb-3">
           <span className="text-2xl font-bold text-[#C8A661]">${product.price}</span>
-          <Button size="sm" data-testid={`button-add-${product.id}`}>Add to Cart</Button>
+          <StockBadge quantity={product.quantity} />
         </div>
+        <Button 
+          size="sm" 
+          className="w-full"
+          disabled={isOutOfStock}
+          data-testid={`button-add-${product.id}`}
+        >
+          {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+        </Button>
       </CardContent>
     </Card>
   );
@@ -298,21 +348,36 @@ export default function Shop() {
               <p className="text-muted-foreground">Show your industry pride</p>
             </div>
             <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
-              {MERCHANDISE.map((product) => (
-                <Card key={product.id} className="overflow-hidden hover-elevate" data-testid={`card-merch-${product.id}`}>
-                  <div className="h-40 bg-muted/50 flex items-center justify-center">
-                    <Package className="w-12 h-12 text-muted-foreground/30" />
-                  </div>
-                  <CardContent className="p-6 text-center">
-                    <h3 className="font-semibold text-foreground mb-2">{product.name}</h3>
-                    <p className="text-sm text-muted-foreground mb-4">{product.description}</p>
-                    <div className="flex items-center justify-center gap-4">
-                      <span className="text-xl font-bold text-[#C8A661]">${product.price}</span>
-                      <Button size="sm" data-testid={`button-buy-${product.id}`}>Buy Now</Button>
+              {MERCHANDISE.map((product) => {
+                const isOutOfStock = product.quantity === 0;
+                return (
+                  <Card key={product.id} className={`overflow-hidden hover-elevate ${isOutOfStock ? 'opacity-75' : ''}`} data-testid={`card-merch-${product.id}`}>
+                    <div className="h-40 bg-muted/50 flex items-center justify-center relative">
+                      <Package className="w-12 h-12 text-muted-foreground/30" />
+                      {isOutOfStock && (
+                        <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
+                          <Badge variant="destructive" className="text-sm">Out of Stock</Badge>
+                        </div>
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    <CardContent className="p-6 text-center">
+                      <h3 className="font-semibold text-foreground mb-2">{product.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-3">{product.description}</p>
+                      <div className="flex items-center justify-center gap-2 mb-3">
+                        <span className="text-xl font-bold text-[#C8A661]">${product.price}</span>
+                        <StockBadge quantity={product.quantity} />
+                      </div>
+                      <Button 
+                        size="sm" 
+                        disabled={isOutOfStock}
+                        data-testid={`button-buy-${product.id}`}
+                      >
+                        {isOutOfStock ? 'Out of Stock' : 'Buy Now'}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         </section>
