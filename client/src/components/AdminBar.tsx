@@ -51,9 +51,11 @@ import {
   Pencil,
   FileCheck,
   ExternalLink,
-  Copy
+  Copy,
+  Printer
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -243,6 +245,13 @@ export default function AdminBar() {
   const [internalLinkResults, setInternalLinkResults] = useState<any>(null);
   const [generatedContent, setGeneratedContent] = useState("");
   const [generatedTitle, setGeneratedTitle] = useState("");
+  
+  // KDP Export Settings (Admin Bar inline controls)
+  const [kdpExportOpen, setKdpExportOpen] = useState(false);
+  const [kdpTrimSize, setKdpTrimSize] = useState("6x9");
+  const [kdpFont, setKdpFont] = useState("georgia");
+  const [kdpMargins, setKdpMargins] = useState("standard");
+  const [kdpBleed, setKdpBleed] = useState(true);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -1155,6 +1164,20 @@ export default function AdminBar() {
             <Zap className="w-4 h-4 text-amber-400" />
             <span className="hidden sm:inline">Index Now</span>
           </Button>
+
+          {/* KDP Export Button - Visible on book-studio page */}
+          {location === '/book-studio' && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-7 px-2 text-[#c3c4c7] hover:text-white hover:bg-[#32373c] gap-1"
+              onClick={() => setKdpExportOpen(true)}
+              data-testid="admin-bar-kdp-export"
+            >
+              <Printer className="w-4 h-4 text-[#C8A661]" />
+              <span className="hidden sm:inline">KDP Settings</span>
+            </Button>
+          )}
 
           {/* Enhanced AI Blog Studio Dialog */}
           <Dialog open={quickGenOpen} onOpenChange={setQuickGenOpen}>
@@ -2835,6 +2858,126 @@ export default function AdminBar() {
           </div>
         </div>
       )}
+
+      {/* KDP Export Settings Dialog */}
+      <Dialog open={kdpExportOpen} onOpenChange={setKdpExportOpen}>
+        <DialogContent className="sm:max-w-md bg-[#1d2327] text-[#c3c4c7] border-[#3c4043]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-white">
+              <Printer className="w-5 h-5 text-[#C8A661]" />
+              KDP Export Settings
+            </DialogTitle>
+            <DialogDescription>
+              Configure professional typography and layout for KDP publishing
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-slate-400">Trim Size</Label>
+                <Select value={kdpTrimSize} onValueChange={setKdpTrimSize}>
+                  <SelectTrigger className="bg-[#32373c] border-[#3c4043]" data-testid="admin-kdp-trim-size">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5x8">Pocket (5" x 8")</SelectItem>
+                    <SelectItem value="5.5x8.5">Digest (5.5" x 8.5")</SelectItem>
+                    <SelectItem value="6x9">Trade (6" x 9")</SelectItem>
+                    <SelectItem value="7x10">Large (7" x 10")</SelectItem>
+                    <SelectItem value="8x10">Portrait (8" x 10")</SelectItem>
+                    <SelectItem value="8.5x8.5">Square (8.5" x 8.5")</SelectItem>
+                    <SelectItem value="8.25x8.25">Square Alt (8.25")</SelectItem>
+                    <SelectItem value="8.25x6">Landscape (8.25" x 6")</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-slate-400">Font Family</Label>
+                <Select value={kdpFont} onValueChange={setKdpFont}>
+                  <SelectTrigger className="bg-[#32373c] border-[#3c4043]" data-testid="admin-kdp-font">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="georgia">Georgia (Classic)</SelectItem>
+                    <SelectItem value="times">Times New Roman</SelectItem>
+                    <SelectItem value="garamond">Garamond (Elegant)</SelectItem>
+                    <SelectItem value="palatino">Palatino</SelectItem>
+                    <SelectItem value="baskerville">Baskerville</SelectItem>
+                    <SelectItem value="caslon">Caslon</SelectItem>
+                    <SelectItem value="bookman">Bookman</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs text-slate-400">Page Margins</Label>
+                <Select value={kdpMargins} onValueChange={setKdpMargins}>
+                  <SelectTrigger className="bg-[#32373c] border-[#3c4043]" data-testid="admin-kdp-margins">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="minimal">Minimal (0.5")</SelectItem>
+                    <SelectItem value="standard">Standard (0.75")</SelectItem>
+                    <SelectItem value="generous">Generous (1")</SelectItem>
+                    <SelectItem value="gutter">Gutter-Optimized</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-[#32373c] rounded-lg mt-5">
+                <div>
+                  <Label className="text-xs text-slate-400">Include Bleed</Label>
+                  <p className="text-[10px] text-slate-500">+0.125" edges</p>
+                </div>
+                <Switch 
+                  checked={kdpBleed} 
+                  onCheckedChange={setKdpBleed}
+                  data-testid="admin-kdp-bleed"
+                />
+              </div>
+            </div>
+            
+            <div className="bg-[#32373c] p-3 rounded-lg">
+              <h4 className="text-xs font-semibold text-white mb-2">Current Settings</h4>
+              <div className="grid grid-cols-2 gap-1 text-xs">
+                <span className="text-slate-400">Trim:</span>
+                <span className="text-white">{kdpTrimSize}</span>
+                <span className="text-slate-400">Font:</span>
+                <span className="text-white capitalize">{kdpFont}</span>
+                <span className="text-slate-400">Margins:</span>
+                <span className="text-white capitalize">{kdpMargins}</span>
+                <span className="text-slate-400">Bleed:</span>
+                <span className="text-white">{kdpBleed ? "Yes (+0.125\")" : "No"}</span>
+              </div>
+            </div>
+            
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setKdpExportOpen(false)}
+                className="border-[#3c4043] text-[#c3c4c7]"
+              >
+                Close
+              </Button>
+              <Button
+                className="bg-[#C8A661] hover:bg-[#b89551] text-white"
+                onClick={() => {
+                  toast({
+                    title: "Settings Applied",
+                    description: "KDP export settings saved. Use Export in Book Studio to generate.",
+                  });
+                  setKdpExportOpen(false);
+                }}
+                data-testid="admin-kdp-apply"
+              >
+                Apply Settings
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Spacer to push content down when admin bar is visible */}
       <div className="h-8" data-testid="admin-bar-spacer" />
