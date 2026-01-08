@@ -45,7 +45,7 @@ import {
   Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, Heading1, Heading2, Heading3,
   MessageSquare, Settings, FileDown, Printer, Share2, Eye, ChevronRight,
   ChevronDown, ChevronUp, ChevronLeft, GripVertical, X, MoreVertical, FileImage, Video, Mic,
-  Play, Pause, RotateCcw, Clock, Users, Target, TrendingUp, Star,
+  Play, Pause, RotateCcw, Clock, Users, Target, TrendingUp, Star, Heart,
   Palette, Layers, Grid, BookCopy, Library, FolderOpen, FilePlus,
   Undo2, Redo2, Strikethrough, Quote, Code, Link2, Table2, Minus, HighlighterIcon,
   Maximize2, Minimize2, AlertTriangle, SpellCheck, FileUp, History, Bot,
@@ -711,6 +711,29 @@ export default function BookStudio() {
       setCurrentPageIndex(0);
     }
   }, [pageIllustrations.length, currentPageIndex]);
+  
+  // Auto-load saved projects when dialog opens (refresh every time)
+  useEffect(() => {
+    if (showNewBookDialog && !loadingProjects) {
+      setLoadingProjects(true);
+      fetch('/api/book-studio/projects', { credentials: 'include' })
+        .then(res => res.ok ? res.json() : [])
+        .then(projects => {
+          setSavedProjects(projects.map((p: any) => ({
+            id: p.id,
+            title: p.title,
+            author: p.author || "Unknown",
+            genre: p.genre || "General",
+            status: p.status || "draft",
+            wordCount: p.wordCount || 0,
+            updatedAt: p.updatedAt,
+            coverImage: p.coverImage
+          })));
+        })
+        .catch(() => {})
+        .finally(() => setLoadingProjects(false));
+    }
+  }, [showNewBookDialog]);
 
   const updateWordCount = useCallback((content: string) => {
     const text = content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -3049,35 +3072,215 @@ export default function BookStudio() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <BookOpen className="w-6 h-6 text-[#C8A661]" />
-              Create New Book
+              Book Studio
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Start your next book project. Works for any topic - laundromats, stroke recovery, business guides, anything.
+              Load a saved project or start a new book. Works for any topic.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 mt-4">
-            {/* Quick Template: The Laundromat Bible */}
-            <Button
-              variant="outline"
-              className="w-full border-[#C8A661] text-[#C8A661] hover:bg-[#C8A661]/10"
-              onClick={() => {
-                setProject(prev => ({
-                  ...prev,
-                  title: "The Laundromat Bible",
-                  subtitle: "Three Generations' Guide to Building, Running, and Scaling a Profitable Laundry Business",
-                  author: "Nick Kremers with Larry Larsen",
-                  description: "This ain't your grandpa's laundry manual, but it's got his grit. Three generations of Kremers sweat—Grandpa's coin routes, Dad's Dexter fixes, my stroke comeback at 36—paired with Larry's 50+ years owning and consulting via laundromat123.com. This guide's for every hustler: single moms grinding, newbies dreaming, investors scaling.",
-                  genre: "Business & Finance",
-                  targetAudience: "First-time laundromat buyers, current operators looking to optimize, investors seeking to add laundromats to their portfolio, equipment distributors, and anyone rebuilding after setbacks.",
-                  status: "writing"
-                }));
-                toast({ title: "The Laundromat Bible loaded!", description: "Ready to collaborate with Larry" });
-              }}
-              data-testid="button-load-bible"
-            >
-              <BookMarked className="w-4 h-4 mr-2" />
-              Quick Start: The Laundromat Bible (Nick + Larry)
-            </Button>
+          
+          {/* Tabs: Library / New Book */}
+          <Tabs defaultValue="library" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-slate-800">
+              <TabsTrigger value="library" data-testid="tab-library">
+                <Library className="w-4 h-4 mr-2" />
+                My Library
+              </TabsTrigger>
+              <TabsTrigger value="new" data-testid="tab-new-book">
+                <FilePlus className="w-4 h-4 mr-2" />
+                New Book
+              </TabsTrigger>
+            </TabsList>
+            
+            {/* Library Tab - Load saved projects */}
+            <TabsContent value="library" className="space-y-3 mt-4">
+              {loadingProjects ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-6 h-6 animate-spin text-[#C8A661]" />
+                  <span className="ml-2 text-slate-400">Loading your books...</span>
+                </div>
+              ) : savedProjects.length > 0 ? (
+                <ScrollArea className="h-64">
+                  <div className="space-y-2">
+                    {savedProjects.map((saved) => (
+                      <div
+                        key={saved.id}
+                        className="p-3 bg-slate-800 rounded-lg cursor-pointer hover:bg-slate-700 transition-colors border border-slate-700 hover:border-[#C8A661]"
+                        onClick={async () => {
+                          // Load full project from API
+                          try {
+                            const res = await fetch(`/api/book-studio/projects/${saved.id}`, {
+                              credentials: 'include'
+                            });
+                            if (res.ok) {
+                              const fullProject = await res.json();
+                              setProject({
+                                id: fullProject.id,
+                                title: fullProject.title,
+                                subtitle: fullProject.subtitle || "",
+                                author: fullProject.author || "Nick Kremers",
+                                description: fullProject.description || "",
+                                genre: fullProject.genre || "Business & Finance",
+                                targetAudience: fullProject.targetAudience || "",
+                                chapters: fullProject.chapters || [],
+                                createdAt: fullProject.createdAt,
+                                updatedAt: fullProject.updatedAt,
+                                wordCount: fullProject.wordCount || 0,
+                                status: fullProject.status || "draft",
+                                isIllustratedMode: fullProject.isIllustratedMode || false,
+                                artStyle: fullProject.artStyle || "watercolor",
+                                ageRange: fullProject.ageRange || "3-5",
+                                characters: fullProject.characters || [],
+                                pageIllustrations: fullProject.pageIllustrations || []
+                              });
+                              setShowNewBookDialog(false);
+                              toast({ title: "Project loaded!", description: saved.title });
+                            }
+                          } catch (error) {
+                            toast({ title: "Failed to load project", variant: "destructive" });
+                          }
+                        }}
+                        data-testid={`button-load-project-${saved.id}`}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <h4 className="font-medium text-white">{saved.title}</h4>
+                            <p className="text-xs text-slate-400">{saved.author}</p>
+                          </div>
+                          <Badge variant="outline" className="text-xs border-slate-600">
+                            {saved.status}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+                          <span>{saved.wordCount.toLocaleString()} words</span>
+                          <span>{saved.genre}</span>
+                          <span>Updated {new Date(saved.updatedAt).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              ) : (
+                <div className="text-center py-8 text-slate-400">
+                  <Library className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                  <p>No saved books yet</p>
+                  <p className="text-xs mt-1">Create your first book to get started</p>
+                </div>
+              )}
+              
+              <Button
+                variant="outline"
+                className="w-full border-slate-600 text-slate-300"
+                onClick={async () => {
+                  setLoadingProjects(true);
+                  try {
+                    const res = await fetch('/api/book-studio/projects', {
+                      credentials: 'include'
+                    });
+                    if (res.ok) {
+                      const projects = await res.json();
+                      setSavedProjects(projects.map((p: any) => ({
+                        id: p.id,
+                        title: p.title,
+                        author: p.author || "Unknown",
+                        genre: p.genre || "General",
+                        status: p.status || "draft",
+                        wordCount: p.wordCount || 0,
+                        updatedAt: p.updatedAt,
+                        coverImage: p.coverImage
+                      })));
+                    }
+                  } catch (error) {
+                    toast({ title: "Failed to load library", variant: "destructive" });
+                  } finally {
+                    setLoadingProjects(false);
+                  }
+                }}
+                data-testid="button-refresh-library"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Refresh Library
+              </Button>
+            </TabsContent>
+            
+            {/* New Book Tab */}
+            <TabsContent value="new" className="space-y-4 mt-4">
+            {/* Quick Templates */}
+            <div className="space-y-2">
+              <Label className="text-xs text-slate-400">QUICK TEMPLATES</Label>
+              <Button
+                variant="outline"
+                className="w-full border-[#C8A661] text-[#C8A661] hover:bg-[#C8A661]/10 justify-start"
+                onClick={() => {
+                  setProject(prev => ({
+                    ...prev,
+                    title: "The Laundromat Bible",
+                    subtitle: "Three Generations' Guide to Building, Running, and Scaling a Profitable Laundry Business",
+                    author: "Nick Kremers with Larry Larsen",
+                    description: "This ain't your grandpa's laundry manual, but it's got his grit. Three generations of Kremers sweat—Grandpa's coin routes, Dad's Dexter fixes, my stroke comeback at 36—paired with Larry's 50+ years owning and consulting via laundromat123.com. This guide's for every hustler: single moms grinding, newbies dreaming, investors scaling.",
+                    genre: "Business & Finance",
+                    targetAudience: "First-time laundromat buyers, current operators looking to optimize, investors seeking to add laundromats to their portfolio, equipment distributors, and anyone rebuilding after setbacks.",
+                    status: "writing"
+                  }));
+                  setShowNewBookDialog(false);
+                  toast({ title: "The Laundromat Bible loaded!", description: "Ready to collaborate with Larry" });
+                }}
+                data-testid="button-load-bible"
+              >
+                <BookMarked className="w-4 h-4 mr-2" />
+                The Laundromat Bible (Nick + Larry)
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full border-green-500/50 text-green-400 hover:bg-green-500/10 justify-start"
+                onClick={() => {
+                  setProject(prev => ({
+                    ...prev,
+                    title: "Ultimate Stroke Recovery Bible",
+                    subtitle: "From Hospital to Home: A Complete Guide to Rebuilding Your Life After Stroke",
+                    author: "Nick Kremers",
+                    description: "My personal journey from a devastating stroke at 36 to running a tech company. This book combines my experience with the latest rehab science, providing a comprehensive guide for stroke survivors and their caregivers.",
+                    genre: "Health & Wellness",
+                    targetAudience: "Stroke survivors, caregivers, family members, physical therapists, and anyone facing a major health setback.",
+                    status: "writing"
+                  }));
+                  setShowNewBookDialog(false);
+                  toast({ title: "Stroke Recovery Bible loaded!", description: "Let's help others recover" });
+                }}
+                data-testid="button-load-stroke"
+              >
+                <Heart className="w-4 h-4 mr-2" />
+                Ultimate Stroke Recovery Bible
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full border-purple-500/50 text-purple-400 hover:bg-purple-500/10 justify-start"
+                onClick={() => {
+                  setProject(prev => ({
+                    ...prev,
+                    title: "Stroked Out Sasquatch",
+                    subtitle: "A Children's Picture Book About Overcoming Challenges",
+                    author: "Nick Kremers",
+                    description: "A heartwarming children's book about Sammy the Sasquatch who has a stroke and learns to walk, talk, and hug again with help from his forest friends. Teaches kids about resilience, patience, and supporting loved ones through tough times.",
+                    genre: "Children's Picture Book",
+                    targetAudience: "Children ages 3-8, families dealing with a parent's stroke, teachers and counselors.",
+                    status: "planning",
+                    isIllustratedMode: true,
+                    artStyle: "watercolor",
+                    ageRange: "3-5"
+                  }));
+                  setShowNewBookDialog(false);
+                  setSidebarTab("illustrations");
+                  toast({ title: "Stroked Out Sasquatch loaded!", description: "Illustrated book mode enabled" });
+                }}
+                data-testid="button-load-sasquatch"
+              >
+                <ImageIcon className="w-4 h-4 mr-2" />
+                Stroked Out Sasquatch (Illustrated)
+              </Button>
+            </div>
             
             <Separator className="bg-slate-700" />
             
@@ -3209,7 +3412,8 @@ export default function BookStudio() {
               <FilePlus className="w-4 h-4 mr-2" />
               {project.isIllustratedMode ? "Create Picture Book" : "Create Book"}
             </Button>
-          </div>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
       
@@ -4077,29 +4281,50 @@ export default function BookStudio() {
                   const file = e.target.files?.[0];
                   if (file) {
                     setIsAnalyzingManuscript(true);
-                    toast({ title: "Analyzing manuscript...", description: file.name });
+                    toast({ title: "Analyzing manuscript...", description: `${file.name} (${(file.size / 1024).toFixed(0)}KB)` });
                     
-                    // Simulate analysis (will be replaced with real API)
-                    setTimeout(() => {
-                      setManuscriptAnalysis({
-                        wordCount: 45000,
-                        chapterCount: 12,
-                        estimatedReadTime: "3-4 hours",
-                        suggestedGenre: "Business & Finance",
-                        keyThemes: ["Entrepreneurship", "Investment", "Due Diligence"],
-                        writingStyleAnalysis: "Clear, professional tone with industry expertise. Good use of examples and actionable advice.",
-                        improvementSuggestions: [
-                          "Consider adding more visual diagrams",
-                          "Some chapters could benefit from case studies",
-                          "Strengthen the conclusion with key takeaways"
-                        ],
-                        chapters: [
-                          { title: "Introduction", content: "Sample content...", wordCount: 2500 },
-                          { title: "Chapter 1: Getting Started", content: "Sample...", wordCount: 4000 }
-                        ]
+                    try {
+                      // Upload and analyze via API (uses cost-optimized Gemini Flash)
+                      const formData = new FormData();
+                      formData.append('file', file);
+                      
+                      const response = await fetch('/api/book-studio/manuscript/analyze', {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'include'
                       });
+                      
+                      if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Failed to analyze manuscript');
+                      }
+                      
+                      const analysis = await response.json();
+                      
+                      setManuscriptAnalysis({
+                        wordCount: analysis.wordCount,
+                        chapterCount: analysis.chapterCount,
+                        estimatedReadTime: analysis.estimatedReadTime,
+                        suggestedGenre: analysis.suggestedGenre,
+                        keyThemes: analysis.keyThemes || [],
+                        writingStyleAnalysis: analysis.writingStyleAnalysis,
+                        improvementSuggestions: analysis.improvementSuggestions || [],
+                        chapters: analysis.chapters || []
+                      });
+                      
+                      toast({ 
+                        title: "Analysis complete!", 
+                        description: `${analysis.wordCount.toLocaleString()} words in ${analysis.chapterCount} chapters` 
+                      });
+                    } catch (error: any) {
+                      toast({ 
+                        title: "Analysis failed", 
+                        description: error.message || "Failed to analyze manuscript",
+                        variant: "destructive"
+                      });
+                    } finally {
                       setIsAnalyzingManuscript(false);
-                    }, 3000);
+                    }
                   }
                 }}
                 data-testid="input-manuscript-upload"

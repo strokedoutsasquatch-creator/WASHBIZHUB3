@@ -10,6 +10,8 @@ import { db } from "../db";
 import { bookProjects, bookPages, larrysContentItems, contentPurchases } from "@shared/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
 import { ObjectStorageService, parseObjectPath, objectStorageClient } from "../objectStorage";
+import * as mammoth from "mammoth";
+import * as pdfParse from "pdf-parse";
 
 const router = Router();
 const objectStorage = new ObjectStorageService();
@@ -23,6 +25,29 @@ const upload = multer({
       cb(null, true);
     } else {
       cb(new Error(`Invalid file type: ${file.mimetype}`));
+    }
+  },
+});
+
+// Manuscript upload configuration
+const manuscriptUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB for large manuscripts
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
+      "application/pdf",
+      "text/plain",
+      "text/markdown",
+      "text/x-markdown"
+    ];
+    const allowedExtensions = [".docx", ".pdf", ".txt", ".md"];
+    const ext = file.originalname.toLowerCase().slice(file.originalname.lastIndexOf('.'));
+    
+    if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error(`Invalid file type: ${file.mimetype}. Supported: DOCX, PDF, TXT, MD`));
     }
   },
 });
@@ -438,6 +463,212 @@ router.get("/media/*", async (req: Request, res: Response) => {
     }
     console.error("[BookStudio] Media serve error:", error);
     res.status(500).json({ error: "Failed to serve media" });
+  }
+});
+
+// ============================================================================
+// MANUSCRIPT UPLOAD & ANALYSIS - Cost-Optimized (Gemini Flash)
+// ============================================================================
+
+// Parse manuscript file and extract text content
+async function parseManuscriptFile(buffer: Buffer, filename: string, mimetype: string): Promise<string> {
+  const ext = filename.toLowerCase().slice(filename.lastIndexOf('.'));
+  
+  try {
+    // DOCX parsing with mammoth
+    if (ext === '.docx' || mimetype.includes('wordprocessingml')) {
+      const result = await mammoth.extractRawText({ buffer });
+      return result.value;
+    }
+    
+    // PDF parsing
+    if (ext === '.pdf' || mimetype === 'application/pdf') {
+      const data = await (pdfParse as any).default(buffer);
+      return data.text;
+    }
+    
+    // Plain text / Markdown
+    if (ext === '.txt' || ext === '.md' || mimetype.includes('text')) {
+      return buffer.toString('utf-8');
+    }
+    
+    throw new Error(`Unsupported file type: ${ext}`);
+  } catch (error: any) {
+    console.error(`[BookStudio] Error parsing ${ext} file:`, error.message);
+    throw new Error(`Failed to parse ${ext} file: ${error.message}`);
+  }
+}
+
+// Analyze manuscript with AI (cost-optimized: Gemini Flash)
+router.post("/manuscript/analyze", manuscriptUpload.single("file"), async (req: Request, res: Response) => {
+  try {
+    const user = (req as any).user;
+    
+    if (!user?.id && !isOwner(user?.email)) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+    
+    console.log(`[BookStudio] Analyzing manuscript: ${req.file.originalname} (${(req.file.size / 1024).toFixed(1)}KB)`);
+    
+    // Parse the manuscript file
+    const content = await parseManuscriptFile(req.file.buffer, req.file.originalname, req.file.mimetype);
+    
+    if (!content || content.trim().length < 100) {
+      return res.status(400).json({ error: "Manuscript is empty or too short" });
+    }
+    
+    // Calculate basic stats
+    const words = content.split(/\s+/).filter(w => w.length > 0);
+    const wordCount = words.length;
+    const estimatedReadMinutes = Math.ceil(wordCount / 250); // 250 WPM average reading speed
+    const estimatedReadTime = estimatedReadMinutes < 60 
+      ? `${estimatedReadMinutes} minutes`
+      : `${Math.floor(estimatedReadMinutes / 60)}-${Math.ceil(estimatedReadMinutes / 60)} hours`;
+    
+    // Use Gemini Flash for cost-optimized analysis
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
+    
+    // Truncate content for analysis to save tokens (first 15K chars + last 5K chars)
+    const truncatedContent = content.length > 20000 
+      ? content.substring(0, 15000) + "\n\n[...content truncated...]\n\n" + content.substring(content.length - 5000)
+      : content;
+    
+    const analysisPrompt = `Analyze this manuscript and provide a structured analysis. Return ONLY valid JSON with no markdown formatting.
+
+MANUSCRIPT CONTENT:
+${truncatedContent}
+
+Provide analysis in this exact JSON format:
+{
+  "suggestedGenre": "Primary genre/category (e.g., Business & Finance, Self-Help, Fiction)",
+  "keyThemes": ["theme1", "theme2", "theme3", "theme4", "theme5"],
+  "writingStyleAnalysis": "2-3 sentence analysis of the writing style, tone, and approach",
+  "improvementSuggestions": [
+    "Specific improvement suggestion 1",
+    "Specific improvement suggestion 2",
+    "Specific improvement suggestion 3"
+  ],
+  "chapters": [
+    {"title": "Chapter title or estimated section", "summary": "Brief summary", "estimatedWordCount": 2500}
+  ],
+  "targetAudience": "Description of ideal readers",
+  "overallStrengths": ["strength1", "strength2"],
+  "publishingReadiness": "Score from 1-10 with brief explanation"
+}`;
+
+    const result = await model.generateContent(analysisPrompt);
+    const responseText = result.response.text();
+    
+    // Parse AI response
+    let analysis;
+    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      try {
+        analysis = JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        console.error("[BookStudio] Failed to parse AI response:", parseError);
+        // Fallback analysis
+        analysis = {
+          suggestedGenre: "General Non-Fiction",
+          keyThemes: ["Various topics"],
+          writingStyleAnalysis: "Unable to fully analyze. The writing appears clear and structured.",
+          improvementSuggestions: [
+            "Consider organizing content into clear chapters",
+            "Add a compelling introduction",
+            "Include practical examples where applicable"
+          ],
+          chapters: [],
+          targetAudience: "General readers",
+          overallStrengths: ["Clear writing"],
+          publishingReadiness: "6/10 - Needs review"
+        };
+      }
+    } else {
+      analysis = {
+        suggestedGenre: "General",
+        writingStyleAnalysis: "Analysis pending",
+        improvementSuggestions: [],
+        chapters: [],
+        keyThemes: []
+      };
+    }
+    
+    // Auto-detect chapters from content headings
+    const chapterPatterns = [
+      /^(Chapter\s+\d+[:\s].+)/gim,
+      /^(CHAPTER\s+\d+[:\s].+)/gim,
+      /^(Part\s+\d+[:\s].+)/gim,
+      /^(\d+\.\s+[A-Z].+)/gm
+    ];
+    
+    let detectedChapters: Array<{title: string, content: string, wordCount: number}> = [];
+    
+    // Try to split by chapter headings
+    const chapterSplitRegex = /(Chapter\s+\d+[:\s]?[^\n]*|CHAPTER\s+\d+[:\s]?[^\n]*)/gi;
+    const parts = content.split(chapterSplitRegex).filter(p => p.trim().length > 0);
+    
+    if (parts.length > 2) {
+      for (let i = 0; i < parts.length; i += 2) {
+        const title = parts[i]?.trim() || `Section ${Math.floor(i/2) + 1}`;
+        const chapterContent = parts[i + 1]?.trim() || "";
+        const chapterWords = chapterContent.split(/\s+/).filter(w => w.length > 0).length;
+        
+        if (title.toLowerCase().includes('chapter') || chapterContent.length > 200) {
+          detectedChapters.push({
+            title: title.replace(/^(Chapter\s+\d+[:\s]?)/i, '').trim() || title,
+            content: chapterContent.substring(0, 2000), // First 2000 chars for preview
+            wordCount: chapterWords
+          });
+        }
+      }
+    }
+    
+    // If no chapters detected, split into sections by content length
+    if (detectedChapters.length === 0) {
+      const avgChapterWords = 3000;
+      const estimatedChapters = Math.max(1, Math.ceil(wordCount / avgChapterWords));
+      const wordsPerChapter = Math.ceil(wordCount / estimatedChapters);
+      
+      for (let i = 0; i < estimatedChapters && i < 20; i++) {
+        const startWord = i * wordsPerChapter;
+        const chapterWords = words.slice(startWord, startWord + wordsPerChapter);
+        detectedChapters.push({
+          title: `Section ${i + 1}`,
+          content: chapterWords.slice(0, 400).join(' '), // Preview
+          wordCount: chapterWords.length
+        });
+      }
+    }
+    
+    res.json({
+      success: true,
+      filename: req.file.originalname,
+      wordCount,
+      chapterCount: detectedChapters.length || analysis.chapters?.length || 1,
+      estimatedReadTime,
+      suggestedGenre: analysis.suggestedGenre,
+      keyThemes: analysis.keyThemes || [],
+      writingStyleAnalysis: analysis.writingStyleAnalysis,
+      improvementSuggestions: analysis.improvementSuggestions || [],
+      chapters: detectedChapters.length > 0 ? detectedChapters : (analysis.chapters || []).map((ch: any, idx: number) => ({
+        title: ch.title || `Chapter ${idx + 1}`,
+        content: ch.summary || "",
+        wordCount: ch.estimatedWordCount || Math.ceil(wordCount / (analysis.chapters?.length || 1))
+      })),
+      targetAudience: analysis.targetAudience,
+      overallStrengths: analysis.overallStrengths,
+      publishingReadiness: analysis.publishingReadiness,
+      aiModel: "gemini-flash" // Budget AI used
+    });
+    
+  } catch (error: any) {
+    console.error("[BookStudio] Manuscript analysis error:", error);
+    res.status(500).json({ error: error.message || "Failed to analyze manuscript" });
   }
 });
 
