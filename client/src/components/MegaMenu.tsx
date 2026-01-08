@@ -51,6 +51,8 @@ const MARKETPLACE_PILLAR: NavPillar = {
     { href: "/laundromat-listings", label: "Laundromats for Sale", desc: "Browse businesses nationwide", icon: Building2 },
     { href: "/list-your-laundromat", label: "List Your Laundromat", desc: "Reach qualified buyers", icon: Plus },
     { href: "/list-equipment", label: "Sell Equipment", desc: "List equipment for sale", icon: Wrench },
+    { href: "/shop", label: "Supplies Shop", desc: "Commercial chemicals & merchandise", icon: ShoppingBag },
+    { href: "/leads", label: "Lead Packages", desc: "Buyer, seller & service leads", icon: Target, badge: "Hot" },
     { href: "/join-directory", label: "Join Directory", desc: "Brokers, techs & vendors", icon: Building2 },
   ]
 };
@@ -77,6 +79,7 @@ const EXPERT_PILLAR: NavPillar = {
   tagline: "1-on-1 with Larry Larsen",
   items: [
     { href: "/consultation", label: "Book Strategy Session", desc: "Direct access to 50+ years expertise", featured: true, icon: Calendar, badge: "High-Ticket" },
+    { href: "/events", label: "Events & Training", desc: "Webinars, workshops & bootcamps", icon: Calendar, badge: "New" },
     { href: "/laundromat-expert", label: "Ask Larry AI", desc: "24/7 AI-powered consultation", icon: MessageSquare },
     { href: "/laundromat-bible", label: "Laundromat Bible", desc: "Complete owner's guide", icon: Star },
     { href: "/service-guy-ai", label: "Service Guy AI", desc: "Equipment diagnostics", icon: Calculator },
@@ -145,6 +148,13 @@ const NEWS_PILLAR: NavPillar = {
       badge: "New"
     },
     { 
+      href: "/advertise", 
+      label: "Advertise With Us", 
+      desc: "Reach 74K+ industry pros monthly", 
+      icon: Target,
+      badge: "Partner"
+    },
+    { 
       href: "/blog/how-to-buy-a-laundromat-complete-guide", 
       label: "Buying Guide", 
       desc: "Complete acquisition walkthrough", 
@@ -161,12 +171,6 @@ const NEWS_PILLAR: NavPillar = {
       label: "Equipment Guide", 
       desc: "Choosing machines for max ROI", 
       icon: Wrench
-    },
-    { 
-      href: "/blog/how-to-run-profitable-laundromat-operations-guide", 
-      label: "Operations Guide", 
-      desc: "Running a profitable store", 
-      icon: Target
     },
   ]
 };
