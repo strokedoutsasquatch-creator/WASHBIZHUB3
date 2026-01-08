@@ -175,7 +175,7 @@ export default function BrokerSignup() {
       <SEO 
         title="List Yourself as a Broker | Join WashBizHub Broker Directory"
         description="Join WashBizHub's verified broker directory. Get premium exposure, qualified leads, and connect with laundromat buyers. Free to apply."
-        canonical="/broker-signup"
+        canonicalUrl="/broker-signup"
       />
 
       <div className="min-h-screen bg-background">

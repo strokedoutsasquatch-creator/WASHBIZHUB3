@@ -2276,36 +2276,66 @@ Return ONLY valid JSON (no markdown):
   ]
 }`;
 
-      const result = await model.generateContent(prompt);
-      const responseText = result.response.text();
+      // Try up to 2 times for better reliability
+      let lastError: Error | null = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const result = await model.generateContent(prompt);
+          const responseText = result.response.text();
 
-      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        throw new Error("Failed to parse AI response");
+          // Try to extract JSON from the response
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            console.warn(`Attempt ${attempt + 1}: No JSON found in Gemini response`);
+            lastError = new Error("AI response did not contain valid JSON");
+            continue;
+          }
+
+          const optimized = JSON.parse(jsonMatch[0]);
+          
+          // Validate we have the key fields
+          if (!optimized.metaTitle && !optimized.metaDescription && !optimized.optimizedContent) {
+            console.warn(`Attempt ${attempt + 1}: Parsed JSON missing key fields`);
+            lastError = new Error("AI response missing required fields");
+            continue;
+          }
+
+          return res.json({
+            success: true,
+            original: { title, metaTitle, metaDescription, slug, wordCount, featuredImageAlt },
+            optimized: {
+              content: optimized.optimizedContent || content,
+              metaTitle: optimized.metaTitle || metaTitle || title,
+              metaDescription: optimized.metaDescription || metaDescription,
+              slug: optimized.slug || slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+              featuredImageAlt: optimized.featuredImageAlt || featuredImageAlt,
+              focusKeyphrase: optimized.focusKeyphrase || keyphraseLower
+            },
+            seoScore: optimized.seoScore || 100,
+            fixes: optimized.fixes || [],
+            internalLinks: optimized.internalLinks || [],
+            faqAdded: optimized.faqAdded || [],
+            perfectedAt: new Date().toISOString()
+          });
+        } catch (parseError) {
+          console.warn(`Attempt ${attempt + 1} failed:`, parseError);
+          lastError = parseError as Error;
+        }
       }
-
-      const optimized = JSON.parse(jsonMatch[0]);
-
-      res.json({
-        success: true,
-        original: { title, metaTitle, metaDescription, slug, wordCount, featuredImageAlt },
-        optimized: {
-          content: optimized.optimizedContent,
-          metaTitle: optimized.metaTitle,
-          metaDescription: optimized.metaDescription,
-          slug: optimized.slug,
-          featuredImageAlt: optimized.featuredImageAlt,
-          focusKeyphrase: optimized.focusKeyphrase || keyphraseLower
-        },
-        seoScore: optimized.seoScore || 100,
-        fixes: optimized.fixes || [],
-        internalLinks: optimized.internalLinks || [],
-        faqAdded: optimized.faqAdded || [],
-        perfectedAt: new Date().toISOString()
-      });
-    } catch (error) {
+      
+      // All attempts failed
+      throw lastError || new Error("Failed after 2 attempts");
+    } catch (error: any) {
       console.error("Error perfecting blog:", error);
-      res.status(500).json({ error: "Failed to perfect blog" });
+      const errorMessage = error?.message || "Failed to perfect blog";
+      res.status(500).json({ 
+        success: false,
+        error: errorMessage.includes("SAFETY") 
+          ? "Content flagged by AI safety filters. Please review content and try again."
+          : errorMessage.includes("quota")
+          ? "AI quota exceeded. Please try again later."
+          : "Failed to generate optimized content. Please try again."
+      });
     }
   });
 

@@ -437,15 +437,30 @@ export function BlogSEOEditor({
       return response.json();
     },
     onSuccess: (data) => {
-      if (data.metaTitle) setFormData(prev => ({ ...prev, metaTitle: data.metaTitle }));
-      if (data.metaDescription) setFormData(prev => ({ ...prev, metaDescription: data.metaDescription }));
-      if (data.slug) setFormData(prev => ({ ...prev, slug: data.slug }));
-      if (data.featuredImageAlt) setFormData(prev => ({ ...prev, featuredImageAlt: data.featuredImageAlt }));
-      if (data.content) setFormData(prev => ({ ...prev, content: data.content }));
-      toast({ title: "Blog Perfected!", description: "All SEO elements optimized for 100 score." });
+      if (!data.success || !data.optimized) {
+        toast({ title: "Error", description: data.error || "Failed to perfect blog", variant: "destructive" });
+        return;
+      }
+      const optimized = data.optimized;
+      setFormData(prev => ({
+        ...prev,
+        metaTitle: optimized.metaTitle || prev.metaTitle,
+        metaDescription: optimized.metaDescription || prev.metaDescription,
+        slug: optimized.slug || prev.slug,
+        featuredImageAlt: optimized.featuredImageAlt || prev.featuredImageAlt,
+        content: optimized.content || prev.content,
+        focusKeyphrase: optimized.focusKeyphrase || prev.focusKeyphrase
+      }));
+      const fixCount = data.fixes?.length || 0;
+      const linksAdded = data.internalLinks?.length || 0;
+      const faqsAdded = data.faqAdded?.length || 0;
+      toast({ 
+        title: "Blog Perfected!", 
+        description: `SEO Score: ${data.seoScore || 100}%. ${fixCount} fixes applied, ${linksAdded} internal links, ${faqsAdded} FAQs added.` 
+      });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Perfection Failed", description: error.message || "AI could not generate optimized content. Try again.", variant: "destructive" });
     }
   });
 
