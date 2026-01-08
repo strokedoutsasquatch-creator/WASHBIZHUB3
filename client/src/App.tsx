@@ -208,6 +208,10 @@ import NotFound from "@/pages/not-found";
 const CLEANBIMethodology = lazy(() => import("@/pages/cleanbi-methodology"));
 const DemoShowcase = lazy(() => import("@/pages/demo-showcase"));
 const Pricing = lazy(() => import("@/pages/pricing"));
+const Shop = lazy(() => import("@/pages/shop"));
+const Events = lazy(() => import("@/pages/events"));
+const Leads = lazy(() => import("@/pages/leads"));
+const Advertise = lazy(() => import("@/pages/advertise"));
 const EnterprisePricing = lazy(() => import("@/pages/enterprise-pricing"));
 const EnterpriseBranding = lazy(() => import("@/pages/enterprise-branding"));
 const EnterpriseOnboarding = lazy(() => import("@/pages/enterprise-onboarding"));
@@ -675,6 +679,10 @@ function Router() {
         </Suspense>
       </Route>
       <Route path="/pricing" component={Pricing} />
+      <Route path="/shop" component={Shop} />
+      <Route path="/events" component={Events} />
+      <Route path="/leads" component={Leads} />
+      <Route path="/advertise" component={Advertise} />
       <Route path="/demo">
         <Suspense fallback={<LoadingFallback />}>
           <DemoShowcase />
