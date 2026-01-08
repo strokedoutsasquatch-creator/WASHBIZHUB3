@@ -3,10 +3,30 @@ import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { 
   Megaphone, Eye, Mail, Star, CheckCircle, 
-  ArrowRight, BarChart3, Users, TrendingUp, Shield, Award
+  ArrowRight, BarChart3, Users, TrendingUp, Shield, Award, HelpCircle
 } from "lucide-react";
+
+const ADVERTISING_FAQS = [
+  {
+    question: "How do I advertise my laundromat?",
+    answer: "Advertise effectively through: 1) Industry platforms like WashBizHub reaching 74K+ professionals, 2) Google Ads targeting local searches, 3) Social media on Facebook/Instagram, 4) Local SEO optimization. WashBizHub offers B2B advertising packages starting at $149/month."
+  },
+  {
+    question: "What are the best laundromat marketing ideas?",
+    answer: "Top marketing ideas include: loyalty programs, referral bonuses, apartment complex partnerships, wash-dry-fold services, community events, strong social media presence, optimized Google Business Profile, and advertising on industry platforms like WashBizHub."
+  },
+  {
+    question: "How much should I budget for laundromat advertising?",
+    answer: "Budget 3-5% of gross revenue for marketing. For a store grossing $15,000/month, that's $450-750/month across Google Ads, social media, and B2B advertising on industry platforms."
+  },
+  {
+    question: "What is the ROI of advertising on WashBizHub?",
+    answer: "WashBizHub delivers strong ROI with 74,000+ monthly visitors who are laundromat owners, operators, and investors. Average click-through rates of 2.5-7.1% far exceed industry averages. Packages start at $149/month."
+  }
+];
 
 const AD_PRODUCTS = [
   {
@@ -135,6 +155,19 @@ const breadcrumbSchema = {
   ]
 };
 
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": ADVERTISING_FAQS.map(faq => ({
+    "@type": "Question",
+    "name": faq.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": faq.answer
+    }
+  }))
+};
+
 function AdCard({ product }: { product: typeof AD_PRODUCTS[0] }) {
   const Icon = product.icon;
   
@@ -189,6 +222,7 @@ export default function Advertise() {
         <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
       <main className="min-h-screen bg-background pt-20">
@@ -328,6 +362,31 @@ export default function Advertise() {
                 </div>
               </CardContent>
             </Card>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section className="py-16">
+          <div className="max-w-4xl mx-auto px-6">
+            <div className="text-center mb-12">
+              <Badge variant="outline" className="mb-4 border-[#C8A661]/40 text-[#C8A661]">
+                <HelpCircle className="w-3 h-3 mr-1.5" />
+                FAQ
+              </Badge>
+              <h2 className="text-3xl font-bold text-foreground mb-3">Frequently Asked Questions</h2>
+            </div>
+            <Accordion type="single" collapsible className="w-full">
+              {ADVERTISING_FAQS.map((faq, i) => (
+                <AccordionItem key={i} value={`faq-${i}`}>
+                  <AccordionTrigger className="text-left" data-testid={`accordion-faq-${i}`}>
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
         </section>
 

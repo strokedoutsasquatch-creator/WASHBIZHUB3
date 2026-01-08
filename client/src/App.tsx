@@ -2098,16 +2098,9 @@ function Router() {
         </Suspense>
       </Route>
 
-      {/* Advertising */}
+      {/* Advertising - redirect old URL to new canonical */}
       <Route path="/advertising">
-        <Suspense fallback={<LoadingFallback />}>
-          <Advertising />
-        </Suspense>
-      </Route>
-      <Route path="/advertise">
-        <Suspense fallback={<LoadingFallback />}>
-          <Advertising />
-        </Suspense>
+        {() => { window.location.replace('/advertise'); return null; }}
       </Route>
       <Route path="/ad-builder">
         <Suspense fallback={<LoadingFallback />}>

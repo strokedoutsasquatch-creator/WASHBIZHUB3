@@ -346,6 +346,30 @@ export default function Events() {
           </div>
         </section>
 
+        {/* Trade Show Calendar Link */}
+        <section className="py-12">
+          <div className="max-w-4xl mx-auto px-6">
+            <Card className="hover-elevate border-dashed" data-testid="card-trade-shows">
+              <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-lg bg-[#0A1628] flex items-center justify-center shrink-0">
+                    <Calendar className="w-6 h-6 text-[#C8A661]" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground">Industry Trade Shows & Conferences</h3>
+                    <p className="text-sm text-muted-foreground">Clean Show, CLA Excellence, and more industry events</p>
+                  </div>
+                </div>
+                <Link href="/industry-events">
+                  <Button variant="outline" data-testid="button-trade-shows">
+                    View Trade Show Calendar <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
         {/* CTA */}
         <section className="py-16 bg-[#0A1628]">
           <div className="max-w-4xl mx-auto px-6 text-center">
