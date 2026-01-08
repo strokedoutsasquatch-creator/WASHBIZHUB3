@@ -1017,6 +1017,18 @@ function Router() {
         </Suspense>
       </Route>
 
+      {/* Industry Events & Trade Shows */}
+      <Route path="/industry-events">
+        <Suspense fallback={<LoadingFallback />}>
+          <IndustryEventsHub />
+        </Suspense>
+      </Route>
+      <Route path="/industry-events/:eventId">
+        <Suspense fallback={<LoadingFallback />}>
+          <IndustryEventDetail />
+        </Suspense>
+      </Route>
+
       {/* Calculator Routes */}
       <Route path="/calculators">
         <Suspense fallback={<LoadingFallback />}>
