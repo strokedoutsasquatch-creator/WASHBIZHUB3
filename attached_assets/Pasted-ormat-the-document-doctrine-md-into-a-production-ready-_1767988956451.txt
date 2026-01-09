@@ -1,0 +1,39 @@
+ormat the document doctrine.md into a production-ready KDP manuscript. Follow these strict requirements to ensure 100% compatibility:
+
+1. Metadata & Front Matter Clean-up:
+
+Remove all development artifacts: Strip all {#ID} tags (e.g., {#19599}) and code editor links like [Open in Editor].
+
+Remove ISBN Reference: Completely remove the placeholder line ISBN: 978-1-XXXXXX-XX-X (To be assigned). Amazon will assign its own ASIN/ISBN during the upload process.    
+
+Update Copyright: Ensure the copyright date is '2026 Nicholas Kremers / Stroke Lyfe Inc.'.    
+
+Remove Navigation: Delete all 'Skip to content' and 'Back to top' web links.    
+
+2. Formatting for Print & eBook:
+
+Structure: Ensure a clear hierarchy: Title Page -> Copyright Page -> Dedication -> Foreword -> Table of Contents -> Main Chapters -> Appendices -> About the Authors.
+
+Page Breaks: Insert logical page breaks before every new Chapter and Appendix to ensure a professional layout.    
+
+Workbook Elements: Convert interactive checkboxes (e.g., [ ]) into 'Action Steps' or 'Reflection Questions' appropriate for a non-interactive book format.
+
+3. Image & Visual Optimization:
+
+Formatting: Optimize all Figure images (3.1 through 20.1) to 300 DPI for high-quality print.
+
+Sizing: Resize full-page figures to 6.5" x 9" and half-page figures to 6.5" x 4.5".    
+
+Diagrams: Convert any ASCII-style flowcharts (like the Location Decision Flowchart) into high-resolution PNG images with professional typography.    
+
+4. External Link Management:
+
+KDP Policy Compliance: Amazon is strict about outbound links. Consolidate all platform-specific calls to action (like the 'Funding Wizard') into a single 'Resources' section at the end of the book.
+
+Link Branding: Replace generic URL text with descriptive hyperlinks (e.g., [WashBizHub Funding Wizard](https://washbizhub.com/funding-wizard)).
+
+5. Final Verification:
+
+Consistency: Run a check to ensure 'Nicholas Kremers' and 'Larry Larsen' are consistently credited as authors throughout.
+
+Back Cover Blurb: Include the 'Back Cover Copy' at the very end of the file for easy reference during the KDP upload process."

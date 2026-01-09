@@ -126,11 +126,9 @@ EXPORT SETTINGS
 
 ## Copyright
 
-Copyright © 2025 by Nicholas Kremers / Stroke Lyfe Inc.
+Copyright © 2026 by Nicholas Kremers / Stroke Lyfe Inc.
 
 All rights reserved. No part of this book may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the publisher, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
-
-**ISBN:** 978-1-XXXXXX-XX-X *(To be assigned)*
 
 **Publisher:** Stroke Lyfe Publishing  
 **Website:** WashBizHub.com  
@@ -724,7 +722,7 @@ Run these checks before you ever sign a lease.
 
 ### Figure 3.2: Location Decision Flowchart
 
-![Location Decision Flowchart](attached_assets/generated_images/location_decision_flowchart.png)
+![Location Decision Flowchart](attached_assets/image_1767988805469.png)
 
 *Follow this decision tree to evaluate any potential laundromat location.*
 
@@ -3883,7 +3881,6 @@ Larry specializes in:
 *Copyright © 2026 Nicholas Kremers / Stroke Lyfe Inc.*  
 *All Rights Reserved*
 
-*ISBN: 978-1-XXXXXX-XX-X*  
 *First Edition*
 
 *Published by Stroke Lyfe Publishing*  
