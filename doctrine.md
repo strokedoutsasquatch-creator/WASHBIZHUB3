@@ -139,13 +139,10 @@ Copyright © 2026 by Nicholas Kremers / Stroke Lyfe Inc.
 All rights reserved. No part of this book may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the publisher, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.
 
 **Publisher:** Stroke Lyfe Publishing  
-**Website:** WashBizHub.com  
-**Contact:** info@washbizhub.com
+**Website:** StrokeLyfe.org  
+**Contact:** support@strokelyfe.org
 
 **First Edition:** 2026
-
-**Cover Design:** *(To be assigned)*  
-**Interior Design:** Professional KDP Formatting
 
 Printed in the United States of America
 
