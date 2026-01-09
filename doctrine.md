@@ -114,7 +114,7 @@ EXPORT SETTINGS
 
 **Stroke Lyfe Publishing**
 
-**WashBizHub.com**
+
 
 ---
 
@@ -125,6 +125,14 @@ EXPORT SETTINGS
 ---
 
 ## Copyright
+
+<div style="text-align: center; margin-bottom: 2em;">
+
+![Stroke Lyfe Publishing Logo](attached_assets/Logo1_1767990009976.png)
+
+*Rebuild. Rewire. Rise.*
+
+</div>
 
 Copyright © 2026 by Nicholas Kremers / Stroke Lyfe Inc.
 
@@ -269,13 +277,6 @@ You're not just washing clothes - you're building something that lasts.
 ## KDP Image Specifications
 
 *All images in this book are formatted to KDP print standards:*
-
-| Image Type | Dimensions | Resolution | Format |
-|------------|------------|------------|--------|
-| Full-page figures | 6.5" x 9" | 300 DPI | PNG/JPEG |
-| Half-page figures | 6.5" x 4.5" | 300 DPI | PNG/JPEG |
-| Charts/diagrams | 6" x 4" | 300 DPI | PNG |
-| Floor plans | 6.5" x 5" | 300 DPI | PNG |
 
 ---
 
