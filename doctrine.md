@@ -114,8 +114,6 @@ EXPORT SETTINGS
 
 **Stroke Lyfe Publishing**
 
-
-
 ---
 
 *Apply this, wash away the BS, build wealth.*
@@ -133,6 +131,8 @@ EXPORT SETTINGS
 *Rebuild. Rewire. Rise.*
 
 </div>
+
+<br/>
 
 Copyright © 2026 by Nicholas Kremers / Stroke Lyfe Inc.
 
