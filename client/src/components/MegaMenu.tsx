@@ -516,7 +516,7 @@ export function MegaMenu() {
                     <div className="flex items-center gap-2">
                       <Link href="/login">
                         <Button variant="ghost" className="text-white/70 hover:text-white hover:bg-white/5" data-testid="link-signin">
-                          Sign In
+                          Sign Up / Sign In
                         </Button>
                       </Link>
                     </div>

@@ -297,7 +297,7 @@ function MobileMenuContent({ onClose }: { onClose: () => void }) {
                   data-testid="link-mobile-login-bottom"
                 >
                   <LogIn className="h-4 w-4 mr-1.5" />
-                  Sign In
+                  Sign Up / Sign In
                 </Button>
                 <Link href="/pricing" onClick={handleLinkClick} className="flex-1">
                   <Button className="w-full h-10 bg-[#C8A661] hover:bg-[#b8963d] text-white font-semibold" data-testid="link-mobile-getstarted-bottom">
