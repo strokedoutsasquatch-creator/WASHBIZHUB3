@@ -509,35 +509,42 @@ The business has changed. The fundamentals haven't.
 
 <br/>
 
+**REFLECTION QUESTIONS**
+
 **1. Why do you want to own a laundromat?**
-- [ ] Passive income goal  
-- [ ] Career change  
-- [ ] Portfolio diversification  
-- [ ] Family business legacy  
-- [ ] Other: _________________
+*Circle the option that best describes your primary motivation:*
+- Passive income goal  
+- Career change  
+- Portfolio diversification  
+- Family business legacy  
+- Other: _________________
 
 **2. What's your experience level?**
-- [ ] Complete beginner  
-- [ ] Some business experience (not laundry)  
-- [ ] Have worked in a laundromat  
-- [ ] Currently own/manage one  
+*Circle one:*
+- Complete beginner  
+- Some business experience (not laundry)  
+- Have worked in a laundromat  
+- Currently own/manage one  
 
 **3. What's your capital situation?**
-- [ ] Under $50,000  
-- [ ] $50,000-$150,000  
-- [ ] $150,000-$300,000  
-- [ ] $300,000+  
+*Circle your available investment range:*
+- Under $50,000  
+- $50,000-$150,000  
+- $150,000-$300,000  
+- $300,000+  
 
 **4. What's your time commitment?**
-- [ ] Fully hands-off (need manager)  
-- [ ] Part-time (10-20 hrs/week)  
-- [ ] Full-time (40+ hrs/week)  
+*Circle your realistic availability:*
+- Fully hands-off (need manager)  
+- Part-time (10-20 hrs/week)  
+- Full-time (40+ hrs/week)  
 
 **5. What's your 5-year goal?**
-- [ ] Single profitable store  
-- [ ] 2-3 store portfolio  
-- [ ] 5+ store empire  
-- [ ] Buy, optimize, flip  
+*Circle your vision:*
+- Single profitable store  
+- 2-3 store portfolio  
+- 5+ store empire  
+- Buy, optimize, flip  
 
 ---
 
@@ -659,10 +666,13 @@ This isn't passive income. It's **systematized** income.
 | **Total Expenses** | 67% | $_________ |
 | **Net Profit** | 33% | $_________ |
 
-**Reality Check:**
-- Is the net profit enough to cover your loan payments? [ ] Yes [ ] No
-- Is there cushion for unexpected repairs? [ ] Yes [ ] No
-- Can you survive 3 slow months? [ ] Yes [ ] No
+**ACTION STEPS - Reality Check:**
+*Answer honestly before proceeding:*
+- Is the net profit enough to cover your loan payments? *(Yes / No)*
+- Is there cushion for unexpected repairs? *(Yes / No)*
+- Can you survive 3 slow months? *(Yes / No)*
+
+*If you answered "No" to any question, reconsider the deal or adjust your projections.*
 
 ---
 
@@ -939,17 +949,18 @@ Base Rent + CAM + Taxes + Insurance + Required Maintenance = **True Cost**
 | Other | $_________ |
 | **Total Occupancy Cost** | $_________ |
 
-**Key Terms Checklist:**
+**ACTION STEPS - Key Terms Checklist:**
+*Review the lease and fill in each term:*
 
-| Term | Present? | Details |
-|------|----------|---------|
-| Initial term 10+ years | [ ] Yes [ ] No | _______ years |
-| Renewal options | [ ] Yes [ ] No | _______ x _______ years |
-| Exclusivity clause | [ ] Yes [ ] No | Radius: _______ |
-| Assignment rights | [ ] Yes [ ] No | Conditions: _______ |
-| Rent cap | [ ] Yes [ ] No | _______% annual max |
-| CAM cap | [ ] Yes [ ] No | $_______ or _______% |
-| HVAC on landlord | [ ] Yes [ ] No | Notes: _______ |
+| Term | Present? (Y/N) | Details |
+|------|----------------|---------|
+| Initial term 10+ years | Y / N | _______ years |
+| Renewal options | Y / N | _______ x _______ years |
+| Exclusivity clause | Y / N | Radius: _______ |
+| Assignment rights | Y / N | Conditions: _______ |
+| Rent cap | Y / N | _______% annual max |
+| CAM cap | Y / N | $_______ or _______% |
+| HVAC on landlord | Y / N | Notes: _______ |
 
 **Red Flags Found:** _________________________________
 
@@ -3872,6 +3883,46 @@ Larry specializes in:
 **Connect with Larry:**
 - Website: Laundromat123.com
 - Through WashBizHub.com
+
+---
+
+<div style="page-break-after: always;"></div>
+
+## Back Cover Copy
+
+---
+
+### THE LAUNDROMAT DOCTRINE
+
+**A Three-Generation Playbook for Building, Optimizing, and Scaling Profitable Stores**
+
+---
+
+*"You can fix equipment. You can renegotiate rent. But you can't fix a bad location."*
+
+---
+
+**Three generations. One system. Proven results.**
+
+Nick Kremers nearly lost everything after a stroke at 36. He rebuilt his life using the exact principles in this book—the same framework his grandfather pioneered with a pickup truck full of quarters, refined by his mother's discipline, and validated across 50+ years by industry legend Larry Larsen.
+
+**THE LAUNDROMAT DOCTRINE** is not theory. It's a battle-tested operational manual covering:
+
+- **Location Intelligence:** The 17-factor CLEANBI scoring system that separates gold mines from money pits
+- **Lease Mastery:** Larry's 50+ red-flag checklist that's saved countless operators from bad deals
+- **Equipment Strategy:** When to go Softmount vs. Hardmount, Dexter vs. Speed Queen, and how to calculate true ROI
+- **Financial Reality:** Cash flow modeling, 33% net profit benchmarks, and valuation formulas that separate emotion from math
+- **Scaling Systems:** From single-store operator to multi-location empire builder
+
+Whether you're a first-time buyer with more dreams than dollars, a seasoned operator looking to scale, or an investor seeking steady cash flow, this book gives you the institutional-grade playbook the big players don't want you to have.
+
+**Stop washing away your profits. Start building a legacy.**
+
+---
+
+**Nicholas Kremers** leads WashBizHub.com and the 74,000+ member Laundromat Marketplace & Resources community.
+
+**Larry Larsen** founded Laundromat123.com and has 50+ years of hands-on laundromat expertise.
 
 ---
 
