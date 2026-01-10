@@ -440,11 +440,15 @@ export function BlogSEOEditor({
         focusKeyphrase: formData.focusKeyphrase,
         category: formData.category
       });
-      return response.json();
+      const data = await response.json();
+      if (data.error || !data.success) {
+        throw new Error(data.error || "Failed to perfect blog");
+      }
+      return data;
     },
     onSuccess: (data) => {
-      if (!data.success || !data.optimized) {
-        toast({ title: "Error", description: data.error || "Failed to perfect blog", variant: "destructive" });
+      if (!data?.optimized) {
+        toast({ title: "Warning", description: "AI returned incomplete response. Try again.", variant: "destructive" });
         return;
       }
       const optimized = data.optimized;
@@ -478,14 +482,22 @@ export function BlogSEOEditor({
         focusKeyphrase: formData.focusKeyphrase,
         currentMetaTitle: formData.metaTitle
       });
-      return response.json();
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      return data;
     },
     onSuccess: (data) => {
-      if (data.metaTitle) setFormData(prev => ({ ...prev, metaTitle: data.metaTitle }));
-      toast({ title: "Meta Title Fixed", description: `New title: ${data.metaTitle?.substring(0, 40)}...` });
+      if (data?.metaTitle && typeof data.metaTitle === 'string') {
+        setFormData(prev => ({ ...prev, metaTitle: data.metaTitle }));
+        toast({ title: "Meta Title Fixed", description: `New title: ${data.metaTitle.substring(0, 40)}...` });
+      } else {
+        toast({ title: "Warning", description: "AI returned empty response. Try again.", variant: "destructive" });
+      }
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: error.message || "Failed to fix meta title", variant: "destructive" });
     }
   });
 
@@ -497,14 +509,22 @@ export function BlogSEOEditor({
         focusKeyphrase: formData.focusKeyphrase,
         currentMetaDescription: formData.metaDescription
       });
-      return response.json();
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      return data;
     },
     onSuccess: (data) => {
-      if (data.metaDescription) setFormData(prev => ({ ...prev, metaDescription: data.metaDescription }));
-      toast({ title: "Meta Description Fixed", description: "Optimized for clicks and SEO." });
+      if (data?.metaDescription && typeof data.metaDescription === 'string') {
+        setFormData(prev => ({ ...prev, metaDescription: data.metaDescription }));
+        toast({ title: "Meta Description Fixed", description: "Optimized for clicks and SEO." });
+      } else {
+        toast({ title: "Warning", description: "AI returned empty response. Try again.", variant: "destructive" });
+      }
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: error.message || "Failed to fix meta description", variant: "destructive" });
     }
   });
 
@@ -515,14 +535,22 @@ export function BlogSEOEditor({
         focusKeyphrase: formData.focusKeyphrase,
         currentAlt: formData.featuredImageAlt
       });
-      return response.json();
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      return data;
     },
     onSuccess: (data) => {
-      if (data.altText) setFormData(prev => ({ ...prev, featuredImageAlt: data.altText }));
-      toast({ title: "Alt Text Fixed", description: "SEO-optimized alt text generated." });
+      if (data?.altText && typeof data.altText === 'string') {
+        setFormData(prev => ({ ...prev, featuredImageAlt: data.altText }));
+        toast({ title: "Alt Text Fixed", description: "SEO-optimized alt text generated." });
+      } else {
+        toast({ title: "Warning", description: "AI returned empty response. Try again.", variant: "destructive" });
+      }
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Error", description: error.message || "Failed to fix alt text", variant: "destructive" });
     }
   });
 
