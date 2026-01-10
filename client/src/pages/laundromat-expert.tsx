@@ -340,7 +340,7 @@ export default function LaundromatExpert() {
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 text-center">
               <div>
-                <div className="text-xl md:text-2xl font-bold text-foreground">73,000+</div>
+                <div className="text-xl md:text-2xl font-bold text-foreground">74,000+</div>
                 <div className="text-xs text-muted-foreground">Industry Professionals</div>
               </div>
               <div>

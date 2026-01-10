@@ -943,7 +943,7 @@ export default function Products() {
                 <div className="text-sm">Tools</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">73K+</div>
+                <div className="text-2xl font-bold text-white">74K+</div>
                 <div className="text-sm">Users</div>
               </div>
             </div>

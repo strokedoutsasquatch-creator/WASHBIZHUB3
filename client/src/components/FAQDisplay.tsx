@@ -218,7 +218,7 @@ export const CLEANBI_FAQS: FAQ[] = [
   },
   {
     question: "How often is CLEANBI data updated?",
-    answer: "CLEANBI uses the latest available demographic data from the US Census Bureau, combined with real-time competition analysis from Google Maps, and current market intelligence from our network of 73,000+ industry professionals."
+    answer: "CLEANBI uses the latest available demographic data from the US Census Bureau, combined with real-time competition analysis from Google Maps, and current market intelligence from our network of 74,000+ industry professionals."
   }
 ];
 

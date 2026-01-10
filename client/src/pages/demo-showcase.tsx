@@ -113,10 +113,10 @@ const platformFeatures = [
   {
     id: "forum",
     title: "Community Forum",
-    description: "Connect with 73K+ laundromat owners",
+    description: "Connect with 74K+ laundromat owners",
     icon: Users,
     href: "/forum",
-    stats: { label: "Members", value: "73K+" }
+    stats: { label: "Members", value: "74K+" }
   }
 ];
 
@@ -188,7 +188,7 @@ export default function DemoShowcase() {
             >
               {[
                 { value: "$6.8B+", label: "Industry Size" },
-                { value: "73K+", label: "Community Members" },
+                { value: "74K+", label: "Community Members" },
                 { value: "500+", label: "Active Listings" },
                 { value: "94%", label: "Survival Rate" }
               ].map((stat) => (

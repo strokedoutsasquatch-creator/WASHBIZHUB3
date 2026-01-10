@@ -52,7 +52,7 @@ export default function SellPage() {
   ];
 
   const benefits = [
-    "Reach 73,000+ qualified buyers and investors",
+    "Reach 74,000+ qualified buyers and investors",
     "CLEANBI score adds credibility to your listing",
     "Pre-qualified buyers through our funding wizard",
     "Verified broker network to assist with deals",
@@ -61,7 +61,7 @@ export default function SellPage() {
   ];
 
   const stats = [
-    { value: "73,000+", label: "Potential Buyers" },
+    { value: "74,000+", label: "Potential Buyers" },
     { value: "$25M+", label: "Deals Funded" },
     { value: "45", label: "Avg Days to Offer" },
     { value: "500+", label: "Active Listings" }
@@ -73,7 +73,7 @@ export default function SellPage() {
         <title>Sell Your Laundromat | Get Top Value | WashBizHub</title>
         <meta 
           name="description" 
-          content="Sell your laundromat for top dollar. Free valuation tools, professional templates, verified broker directory, and access to 73,000+ qualified buyers." 
+          content="Sell your laundromat for top dollar. Free valuation tools, professional templates, verified broker directory, and access to 74,000+ qualified buyers." 
         />
       </Helmet>
 
@@ -104,7 +104,7 @@ export default function SellPage() {
               
               <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
                 Free valuation tools, professional seller templates, and access to 
-                73,000+ qualified buyers ready to make offers.
+                74,000+ qualified buyers ready to make offers.
               </p>
               
               <div className="flex flex-wrap justify-center gap-4">

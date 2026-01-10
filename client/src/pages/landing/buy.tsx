@@ -87,7 +87,7 @@ export default function BuyPage() {
         <title>Buy a Laundromat | Find, Analyze & Fund Your Deal | WashBizHub</title>
         <meta 
           name="description" 
-          content="Buy a laundromat with confidence. AI-powered location analysis, verified marketplace listings, funding wizard, and due diligence tools. Join 73,000+ investors." 
+          content="Buy a laundromat with confidence. AI-powered location analysis, verified marketplace listings, funding wizard, and due diligence tools. Join 74,000+ investors." 
         />
       </Helmet>
 

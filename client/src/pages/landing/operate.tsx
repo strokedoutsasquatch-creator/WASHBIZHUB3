@@ -70,7 +70,7 @@ export default function OperatePage() {
     { value: "40+", label: "Business Calculators" },
     { value: "24/7", label: "AI Diagnostics" },
     { value: "$50K+", label: "Avg Savings/Year" },
-    { value: "73,000+", label: "Community Members" }
+    { value: "74,000+", label: "Community Members" }
   ];
 
   const benefits = [
@@ -88,7 +88,7 @@ export default function OperatePage() {
         <title>Operate Your Laundromat | Management Tools & Dashboard | WashBizHub</title>
         <meta 
           name="description" 
-          content="Run your laundromat smarter. Operator dashboard, 40+ calculators, AI diagnostics, POS system, and machine booking. Tools used by 73,000+ professionals." 
+          content="Run your laundromat smarter. Operator dashboard, 40+ calculators, AI diagnostics, POS system, and machine booking. Tools used by 74,000+ professionals." 
         />
       </Helmet>
 
@@ -240,7 +240,7 @@ export default function OperatePage() {
               Start Saving Time & Money Today
             </h2>
             <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-              Join 73,000+ operators who use WashBizHub to run smarter, more profitable businesses.
+              Join 74,000+ operators who use WashBizHub to run smarter, more profitable businesses.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/operator-dashboard">

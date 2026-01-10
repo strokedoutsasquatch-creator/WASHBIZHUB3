@@ -265,7 +265,7 @@ export default function DashboardHome() {
                   <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer">
                     <div>
                       <p className="font-medium">Community Forum</p>
-                      <p className="text-sm text-muted-foreground">Connect with 74,000+ professionals</p>
+                      <p className="text-sm text-muted-foreground">Expert courses and guides</p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
                   </div>
@@ -322,23 +322,88 @@ export default function DashboardHome() {
             </Card>
           </div>
 
+          {/* Community Hub */}
+          <div className="mb-10">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+                <Users className="h-5 w-5 text-[#C8A661]" />
+                Network Activity
+              </h2>
+              <Link href="/network">
+                <Button variant="ghost" size="sm" className="text-[#C8A661]" data-testid="button-view-network">
+                  View Network <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              <Link href="/forum">
+                <Card className="hover-elevate cursor-pointer group" data-testid="card-forum-link">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="h-10 w-10 rounded-lg bg-purple-500 flex items-center justify-center">
+                        <MessageSquare className="h-5 w-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-semibold group-hover:text-[#C8A661] transition-colors">Community Forum</p>
+                        <p className="text-xs text-muted-foreground">Join discussions</p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Connect with professionals sharing insights and advice</p>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link href="/network">
+                <Card className="hover-elevate cursor-pointer group" data-testid="card-network-link">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="h-10 w-10 rounded-lg bg-blue-500 flex items-center justify-center">
+                        <Users className="h-5 w-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-semibold group-hover:text-[#C8A661] transition-colors">Member Directory</p>
+                        <p className="text-xs text-muted-foreground">Find connections</p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Owners, investors, brokers, technicians, and vendors</p>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link href="/messages">
+                <Card className="hover-elevate cursor-pointer group" data-testid="card-messages-link">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="h-10 w-10 rounded-lg bg-green-500 flex items-center justify-center">
+                        <Bell className="h-5 w-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-semibold group-hover:text-[#C8A661] transition-colors">Messages</p>
+                        <p className="text-xs text-muted-foreground">Direct conversations</p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Connect directly with industry professionals</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            </div>
+          </div>
+
           {/* Pro Upgrade CTA */}
           {!user?.isPro && (
             <Card className="bg-gradient-to-r from-[#0A1628] to-[#1A2638] border-[#C8A661]/30" data-testid="card-pro-upgrade">
               <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 rounded-full bg-[#C8A661] flex items-center justify-center">
-                    <Star className="h-6 w-6 text-[#0A1628]" />
+                    <Users className="h-6 w-6 text-[#0A1628]" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Upgrade to Pro</h3>
-                    <p className="text-gray-400">Unlimited analyses, priority support, and exclusive tools</p>
+                    <h3 className="text-lg font-bold text-white">Unlock Full Access with WashBizHub Pro</h3>
+                    <p className="text-gray-400">Unlimited tools, all features, and connect with industry professionals</p>
                   </div>
                 </div>
-                <Link href="/account-subscription">
+                <Link href="/pricing">
                   <Button className="bg-[#C8A661] hover:bg-[#B8964F] text-[#0A1628] font-semibold" data-testid="button-upgrade-pro">
-                    <DollarSign className="h-4 w-4 mr-1" />
-                    View Plans
+                    <Star className="h-4 w-4 mr-1" />
+                    Join Pro - $49/mo
                   </Button>
                 </Link>
               </CardContent>

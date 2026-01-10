@@ -39,7 +39,7 @@ const sellerTools = [
     icon: Building,
     title: "List Your Laundromat",
     description: "List on the WashBizHub marketplace - reach serious buyers directly.",
-    features: ["73K+ professionals", "CLEANBI integration", "Lead tracking", "Premium visibility"],
+    features: ["74K+ professionals", "CLEANBI integration", "Lead tracking", "Premium visibility"],
     link: "/list-your-laundromat",
     cta: "List Now"
   },
@@ -118,7 +118,7 @@ export default function ForSellers() {
                 <div className="text-sm text-gray-400">SDE Multiples</div>
               </div>
               <div>
-                <div className="text-2xl md:text-3xl font-bold text-[#C8A661]">73K+</div>
+                <div className="text-2xl md:text-3xl font-bold text-[#C8A661]">74K+</div>
                 <div className="text-sm text-gray-400">Active Buyers</div>
               </div>
               <div>

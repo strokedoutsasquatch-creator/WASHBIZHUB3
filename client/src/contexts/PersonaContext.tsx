@@ -107,7 +107,7 @@ export const PERSONA_CONFIG = {
     color: "#3B82F6",
     description: "Maximizing your exit",
     primaryLinks: [
-      { href: "/sell-your-laundromat", label: "List Your Business", desc: "Reach 73K+ buyers" },
+      { href: "/sell-your-laundromat", label: "List Your Business", desc: "Reach 74K+ buyers" },
       { href: "/calculators", label: "Valuation Calculator", desc: "Know your worth" },
       { href: "/cleanbi-explorer", label: "CLEANBI Report", desc: "Boost buyer confidence" },
       { href: "/brokers", label: "Broker Directory", desc: "Find representation" },

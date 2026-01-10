@@ -119,7 +119,7 @@ export default function ValuationCalculatorLanding() {
     <>
       <SeoHead
         title="Laundromat Valuation Calculator - Know What It's Worth | WashBizHub"
-        description="Calculate the fair market value of any laundromat. Use income approach, SDE multiples, and cap rate analysis. Trusted by 73,000+ investors and brokers."
+        description="Calculate the fair market value of any laundromat. Use income approach, SDE multiples, and cap rate analysis. Trusted by 74,000+ investors and brokers."
         keywords={[
           "laundromat valuation calculator",
           "how much is a laundromat worth",

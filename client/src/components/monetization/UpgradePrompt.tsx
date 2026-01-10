@@ -24,7 +24,7 @@ interface UpgradePromptProps {
 
 export function UpgradePrompt({
   variant = "card",
-  suggestedTier = "starter",
+  suggestedTier = "pro",
   feature,
   title,
   description,
@@ -90,17 +90,17 @@ export function UpgradePrompt({
             </div>
             <div>
               <p className="font-semibold text-card-foreground">
-                {title || `Upgrade to ${tierConfig?.name} for full access`}
+                {title || `Unlock Full Access with WashBizHub Pro`}
               </p>
               <p className="text-sm text-muted-foreground">
-                {description || `Starting at $${tierConfig?.price}/month`}
+                {description || `All tools, community features, and resources for $49/month`}
               </p>
             </div>
           </div>
           <Link href="/pricing" onClick={handleClick}>
             <Button className="btn-premium-gold text-white whitespace-nowrap">
               <Zap className="h-4 w-4 mr-2" />
-              Get Started
+              Join Pro
               <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
           </Link>
@@ -150,10 +150,10 @@ export function UpgradePrompt({
             </Badge>
             
             <h3 className="text-xl font-bold text-card-foreground mb-2">
-              {title || `Upgrade to ${tierConfig?.name}`}
+              {title || `Unlock Full Access with WashBizHub Pro`}
             </h3>
             <p className="text-muted-foreground mb-4">
-              {description || tierConfig?.description || "Get access to premium features and grow your business faster."}
+              {description || "Unlimited tools, all features, and connect with the laundry industry's most active professionals."}
             </p>
             
             {defaultBenefits.length > 0 && (
@@ -182,7 +182,7 @@ export function UpgradePrompt({
             <Link href="/pricing" onClick={handleClick}>
               <Button className="btn-premium-gold text-white font-semibold px-6 group">
                 <Sparkles className="h-4 w-4 mr-2" />
-                Get Started
+                Join Pro
                 <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>

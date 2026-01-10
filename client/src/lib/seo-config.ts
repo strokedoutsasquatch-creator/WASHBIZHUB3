@@ -17,7 +17,7 @@ export const ORGANIZATION = {
   logo: `${BASE_URL}/washbizhub-logo.png`,
   logoWidth: 512,
   logoHeight: 512,
-  description: 'The #1 laundromat resource and educational hub. CLEANBI location intelligence, valuation tools, marketplace, courses, and AI-powered business consulting for 73,000+ industry professionals.',
+  description: 'The #1 laundromat resource and educational hub. CLEANBI location intelligence, valuation tools, marketplace, courses, and AI-powered business consulting for 74,000+ industry professionals.',
   foundingDate: '2024',
   slogan: 'Learn. Start. Operate. Expand.',
   email: 'support@washbizhub.com',
@@ -77,7 +77,7 @@ export const AUTHORS = {
 
 // ===== TRUST SIGNALS =====
 export const TRUST_SIGNALS = {
-  userCount: '73,000+',
+  userCount: '74,000+',
   statesCovered: 50,
   toolsCount: '50+',
   yearsExperience: 20,
@@ -102,12 +102,12 @@ export const RATINGS = {
 export const PAGE_CONFIGS = {
   home: {
     title: 'WashBizHub - #1 Laundromat Resource & Educational Hub',
-    description: 'The complete laundromat platform for investors, owners & operators. CLEANBI location scoring, valuation tools, marketplace, courses, and AI consulting. Join 73,000+ industry professionals.',
+    description: 'The complete laundromat platform for investors, owners & operators. CLEANBI location scoring, valuation tools, marketplace, courses, and AI consulting. Join 74,000+ industry professionals.',
     keywords: ['laundromat for sale', 'laundromat business', 'laundromat investment', 'CLEANBI', 'laundromat valuation', 'coin laundry', 'laundromat marketplace'],
     canonicalUrl: BASE_URL,
     pageType: 'landing' as const,
     primaryQuestion: 'What is the best platform for laundromat investors?',
-    directAnswer: 'WashBizHub is the #1 laundromat resource hub, serving 73,000+ professionals with CLEANBI location scoring, valuation calculators, marketplace listings, expert courses, and AI-powered consulting tools.',
+    directAnswer: 'WashBizHub is the #1 laundromat resource hub, serving 74,000+ professionals with CLEANBI location scoring, valuation calculators, marketplace listings, expert courses, and AI-powered consulting tools.',
     breadcrumbs: []
   },
   cleanbiExplorer: {
@@ -205,7 +205,7 @@ export const COMMON_FAQS = {
   general: [
     {
       question: 'What is WashBizHub?',
-      answer: 'WashBizHub is the #1 laundromat resource and educational hub, serving over 73,000 industry professionals. We provide CLEANBI location scoring, valuation calculators, marketplace listings, professional courses, and AI-powered business tools for laundromat investors, owners, operators, and vendors.'
+      answer: 'WashBizHub is the #1 laundromat resource and educational hub, serving over 74,000 industry professionals. We provide CLEANBI location scoring, valuation calculators, marketplace listings, professional courses, and AI-powered business tools for laundromat investors, owners, operators, and vendors.'
     },
     {
       question: 'Is WashBizHub free to use?',

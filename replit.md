@@ -14,8 +14,18 @@ Preferred communication style: Simple, everyday language.
 
 Branding Guidelines:
 - Do NOT use "Bloomberg of Laundromats" terminology - this branding has been retired
-- WashBizHub is the #1 laundromat resource and educational hub
+- WashBizHub is the dedicated platform for the laundry industry's largest community (74K+ Facebook group)
+- Do NOT claim 74K+ are already on WashBizHub - reference the Facebook community as the foundation
+- Unified WashBizHub Pro membership at $49/mo ($39/mo annual) - everything included
+- Messaging emphasizes: dedicated platform, professional tools, industry community
 - CLEANBI is the universal property intelligence scoring system
+
+**74K+ Messaging Patterns (Approved):**
+- Signup/Hero: "Built for the 74K-member Facebook community of laundromat professionals"
+- Pro Upgrade: "Upgrade to WashBizHub Pro, the full suite built for our 74K-member Facebook community"
+- Advertising/Partner: "Promote to the laundry industry's largest Facebook community (74K members)"
+- About/Trust: "Origin: 74K-member Laundromat Owners Facebook community (est. 2015) - Dedicated platform launched 2024"
+- Never imply 74K are on WashBizHub directly - always tie to Facebook group origin
 
 **CLEANBI™ Grading System:**
 - ONLY A, B, C are positive grades. NEVER use D or F grades.

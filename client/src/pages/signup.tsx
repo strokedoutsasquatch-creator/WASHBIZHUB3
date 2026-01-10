@@ -69,7 +69,7 @@ const benefits = [
   { 
     icon: MessageSquare, 
     title: "Expert Community",
-    description: "Connect with 73,000+ professionals"
+    description: "Connect with industry professionals"
   },
   { 
     icon: Wrench, 
@@ -323,10 +323,10 @@ export default function Signup() {
   return (
     <>
       <Helmet>
-        <title>Sign Up - Join 73,000+ Laundromat Professionals | WashBizHub</title>
-        <meta name="description" content="Create your free WashBizHub account. Access CLEANBI location scoring, ROI calculators, Design Studio, and connect with 73,000+ laundromat professionals." />
-        <meta property="og:title" content="Join the #1 Laundromat Community | WashBizHub" />
-        <meta property="og:description" content="Sign up for free and access CLEANBI, Design Studio, expert community, and premium tools." />
+        <title>WashBizHub - The Dedicated Platform for Laundromat Professionals</title>
+        <meta name="description" content="The dedicated business platform for the laundry industry's largest community. Tools, connections, and resources built for professionals." />
+        <meta property="og:title" content="WashBizHub - Built for Laundromat Professionals" />
+        <meta property="og:description" content="The dedicated platform for the laundry industry's largest community. Connect, learn, and grow your business." />
         <meta property="og:type" content="website" />
         <link rel="canonical" href="https://washbizhub.com/signup" />
       </Helmet>
@@ -340,18 +340,18 @@ export default function Signup() {
             </Badge>
             
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4" data-testid="text-hero-title">
-              Join the #1 Laundromat Community
+              Your Industry's Dedicated Platform
             </h1>
             
             <p className="text-gray-300 text-lg mb-6 max-w-2xl mx-auto" data-testid="text-hero-subtitle">
-              Where laundromat dreams become reality. Get the tools, insights, and community you need to succeed.
+              Built for laundromat professionals. Connect, learn, and grow your business with the industry's most powerful tools.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8" data-testid="hero-stats">
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-[#C8A661]" />
-                <span className="text-white font-semibold">73,000+</span>
-                <span className="text-gray-400">Professionals</span>
+                <span className="text-white font-semibold">74K+</span>
+                <span className="text-gray-400">Community</span>
               </div>
               <div className="hidden md:block h-4 w-px bg-gray-600" />
               <div className="flex items-center gap-2">
@@ -741,7 +741,7 @@ export default function Signup() {
             </div>
             <div className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-[#C8A661]" />
-              <span>73K+ Trusted</span>
+              <span>Industry Trusted</span>
             </div>
           </div>
         </div>

@@ -107,7 +107,7 @@ const gradeThresholds = [
 const dataSourcesFaqs = [
   {
     question: "What data sources power CLEANBI scoring?",
-    answer: "CLEANBI integrates data from Google Maps API for location intelligence, US Census Bureau for demographics, commercial real estate databases for rent comparables, and industry benchmarks from 73,000+ laundromat operators in our community. All data is refreshed regularly to ensure accuracy."
+    answer: "CLEANBI integrates data from Google Maps API for location intelligence, US Census Bureau for demographics, commercial real estate databases for rent comparables, and industry benchmarks from 74,000+ laundromat operators in our community. All data is refreshed regularly to ensure accuracy."
   },
   {
     question: "How was the CLEANBI algorithm developed?",
@@ -174,7 +174,7 @@ export default function CLEANBIMethodology() {
         author={{
           name: "WashBizHub Research Team",
           expertise: "Laundromat Investment Analysis",
-          credentials: "50+ years combined industry experience, 73,000+ community insights"
+          credentials: "50+ years combined industry experience, 74,000+ community insights"
         }}
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -254,7 +254,7 @@ export default function CLEANBIMethodology() {
                 </CardHeader>
                 <CardContent className="text-muted-foreground">
                   Category weights are derived from analysis of successful laundromats and 
-                  validated by our community of 73,000+ operators.
+                  validated by our community of 74,000+ operators.
                 </CardContent>
               </Card>
               <Card data-testid="card-principle-3">

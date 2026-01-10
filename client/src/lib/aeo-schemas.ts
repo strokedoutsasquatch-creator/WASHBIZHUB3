@@ -208,7 +208,7 @@ export function generateOrganizationSchema() {
     "alternateName": ["The Laundromat Bible", "CLEANBI Universal Scoring"],
     "url": BASE_URL,
     "logo": `${BASE_URL}/washbizhub-logo.png`,
-    "description": "The #1 laundromat resource and educational hub for owners, operators, brokers, investors, buyers, sellers, and vendors. Featuring CLEANBI™ universal scoring, marketplace, courses, calculators, and AI-powered business intelligence serving 73,000+ industry professionals worldwide.",
+    "description": "The #1 laundromat resource and educational hub for owners, operators, brokers, investors, buyers, sellers, and vendors. Featuring CLEANBI™ universal scoring, marketplace, courses, calculators, and AI-powered business intelligence serving 74,000+ industry professionals worldwide.",
     "foundingDate": "2024",
     "sameAs": [
       "https://www.facebook.com/washbizhub1",
@@ -585,7 +585,7 @@ export function generateSpeakableSchema(
 export const HOMEPAGE_FAQ_SCHEMA = generateFAQSchema([
   {
     question: "What is WashBizHub?",
-    answer: "WashBizHub is the #1 laundromat resource and educational hub, serving over 73,000 industry professionals worldwide. We provide CLEANBI™ universal business scoring, AI-powered consulting, marketplace for equipment and businesses, professional courses, 50+ calculators, and comprehensive industry resources for laundromat owners, investors, operators, and vendors."
+    answer: "WashBizHub is the #1 laundromat resource and educational hub, serving over 74,000 industry professionals worldwide. We provide CLEANBI™ universal business scoring, AI-powered consulting, marketplace for equipment and businesses, professional courses, 50+ calculators, and comprehensive industry resources for laundromat owners, investors, operators, and vendors."
   },
   {
     question: "What is the CLEANBI score?",
@@ -651,7 +651,7 @@ export const LAUNDROMAT_INDUSTRY_FAQ_SCHEMA = generateFAQSchema([
 export const PRICING_FAQ_SCHEMA = generateFAQSchema([
   {
     question: "What's included in the free tier?",
-    answer: "The Free tier includes 3 CLEANBI location analyses, Service Guy AI (2 messages), basic calculators, Design Studio 2D, access to the 2,200+ error code database, community forum with 73K+ members, and educational content. No credit card required to get started."
+    answer: "The Free tier includes 3 CLEANBI location analyses, Service Guy AI (2 messages), basic calculators, Design Studio 2D, access to the 2,200+ error code database, community forum with 74K+ members, and educational content. No credit card required to get started."
   },
   {
     question: "What's included in the Starter plan?",

@@ -89,7 +89,7 @@ export default function PartnerPage() {
     {
       icon: Megaphone,
       title: "Advertisers & Sponsors",
-      description: "Reach 73,000+ laundromat professionals through targeted advertising.",
+      description: "Reach 74,000+ laundromat professionals through targeted advertising.",
       benefits: ["Banner placements", "Newsletter sponsorship", "Event sponsorship", "Content marketing"]
     },
     {
@@ -101,7 +101,7 @@ export default function PartnerPage() {
   ];
 
   const stats = [
-    { value: "73,000+", label: "Community Members" },
+    { value: "74,000+", label: "Community Members" },
     { value: "$25M+", label: "Deals Facilitated" },
     { value: "50,000+", label: "Monthly Visitors" },
     { value: "7", label: "Funding Partners" }
@@ -113,7 +113,7 @@ export default function PartnerPage() {
         <title>Partner With WashBizHub | Distributors, Lenders, Affiliates | WashBizHub</title>
         <meta 
           name="description" 
-          content="Partner with WashBizHub. Equipment distributors, lenders, advertisers, and affiliates. Reach 73,000+ laundromat professionals." 
+          content="Partner with WashBizHub. Equipment distributors, lenders, advertisers, and affiliates. Reach 74,000+ laundromat professionals." 
         />
       </Helmet>
 
@@ -143,7 +143,7 @@ export default function PartnerPage() {
               </h1>
               
               <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
-                Reach 73,000+ laundromat professionals. Equipment distributors, lenders, 
+                Reach 74,000+ laundromat professionals. Equipment distributors, lenders, 
                 advertisers, and affiliates — grow your business with us.
               </p>
               

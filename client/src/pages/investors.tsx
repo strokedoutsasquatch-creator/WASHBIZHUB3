@@ -118,7 +118,7 @@ export default function InvestorsPage() {
   ];
 
   const platformMetrics = [
-    { icon: Users, label: "Community Members", value: "73,000+", description: "Active professionals in our network" },
+    { icon: Users, label: "Community Members", value: "74,000+", description: "Active professionals in our network" },
     { icon: BarChart3, label: "CLEANBI Analyses", value: "50,000+", description: "Location analyses performed" },
     { icon: DollarSign, label: "Funding Matched", value: "$25M+", description: "Capital connected to deals" },
     { icon: Globe, label: "Countries Served", value: "220+", description: "Global PPP-adjusted pricing" },
@@ -155,7 +155,7 @@ export default function InvestorsPage() {
     "First AI-native platform purpose-built for laundromat industry",
     "Proprietary CLEANBI scoring algorithm with 17 weighted factors",
     "Pre-vetted funding partner network with instant matching",
-    "73,000+ member community and industry relationships",
+    "74,000+ member community and industry relationships",
     "Multi-AI orchestration (OpenAI, Anthropic, Gemini, Perplexity)",
     "Complete buyer-to-owner journey tools and education",
   ];
@@ -166,10 +166,10 @@ export default function InvestorsPage() {
         <title>Invest in WashBizHub | Laundromat Industry SaaS Investment Opportunity</title>
         <meta 
           name="description" 
-          content="Invest in WashBizHub - the leading AI-powered SaaS platform serving the $7.1B laundromat industry. 73,000+ community members, proven revenue model, and massive growth potential." 
+          content="Invest in WashBizHub - the leading AI-powered SaaS platform serving the $7.1B laundromat industry. 74,000+ community members, proven revenue model, and massive growth potential." 
         />
         <meta property="og:title" content="Invest in WashBizHub | SaaS Investment Opportunity" />
-        <meta property="og:description" content="The #1 laundromat intelligence platform with 73,000+ users and multiple revenue streams." />
+        <meta property="og:description" content="The #1 laundromat intelligence platform with 74,000+ users and multiple revenue streams." />
       </Helmet>
 
       <div className="min-h-screen bg-background">
@@ -200,7 +200,7 @@ export default function InvestorsPage() {
               </h1>
               
               <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
-                WashBizHub is the AI-powered SaaS platform transforming how 73,000+ professionals 
+                WashBizHub is the AI-powered SaaS platform transforming how 74,000+ professionals 
                 buy, operate, and grow laundromat businesses in a $7.1 billion industry.
               </p>
               

@@ -81,7 +81,7 @@ const PLATFORM_FEATURES: FeatureCategory[] = [
     icon: Users,
     color: "text-orange-500",
     features: [
-      { name: "Member Network", path: "/network", description: "Connect with 73,000+ industry professionals", icon: Users },
+      { name: "Member Network", path: "/network", description: "Connect with 74,000+ industry professionals", icon: Users },
       { name: "Forum", path: "/forum", description: "Discuss operations, deals, and more", icon: MessageSquare },
       { name: "Activity Feed", path: "/activity", description: "See what the community is doing", icon: Sparkles },
       { name: "Broker Directory", path: "/brokers", description: "Find verified laundromat brokers", icon: Briefcase },

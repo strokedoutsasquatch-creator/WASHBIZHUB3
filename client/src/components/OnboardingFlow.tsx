@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Sparkles, MapPin, Palette, Wrench, ArrowRight, ArrowLeft, X,
   Calculator, ShoppingBag, CreditCard, ChevronRight, Store,
-  TrendingUp, DollarSign, Users, Briefcase, Building2
+  TrendingUp, DollarSign, Users, Briefcase, Building2, MessageSquare
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -106,19 +106,19 @@ const TOOLS: Tool[] = [
 
 const QUICK_ACTIONS: QuickAction[] = [
   {
+    icon: Users,
+    title: 'Meet the Network',
+    path: '/network',
+  },
+  {
+    icon: MessageSquare,
+    title: 'Join Discussions',
+    path: '/forum',
+  },
+  {
     icon: Calculator,
     title: 'Try CLEANBI',
     path: '/cleanbi-explorer',
-  },
-  {
-    icon: ShoppingBag,
-    title: 'Browse Marketplace',
-    path: '/laundromat-listings',
-  },
-  {
-    icon: CreditCard,
-    title: 'View Pricing',
-    path: '/pricing',
   },
 ];
 
@@ -258,17 +258,17 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
                 <div className="text-center space-y-6" data-testid="step-welcome">
                   <motion.div {...fadeInUp} className="space-y-4">
                     <div className="w-20 h-20 mx-auto rounded-2xl bg-[#1e3a5f] flex items-center justify-center shadow-lg">
-                      <Sparkles className="w-10 h-10 text-[#C8A661]" />
+                      <Users className="w-10 h-10 text-[#C8A661]" />
                     </div>
                     <div>
                       <h2 
                         className="text-2xl font-bold text-[#1e3a5f] dark:text-white"
                         data-testid="text-welcome-title"
                       >
-                        Welcome to WashBizHub!
+                        Welcome to the Network!
                       </h2>
                       <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                        The #1 platform for the laundromat industry. Buy, sell, operate, and grow your laundromat business.
+                        The first social network for commercial laundry. Connect with owners, investors, brokers, and vendors.
                       </p>
                     </div>
                   </motion.div>
@@ -279,12 +279,12 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
                     className="grid grid-cols-3 gap-3"
                   >
                     <div className="bg-muted/50 dark:bg-white/5 rounded-lg p-3 text-center">
-                      <p className="text-xl font-bold text-[#C8A661]" data-testid="text-stat-professionals">73K+</p>
-                      <p className="text-[10px] text-muted-foreground">Community</p>
+                      <p className="text-xl font-bold text-[#C8A661]" data-testid="text-stat-professionals">74K+</p>
+                      <p className="text-[10px] text-muted-foreground">Members</p>
                     </div>
                     <div className="bg-muted/50 dark:bg-white/5 rounded-lg p-3 text-center">
                       <p className="text-xl font-bold text-[#C8A661]" data-testid="text-stat-analyzed">$50M+</p>
-                      <p className="text-[10px] text-muted-foreground">Analyzed</p>
+                      <p className="text-[10px] text-muted-foreground">Deals Shared</p>
                     </div>
                     <div className="bg-muted/50 dark:bg-white/5 rounded-lg p-3 text-center">
                       <p className="text-xl font-bold text-[#C8A661]" data-testid="text-stat-tools">50+</p>

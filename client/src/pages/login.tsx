@@ -545,7 +545,7 @@ export default function Login() {
             </div>
             <div className="flex items-center gap-1.5">
               <Users className="w-4 h-4 text-accent" aria-hidden="true" />
-              <span>73K+ Users</span>
+              <span>74K+ Users</span>
             </div>
           </motion.div>
 

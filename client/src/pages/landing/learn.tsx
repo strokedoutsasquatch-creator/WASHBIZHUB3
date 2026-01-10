@@ -59,7 +59,7 @@ export default function LearnPage() {
   ];
 
   const stats = [
-    { value: "73,000+", label: "Community Members" },
+    { value: "74,000+", label: "Community Members" },
     { value: "50+", label: "Professional Calculators" },
     { value: "25+", label: "Course Modules" },
     { value: "100+", label: "Templates & Guides" }
@@ -242,7 +242,7 @@ export default function LearnPage() {
           <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
             <Users className="w-12 h-12 text-[#C8A661] mx-auto mb-6" />
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Join 73,000+ Industry Professionals
+              Join 74,000+ Industry Professionals
             </h2>
             <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
               Get access to our complete library of courses, calculators, templates, and expert community.

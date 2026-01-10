@@ -201,7 +201,7 @@ export default function UnifiedAuth() {
     <>
       <Helmet>
         <title>{isSignupIntent ? "Sign Up" : "Sign In"} | WashBizHub</title>
-        <meta name="description" content="Sign in or create your WashBizHub account. Access CLEANBI scoring, calculators, courses, and connect with 73,000+ laundromat professionals." />
+        <meta name="description" content="Sign in or create your WashBizHub account. Access CLEANBI scoring, calculators, courses, and connect with 74,000+ laundromat professionals." />
         <link rel="canonical" href={`https://washbizhub.com/${isSignupIntent ? "signup" : "signin"}`} />
       </Helmet>
 
@@ -231,7 +231,7 @@ export default function UnifiedAuth() {
                   {step === "password-signup" && "Create Account"}
                 </h1>
                 <p className="text-muted-foreground text-sm">
-                  {step === "initial" && "Join 73,000+ laundromat professionals"}
+                  {step === "initial" && "Join 74,000+ laundromat professionals"}
                   {step === "email-options" && "Choose how you'd like to continue"}
                   {step === "magic-link-sent" && "We sent a secure link to your email"}
                   {step === "password-login" && "Enter your password to sign in"}
@@ -282,7 +282,7 @@ export default function UnifiedAuth() {
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Users className="h-4 w-4 text-[#C8A661]" />
-                      <span>Join 73,000+ laundromat professionals</span>
+                      <span>Join 74,000+ laundromat professionals</span>
                     </div>
                   </div>
                 </div>
@@ -632,7 +632,7 @@ export default function UnifiedAuth() {
             </div>
             <div className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-[#C8A661]" />
-              <span>73K+ Users</span>
+              <span>74K+ Users</span>
             </div>
           </div>
         </div>
