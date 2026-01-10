@@ -113,7 +113,7 @@ const platformTools = [
     name: "Service Guy AI",
     description: "Equipment diagnostics",
     icon: Wrench,
-    href: "/service-guy",
+    href: "/service-guy-ai",
     color: "from-orange-500 to-orange-700"
   },
   {
@@ -262,8 +262,8 @@ export default function LaundromatBiblePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Breadcrumb 
               items={[
-                { label: "Resources", href: "/resources" },
-                { label: "The Laundromat Bible" }
+                { name: "Resources", url: "/resources" },
+                { name: "The Laundromat Bible", url: "/laundromat-bible" }
               ]} 
             />
             

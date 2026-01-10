@@ -428,7 +428,7 @@ export default function Home() {
               </Link>
 
               {/* Service Guy AI */}
-              <Link href="/service-guy">
+              <Link href="/service-guy-ai">
                 <Card className="h-full border shadow-sm hover-elevate cursor-pointer group" data-testid="card-tool-serviceguy">
                   <div className="h-1 bg-[#C8A661]" />
                   <CardContent className="p-6">

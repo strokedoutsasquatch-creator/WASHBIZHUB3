@@ -111,10 +111,7 @@ export default function ListYourLaundromat() {
 
   const submitMutation = useMutation({
     mutationFn: async (data: ListingFormData) => {
-      return apiRequest("/api/listing-submissions", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return apiRequest("POST", "/api/listing-submissions", data);
     },
     onSuccess: () => {
       setSubmitted(true);

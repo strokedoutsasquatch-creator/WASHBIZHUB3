@@ -192,11 +192,11 @@ export const PAGE_CONFIGS = {
     title: 'Service Guy AI - Equipment Diagnostics & Repair',
     description: 'AI-powered commercial laundry equipment diagnostics. Get instant error code solutions, troubleshooting guides, and repair recommendations.',
     keywords: ['laundromat repair', 'commercial washer error codes', 'Speed Queen troubleshooting', 'laundry equipment diagnostics'],
-    canonicalUrl: `${BASE_URL}/service-guy`,
+    canonicalUrl: `${BASE_URL}/service-guy-ai`,
     pageType: 'tool' as const,
     primaryQuestion: 'How do I diagnose commercial washer errors?',
     directAnswer: 'Use Service Guy AI to instantly diagnose commercial washer and dryer error codes. Enter your error code or describe the problem, and get step-by-step troubleshooting guides for Speed Queen, Dexter, Maytag, and other major brands.',
-    breadcrumbs: [{ name: 'Tools', url: '/tools' }, { name: 'Service Guy AI', url: '/service-guy' }]
+    breadcrumbs: [{ name: 'Tools', url: '/tools' }, { name: 'Service Guy AI', url: '/service-guy-ai' }]
   }
 };
 
