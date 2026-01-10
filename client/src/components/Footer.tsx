@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Link } from "wouter";
-import { ExternalLink, Facebook, Twitter, MapPin, Building2, Phone, Mail, MessageCircle, Shield, UserCheck, FileText, Scale, Lock, Cookie, AlertCircle } from "lucide-react";
+import { ExternalLink, Facebook, Twitter, MapPin, Building2, Mail, MessageCircle, Shield, UserCheck, FileText, Scale, Lock, Cookie, AlertCircle } from "lucide-react";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { LazyImage } from "@/components/LazyImage";
 import logoUrl from "@assets/WBH_LOGO_TRANSPARENT_1766327248095.png";
@@ -8,8 +8,8 @@ import laundryHeroImage from "@assets/AdobeStock_711286802_1768016879279.jpeg";
 import whatsappQR from "@assets/image_1765639493747.png";
 
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "consult@washbizhub.com";
-const OWNER_EMAIL = "nick@washbizhub.com";
-const OWNER_PHONE = "479-883-4314";
+const GENERAL_EMAIL = "nick@washbizhub.com";
+const CONSULT_EMAIL = "consult@washbizhub.com";
 
 const legalLinks = [
   { href: "/privacy", label: "Privacy Policy", testId: "link-footer-privacy" },
@@ -277,7 +277,7 @@ function FooterComponent() {
                 <div>
                   <h4 className="text-white font-semibold text-sm mb-1">Human-Verified Intelligence</h4>
                   <p className="text-white/50 text-xs leading-relaxed">
-                    Every consultation reviewed by Nick Kremers and our expert council. 
+                    Every consultation reviewed by our expert team. 
                     AI-enhanced tools with human oversight for accurate, trustworthy guidance.
                   </p>
                 </div>
@@ -286,26 +286,26 @@ function FooterComponent() {
               {/* Direct Contact */}
               <div className="flex items-start gap-4" data-testid="section-direct-contact">
                 <div className="flex-shrink-0 p-2 bg-[#d4af37]/10 rounded-lg">
-                  <Phone className="h-6 w-6 text-[#d4af37]" />
+                  <Mail className="h-6 w-6 text-[#d4af37]" />
                 </div>
                 <div>
-                  <h4 className="text-white font-semibold text-sm mb-2">Talk to a Human</h4>
+                  <h4 className="text-white font-semibold text-sm mb-2">Contact Us</h4>
                   <div className="space-y-1.5">
                     <a 
-                      href={`tel:${OWNER_PHONE}`}
+                      href={`mailto:${GENERAL_EMAIL}`}
                       className="flex items-center gap-2 text-white/70 hover:text-[#d4af37] transition-colors text-sm"
-                      data-testid="link-footer-phone"
-                    >
-                      <Phone className="h-3.5 w-3.5" />
-                      {OWNER_PHONE}
-                    </a>
-                    <a 
-                      href={`mailto:${OWNER_EMAIL}`}
-                      className="flex items-center gap-2 text-white/70 hover:text-[#d4af37] transition-colors text-sm"
-                      data-testid="link-footer-owner-email"
+                      data-testid="link-footer-general-email"
                     >
                       <Mail className="h-3.5 w-3.5" />
-                      {OWNER_EMAIL}
+                      {GENERAL_EMAIL}
+                    </a>
+                    <a 
+                      href={`mailto:${CONSULT_EMAIL}`}
+                      className="flex items-center gap-2 text-white/70 hover:text-[#d4af37] transition-colors text-sm"
+                      data-testid="link-footer-consult-email"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      {CONSULT_EMAIL}
                     </a>
                   </div>
                 </div>
@@ -316,7 +316,7 @@ function FooterComponent() {
                 <div className="flex-shrink-0">
                   <LazyImage 
                     src={whatsappQR}
-                    alt="Scan to WhatsApp Nick Kremers"
+                    alt="Scan to message us on WhatsApp"
                     className="w-20 h-20 rounded-lg border border-white/10"
                     width={80}
                     height={80}
@@ -329,7 +329,7 @@ function FooterComponent() {
                     WhatsApp Direct
                   </h4>
                   <p className="text-white/50 text-xs leading-relaxed">
-                    Scan to message Nick directly. Real answers from a real person, usually within 24 hours.
+                    Scan to message us directly. Real answers from our team, usually within 24 hours.
                   </p>
                 </div>
               </div>

@@ -13,7 +13,7 @@ import {
 import heroImage from "@assets/Dexter_Laundromat_1765733897149.jpg";
 
 const CONSULT_EMAIL = "consult@washbizhub.com";
-const OWNER_PHONE = "479-883-4314";
+const WHATSAPP_LINK = "https://wa.me/14798834314";
 
 const saleTypes = [
   {

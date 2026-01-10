@@ -222,6 +222,7 @@ const CoursesHub = lazy(() => import("@/pages/courses-hub"));
 const Academy = lazy(() => import("@/pages/academy"));
 const ForensicAcademy = lazy(() => import("@/pages/forensic-academy"));
 const AboutUs = lazy(() => import("@/pages/about-us"));
+const ContactPage = lazy(() => import("@/pages/contact"));
 const WhyWashBizHub = lazy(() => import("@/pages/why-washbizhub"));
 
 // ============================================================================
@@ -806,6 +807,11 @@ function Router() {
       </Route>
       <Route path="/about-us" component={AboutUs} />
       <Route path="/about" component={AboutUs} />
+      <Route path="/contact">
+        <Suspense fallback={<LoadingFallback />}>
+          <ContactPage />
+        </Suspense>
+      </Route>
       
       {/* Persona Hub Pages */}
       <Route path="/for-buyers">

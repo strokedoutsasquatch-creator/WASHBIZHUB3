@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   CheckCircle, Users, TrendingUp, Shield, Award, 
-  Phone, Mail, ArrowRight, Star, Building2, 
+  Mail, ArrowRight, Star, Building2, MessageCircle,
   DollarSign, Target, Clock, Globe, Zap,
   ChevronDown, ChevronUp
 } from "lucide-react";
@@ -581,13 +581,13 @@ export default function BrokerPartnersPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-6 justify-center text-primary-foreground/80">
-              <a href="tel:479-883-4314" className="flex items-center gap-2 hover:text-white" data-testid="link-phone">
-                <Phone className="h-5 w-5" />
-                <span>479-883-4314</span>
-              </a>
               <a href="mailto:brokers@washbizhub.com" className="flex items-center gap-2 hover:text-white" data-testid="link-email">
                 <Mail className="h-5 w-5" />
                 <span>brokers@washbizhub.com</span>
+              </a>
+              <a href="https://wa.me/14798834314" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white" data-testid="link-whatsapp">
+                <MessageCircle className="h-5 w-5" />
+                <span>WhatsApp Us</span>
               </a>
             </div>
           </div>

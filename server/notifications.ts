@@ -322,6 +322,39 @@ Time: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })}
 /**
  * Notify when a subscription is created or renewed
  */
+/**
+ * Notify admin of new contact form submission
+ */
+export async function notifyContactForm(params: {
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+}): Promise<void> {
+  const emailMessage = `
+📬 NEW CONTACT FORM MESSAGE!
+
+From: ${params.name}
+Email: ${params.email}
+Subject: ${params.subject || 'General Inquiry'}
+
+Message:
+${params.message}
+
+Time: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })}
+`.trim();
+
+  await sendAdminNotification({
+    to: [
+      '4798834314@txt.att.net',  // AT&T SMS gateway for instant SMS
+      'nick@washbizhub.com',     // Email backup
+    ],
+    subject: `📬 Contact: ${params.subject || 'New Message'} - ${params.name}`,
+    message: emailMessage,
+    priority: 'high',
+  });
+}
+
 export async function notifySubscriptionEvent(params: {
   event: 'created' | 'renewed' | 'cancelled' | 'failed';
   planName: string;

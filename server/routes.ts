@@ -7734,6 +7734,45 @@ Reply to: ${user?.email || 'consult@washbizhub.com'}
     }
   });
 
+  // POST /api/contact - Contact Form Submission
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const { name, email, subject, message } = req.body;
+      
+      if (!name || !email || !message) {
+        return res.status(400).json({ error: "Name, email, and message are required" });
+      }
+
+      // Import notification function
+      const { notifyContactForm } = await import('./notifications.js');
+      
+      // Send SMS + Email notification to admin
+      await notifyContactForm({
+        name,
+        email,
+        subject: subject || undefined,
+        message,
+      });
+
+      // Also subscribe to newsletter if not already subscribed
+      const existing = await storage.getEmailSubscriber(email);
+      if (!existing) {
+        await storage.createEmailSubscriber({
+          email,
+          firstName: name.split(' ')[0] || null,
+          source: 'contact_form',
+          status: 'active',
+        });
+      }
+
+      console.log(`📬 Contact form: ${name} <${email}> - ${subject || 'No subject'}`);
+      res.json({ success: true, message: "Message sent successfully" });
+    } catch (error: any) {
+      console.error('Contact form error:', error);
+      res.status(500).json({ error: "Failed to send message. Please try again." });
+    }
+  });
+
   // POST /api/leads - CLEANBI Demo Lead Capture
   app.post("/api/leads", async (req, res) => {
     try {
