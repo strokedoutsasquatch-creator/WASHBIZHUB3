@@ -52,7 +52,7 @@ The frontend is built with Vite, TanStack Query, and PWA support. The backend us
 - **IoT & Diagnostics:** Ingests sensor data for predictive maintenance and includes an IoT Dashboard for real-time machine monitoring and dynamic pricing.
 - **Route Optimization:** Integrates Google Maps and OR-Tools with Twilio.
 - **Website Hosting:** Provides multi-tenant provisioning, custom domains, and CDN.
-- **SEO & Marketing:** Includes an AI-generated blog, global email capture, and SEO/AEO tracking.
+- **SEO & Marketing:** Includes an AI-generated blog, global email capture, and SEO/AEO tracking. Canonical redirect middleware in `server/seo-middleware.ts` handles 301 redirects for legacy URLs (e.g., /demo-showcase → /demo, /service-guy → /service-guy-ai).
 - **Regional Pricing System:** PPP-adjusted pricing for 220+ countries with multi-currency support.
 - **Deal Flow & Funding:** Features a "Deal Flow Dashboard" and a "Funding Marketplace."
 - **Persona-Based Navigation:** Homepage PersonaSelector component with 3 tailored paths (Buyer/Investor, Owner/Operator, Seller/Broker). Each persona shows relevant tools, stats, and feature links.
