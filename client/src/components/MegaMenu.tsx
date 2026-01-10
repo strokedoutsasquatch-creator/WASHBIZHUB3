@@ -51,8 +51,6 @@ const MARKETPLACE_PILLAR: NavPillar = {
     { href: "/laundromat-listings", label: "Laundromats for Sale", desc: "Browse businesses nationwide", icon: Building2 },
     { href: "/list-your-laundromat", label: "List Your Laundromat", desc: "Reach qualified buyers", icon: Plus },
     { href: "/list-equipment", label: "Sell Equipment", desc: "List equipment for sale", icon: Wrench },
-    { href: "/shop", label: "Supplies Shop", desc: "Commercial chemicals & merchandise", icon: ShoppingBag },
-    { href: "/leads", label: "Lead Packages", desc: "Buyer, seller & service leads", icon: Target, badge: "Hot" },
     { href: "/join-directory", label: "Join Directory", desc: "Brokers, techs & vendors", icon: Building2 },
   ]
 };
