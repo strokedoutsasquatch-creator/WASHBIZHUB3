@@ -63,8 +63,8 @@ const companyLinks = [
 function FooterComponent() {
   return (
     <footer className="relative mt-auto border-t border-[#d4af37]/10" data-testid="footer-main">
-      {/* Obsidian Glass background */}
-      <div className="absolute inset-0 bg-[#09090b]" aria-hidden="true" />
+      {/* Navy brand background - matching header */}
+      <div className="absolute inset-0 bg-[#0A1628]" aria-hidden="true" />
       
       <div className="relative z-10">
         {/* Trust Stats Bar */}
@@ -374,8 +374,8 @@ function FooterComponent() {
             className="absolute inset-0 w-full h-full object-cover object-top opacity-20"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/98 via-[#09090b]/85 to-[#09090b]/98" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-[#09090b]/95" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0A1628]/98 via-[#0A1628]/85 to-[#0A1628]/98" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1628] via-transparent to-[#0A1628]/95" />
           <div className="relative h-full flex flex-col items-center justify-center px-4">
             <div className="text-center mb-6">
               <p className="text-white/70 text-sm max-w-xl">

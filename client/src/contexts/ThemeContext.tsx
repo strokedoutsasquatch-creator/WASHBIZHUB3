@@ -1,53 +1,31 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, ReactNode } from "react";
 
-type Theme = "light" | "dark" | "system";
+// Single theme mode - always light
+// Dark mode removed for visual consistency across all pages
+type Theme = "light";
 
 interface ThemeContextType {
   theme: Theme;
-  setTheme: (theme: Theme) => void;
-  effectiveTheme: "light" | "dark";
+  effectiveTheme: "light";
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem("washbizhub-theme");
-    return (stored as Theme) || "dark";
-  });
-
-  const [effectiveTheme, setEffectiveTheme] = useState<"light" | "dark">("dark");
+  // Always light mode - no toggle, no dark mode
+  const theme: Theme = "light";
+  const effectiveTheme = "light";
 
   useEffect(() => {
     const root = document.documentElement;
-    
-    let resolvedTheme: "light" | "dark";
-    if (theme === "system") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      resolvedTheme = mediaQuery.matches ? "dark" : "light";
-      
-      const handler = (e: MediaQueryListEvent) => {
-        setEffectiveTheme(e.matches ? "dark" : "light");
-      };
-      mediaQuery.addEventListener("change", handler);
-      return () => mediaQuery.removeEventListener("change", handler);
-    } else {
-      resolvedTheme = theme;
-    }
-    
-    setEffectiveTheme(resolvedTheme);
-    
-    if (resolvedTheme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    
-    localStorage.setItem("washbizhub-theme", theme);
-  }, [theme]);
+    // Remove dark class to ensure light mode
+    root.classList.remove("dark");
+    // Clear any stored theme preference
+    localStorage.removeItem("washbizhub-theme");
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, effectiveTheme }}>
+    <ThemeContext.Provider value={{ theme, effectiveTheme }}>
       {children}
     </ThemeContext.Provider>
   );

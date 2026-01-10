@@ -149,11 +149,7 @@ export function Header() {
       </a>
       
       <header 
-        className={`sticky top-0 z-50 transition-all duration-200 border-b ${
-          isScrolled 
-            ? 'bg-background/95 backdrop-blur-md shadow-sm border-border' 
-            : 'bg-background border-border/50'
-        }`}
+        className="sticky top-0 z-50 bg-[#0A1628] border-b border-[#C8A661]/20 shadow-sm"
         data-testid="header-main"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -167,7 +163,7 @@ export function Header() {
                   className="h-10 w-auto" 
                   loading="eager"
                 />
-                <span className="hidden sm:block text-lg font-bold text-foreground">
+                <span className="hidden sm:block text-lg font-bold text-white">
                   WashBizHub
                 </span>
               </div>
@@ -246,8 +242,8 @@ export function Header() {
                     <NavigationMenuTrigger 
                       className={`px-3 py-2 text-sm font-medium ${
                         isActive('/laundromat-listings') || isActive('/listings') || isActive('/list-on-washbizhub')
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
+                          ? 'text-[#C8A661]'
+                          : 'text-white/80 hover:text-white'
                       }`}
                       data-testid="button-nav-listings"
                     >
@@ -383,8 +379,8 @@ export function Header() {
                     <NavigationMenuTrigger 
                       className={`px-3 py-2 text-sm font-medium ${
                         isActive('/funding') || isActive('/equipment-funding') || isActive('/funding-wizard')
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
+                          ? 'text-[#C8A661]'
+                          : 'text-white/80 hover:text-white'
                       }`}
                       data-testid="button-nav-funding"
                     >
@@ -509,8 +505,8 @@ export function Header() {
                     <NavigationMenuTrigger 
                       className={`px-3 py-2 text-sm font-medium ${
                         isActive('/calculators') || isActive('/valuation-calculator')
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
+                          ? 'text-[#C8A661]'
+                          : 'text-white/80 hover:text-white'
                       }`}
                       data-testid="button-nav-calculators"
                     >
@@ -614,8 +610,8 @@ export function Header() {
                 <span 
                   className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/directory')
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      ? 'text-[#C8A661]'
+                      : 'text-white/80 hover:text-white'
                   }`}
                   data-testid="link-nav-directory"
                 >
@@ -628,8 +624,8 @@ export function Header() {
                 <span 
                   className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/forum')
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      ? 'text-[#C8A661]'
+                      : 'text-white/80 hover:text-white'
                   }`}
                   data-testid="link-nav-forum"
                 >
@@ -658,8 +654,8 @@ export function Header() {
                     <NavigationMenuTrigger 
                       className={`px-3 py-2 text-sm font-medium ${
                         isActive('/blog') || isActive('/courses') || isActive('/resources')
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
+                          ? 'text-[#C8A661]'
+                          : 'text-white/80 hover:text-white'
                       }`}
                       data-testid="button-nav-resources"
                     >
@@ -743,8 +739,8 @@ export function Header() {
                 <span 
                   className={`px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                     isActive('/pricing')
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      ? 'text-[#C8A661]'
+                      : 'text-white/80 hover:text-white'
                   }`}
                   data-testid="link-nav-pricing"
                 >
@@ -762,7 +758,7 @@ export function Header() {
               ) : isAuthenticated ? (
                 <div className="hidden sm:flex items-center gap-1">
                   <Link href="/dashboard">
-                    <Button variant="ghost" size="sm" data-testid="button-dashboard">
+                    <Button variant="ghost" size="sm" className="text-white hover:text-white hover:bg-white/10" data-testid="button-dashboard">
                       <LayoutDashboard className="w-4 h-4 mr-1.5" />
                       Dashboard
                     </Button>
@@ -775,6 +771,7 @@ export function Header() {
                     <Button 
                       variant="ghost"
                       size="sm"
+                      className="text-white hover:text-white hover:bg-white/10"
                       data-testid="button-signin"
                     >
                       <LogIn className="h-4 w-4 mr-1.5" />
