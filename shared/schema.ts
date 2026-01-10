@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, jsonb, timestamp, decimal, index, uniqueIndex, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, jsonb, timestamp, decimal, index, uniqueIndex, serial, bigint } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -76,6 +76,11 @@ export const users = pgTable("users", {
   cleanbiSubscriptionId: text("cleanbi_subscription_id"), // Stripe subscription ID for CLEANBI
   cleanbiSubscriptionStatus: text("cleanbi_subscription_status"), // "active", "canceled", "past_due", etc.
   cleanbiQuotaResetDate: timestamp("cleanbi_quota_reset_date").default(sql`NOW() + INTERVAL '1 month'`),
+  
+  // User Storage (for calculators, analyses, saved items)
+  storageUsedBytes: bigint("storage_used_bytes", { mode: "number" }).default(0), // Current storage used in bytes
+  storageLimitBytes: bigint("storage_limit_bytes", { mode: "number" }).default(1073741824), // 1GB default for Pro (1024*1024*1024)
+  storageAddonPurchased: boolean("storage_addon_purchased").default(false), // Has purchased extra storage
   
   // Onboarding & Getting Started
   onboardingCompleted: boolean("onboarding_completed").default(false),

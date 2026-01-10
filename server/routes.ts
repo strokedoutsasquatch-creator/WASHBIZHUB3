@@ -3230,55 +3230,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       // Define subscription tiers with Stripe price IDs
-      // Pricing matches client/src/lib/tier-config.ts (canonical source)
-      // Tiers: Free (no checkout), Pro $49/mo, Business $149/mo, Enterprise $299/mo
+      // UNIFIED MEMBERSHIP MODEL - One tier for everything at $49/mo ($39/mo annual)
+      // Plus add-ons: Larry Consultation ($199), Storage (+5GB $9/mo)
       const subscriptionTiers: Record<string, { name: string; amount: number; amountAnnual?: number; priceId?: string; priceIdAnnual?: string; trialDays: number }> = {
-        // Pro tier: $49/mo or $490/yr
+        // WashBizHub Pro - THE unified membership ($49/mo or $468/yr = $39/mo)
         'pro': { 
           name: 'WashBizHub Pro', 
           amount: 4900, 
-          amountAnnual: 49000,
+          amountAnnual: 46800, // $39/month billed annually
           priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'),
           priceIdAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
           trialDays: 7 
         },
-        // Business tier: $149/mo or $1,490/yr (MOST POPULAR)
+        // Legacy mappings - all point to Pro
         'business': { 
-          name: 'WashBizHub Business', 
-          amount: 14900, 
-          amountAnnual: 149000,
-          priceId: process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID || getPrice('BUSINESS'),
-          priceIdAnnual: process.env.STRIPE_BUSINESS_ANNUAL_PRICE_ID,
+          name: 'WashBizHub Pro', 
+          amount: 4900, 
+          amountAnnual: 46800,
+          priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'),
+          priceIdAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
           trialDays: 7 
         },
-        // Enterprise tier: $299/mo or $2,990/yr
-        'enterprise': { 
-          name: 'WashBizHub Enterprise', 
-          amount: 29900, 
-          amountAnnual: 299000,
-          priceId: process.env.STRIPE_ENTERPRISE_MONTHLY_PRICE_ID || getPrice('ENTERPRISE'),
-          priceIdAnnual: process.env.STRIPE_ENTERPRISE_ANNUAL_PRICE_ID,
-          trialDays: 7 
-        },
-        // Legacy all_access maps to business tier
         'all_access': { 
-          name: 'WashBizHub Business', 
-          amount: 14900, 
-          amountAnnual: 149000,
-          priceId: process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID || getPrice('BUSINESS'),
-          priceIdAnnual: process.env.STRIPE_BUSINESS_ANNUAL_PRICE_ID,
+          name: 'WashBizHub Pro', 
+          amount: 4900, 
+          amountAnnual: 46800,
+          priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'),
+          priceIdAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
           trialDays: 7 
         },
-        // Legacy starter maps to pro tier
         'starter': { 
           name: 'WashBizHub Pro', 
           amount: 4900, 
           priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'), 
           trialDays: 7 
         },
-        // POS add-ons (future)
-        'pos_flat': { name: 'WashBizPOS Pro Flat', amount: 14900, priceId: process.env.STRIPE_POS_FLAT_PRICE_ID, trialDays: 7 },
-        'pos_transaction': { name: 'WashBizPOS Pro Transaction', amount: 0, priceId: process.env.STRIPE_POS_TRANSACTION_PRICE_ID, trialDays: 7 },
+        // Enterprise - Contact sales (custom pricing)
+        'enterprise': { 
+          name: 'WashBizHub Enterprise', 
+          amount: 0, 
+          priceId: undefined,
+          trialDays: 0 
+        },
+        // Add-ons
+        'larry-session': {
+          name: 'Larry Consultation (45 min)',
+          amount: 19900, // $199 one-time
+          priceId: process.env.STRIPE_LARRY_SESSION_PRICE_ID,
+          trialDays: 0
+        },
+        'larry-retainer': {
+          name: 'Larry Retainer (Monthly)',
+          amount: 49900, // $499/month
+          priceId: process.env.STRIPE_LARRY_RETAINER_PRICE_ID,
+          trialDays: 0
+        },
+        'storage-addon': {
+          name: 'Extra Storage (+5GB)',
+          amount: 900, // $9/month
+          priceId: process.env.STRIPE_STORAGE_ADDON_PRICE_ID,
+          trialDays: 0
+        },
       };
       
       const tier = subscriptionTiers[tierId] || subscriptionTiers['all_access'];
