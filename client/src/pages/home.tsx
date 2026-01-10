@@ -169,7 +169,7 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="Laundromats for Sale Near Me | Buy a Laundromat | Coin Laundry Business | WashBizHub"
+        title="Laundromats for Sale Near Me | Buy a Laundromat | WashBizHub"
         description="Find laundromats for sale nationwide. Calculate laundromat ROI, get SBA loan funding, analyze locations with CLEANBI scoring. The #1 platform for buying, selling & operating coin laundry businesses. Built for 74K+ industry professionals."
         canonicalUrl="/"
         ogType="website"
