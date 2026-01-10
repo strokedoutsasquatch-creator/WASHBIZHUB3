@@ -13,6 +13,9 @@ import {
   Shield, Zap, Award, Target, ChevronRight, Play, Phone
 } from "lucide-react";
 import heroImage from "@assets/big_dexter_laundromat_1765733391377.jpg";
+import aadvantageLogo from "@assets/als_logo_1768011670089.png";
+import dexterLogo from "@assets/dexter_logo_transparent_1768011670098.png";
+import atmDepotLogo from "@assets/WhatsApp_Image_2026-01-09_at_8.43.24_PM_1768013143062.jpeg";
 
 interface Listing {
   id: string;
@@ -677,6 +680,57 @@ export default function Home() {
                   </CardContent>
                 </Card>
               </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* TRUSTED PARTNERS - White background for visibility */}
+        <section className="py-12 bg-white" data-testid="section-partners">
+          <div className="max-w-5xl mx-auto px-6 lg:px-8">
+            <div className="text-center mb-8">
+              <p className="text-xs uppercase tracking-widest text-gray-500 mb-1">Trusted By</p>
+              <h3 className="text-lg font-semibold text-gray-900">Industry Leaders</h3>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-10 md:gap-16">
+              <a 
+                href="https://go.laundry.equipment/laundromat-fb-group-aadvantage-laundry"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                data-testid="link-partner-aadvantage"
+              >
+                <img 
+                  src={aadvantageLogo} 
+                  alt="AAdvantage Laundry Systems" 
+                  className="h-12 md:h-14 w-auto object-contain opacity-90 group-hover:opacity-100 transition-opacity"
+                />
+              </a>
+              <a 
+                href="https://Dexter.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                data-testid="link-partner-dexter"
+              >
+                <img 
+                  src={dexterLogo} 
+                  alt="Dexter Laundry" 
+                  className="h-14 md:h-16 w-auto object-contain opacity-90 group-hover:opacity-100 transition-opacity"
+                />
+              </a>
+              <a 
+                href="https://atmdepot.com/laundromat"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                data-testid="link-partner-atmdepot"
+              >
+                <img 
+                  src={atmDepotLogo} 
+                  alt="ATM Depot - The Ultimate Side Hustle" 
+                  className="h-14 md:h-16 w-auto object-contain rounded-full opacity-90 group-hover:opacity-100 transition-opacity"
+                />
+              </a>
             </div>
           </div>
         </section>
