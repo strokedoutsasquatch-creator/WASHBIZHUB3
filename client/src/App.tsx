@@ -268,6 +268,7 @@ const AdminCommandCenter = lazy(() => import("@/pages/admin-dashboard"));
 // AI Features
 const AIBlogging = lazy(() => import("@/pages/ai-blogging"));
 const BlogFactory = lazy(() => import("@/pages/blog-factory"));
+const WhiteLabelAdmin = lazy(() => import("@/pages/white-label-admin"));
 const SEOOptimizer = lazy(() => import("@/pages/seo-optimizer"));
 const AIContentStudio = lazy(() => import("@/pages/ai-content-studio"));
 const ServiceGuyAI = lazy(() => import("@/pages/service-guy-ai"));
@@ -1714,6 +1715,11 @@ function Router() {
       <Route path="/blog-factory">
         <Suspense fallback={<LoadingFallback />}>
           <BlogFactory />
+        </Suspense>
+      </Route>
+      <Route path="/admin/white-label">
+        <Suspense fallback={<LoadingFallback />}>
+          <WhiteLabelAdmin />
         </Suspense>
       </Route>
       <Route path="/seo-optimizer">

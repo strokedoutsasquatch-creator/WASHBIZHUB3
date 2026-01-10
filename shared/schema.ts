@@ -309,6 +309,277 @@ export const insertSerpResearchCacheSchema = createInsertSchema(serpResearchCach
 export type InsertSerpResearchCache = z.infer<typeof insertSerpResearchCacheSchema>;
 export type SerpResearchCache = typeof serpResearchCache.$inferSelect;
 
+// ========================================
+// WHITE LABEL SUITE - ENTERPRISE RESELLING
+// ========================================
+
+// White Label Tenants - Businesses that resell Blog Factory
+export const whiteLabelTenants = pgTable("white_label_tenants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Owner (linked to WashBizHub user)
+  ownerUserId: varchar("owner_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  
+  // Business Info
+  businessName: text("business_name").notNull(),
+  businessEmail: text("business_email").notNull(),
+  businessPhone: text("business_phone"),
+  businessWebsite: text("business_website"),
+  
+  // Subscription & Billing
+  tier: text("tier").default("starter"), // "starter", "professional", "enterprise"
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  subscriptionStatus: text("subscription_status").default("pending"), // "pending", "active", "past_due", "canceled"
+  
+  // Credits
+  monthlyCredits: integer("monthly_credits").default(10000), // Included monthly credits
+  creditBalance: integer("credit_balance").default(0), // Current balance
+  
+  // Domain & Security
+  customDomain: text("custom_domain"), // "blog.clientsite.com"
+  domainVerified: boolean("domain_verified").default(false),
+  domainVerificationToken: text("domain_verification_token"), // For DNS/HTTP verification
+  domainVerificationExpires: timestamp("domain_verification_expires"),
+  
+  // API Security
+  hmacSecret: text("hmac_secret").notNull(), // For request signing
+  apiKeyPrefix: varchar("api_key_prefix", { length: 16 }), // Custom prefix like "acme_live_"
+  
+  // Rate Limiting
+  rateLimit: integer("rate_limit").default(100), // Requests per minute
+  dailyLimit: integer("daily_limit").default(5000), // Requests per day
+  monthlyLimit: integer("monthly_limit").default(50000), // Requests per month
+  
+  // Usage Tracking
+  requestsToday: integer("requests_today").default(0),
+  requestsThisMonth: integer("requests_this_month").default(0),
+  lastRequestAt: timestamp("last_request_at"),
+  lastResetAt: timestamp("last_reset_at").defaultNow(),
+  
+  // Status
+  status: text("status").default("pending"), // "pending", "active", "suspended", "revoked"
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWhiteLabelTenantSchema = createInsertSchema(whiteLabelTenants).omit({
+  id: true,
+  requestsToday: true,
+  requestsThisMonth: true,
+  lastRequestAt: true,
+  lastResetAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertWhiteLabelTenant = z.infer<typeof insertWhiteLabelTenantSchema>;
+export type WhiteLabelTenant = typeof whiteLabelTenants.$inferSelect;
+
+// White Label Branding - Custom branding for each tenant
+export const whiteLabelBranding = pgTable("white_label_branding", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").notNull().references(() => whiteLabelTenants.id, { onDelete: "cascade" }),
+  
+  // Logo & Images
+  logoUrl: text("logo_url"),
+  logoLightUrl: text("logo_light_url"), // For dark backgrounds
+  faviconUrl: text("favicon_url"),
+  
+  // Colors
+  primaryColor: varchar("primary_color", { length: 7 }).default("#0A1628"), // Navy
+  secondaryColor: varchar("secondary_color", { length: 7 }).default("#C8A661"), // Gold
+  accentColor: varchar("accent_color", { length: 7 }).default("#3B82F6"), // Blue
+  backgroundColor: varchar("background_color", { length: 7 }).default("#FFFFFF"),
+  textColor: varchar("text_color", { length: 7 }).default("#1F2937"),
+  
+  // Typography
+  fontFamily: text("font_family").default("Inter"),
+  headingFont: text("heading_font").default("Bebas Neue"),
+  
+  // Content
+  companyName: text("company_name"),
+  tagline: text("tagline"),
+  supportEmail: text("support_email"),
+  termsUrl: text("terms_url"),
+  privacyUrl: text("privacy_url"),
+  
+  // Custom CSS
+  customCss: text("custom_css"),
+  
+  // Footer
+  footerText: text("footer_text"),
+  showPoweredBy: boolean("show_powered_by").default(true), // "Powered by WashBizHub"
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWhiteLabelBrandingSchema = createInsertSchema(whiteLabelBranding).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertWhiteLabelBranding = z.infer<typeof insertWhiteLabelBrandingSchema>;
+export type WhiteLabelBranding = typeof whiteLabelBranding.$inferSelect;
+
+// White Label API Keys - Keys issued to tenant's customers
+export const whiteLabelApiKeys = pgTable("white_label_api_keys", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").notNull().references(() => whiteLabelTenants.id, { onDelete: "cascade" }),
+  
+  // Key Details
+  name: text("name").notNull(),
+  keyHash: text("key_hash").notNull(), // SHA-256 hash
+  keyPrefix: varchar("key_prefix", { length: 20 }).notNull(), // "acme_live_abc123..."
+  
+  // Client Info (optional - for tenant's tracking)
+  clientName: text("client_name"),
+  clientEmail: text("client_email"),
+  
+  // Permissions & Limits
+  permissions: jsonb("permissions").default(sql`'["blog:read","blog:create","research:read"]'::jsonb`),
+  rateLimit: integer("rate_limit").default(60),
+  dailyLimit: integer("daily_limit").default(500),
+  monthlyLimit: integer("monthly_limit").default(5000),
+  
+  // Usage Tracking
+  requestsToday: integer("requests_today").default(0),
+  requestsThisMonth: integer("requests_this_month").default(0),
+  totalRequests: integer("total_requests").default(0),
+  lastRequestAt: timestamp("last_request_at"),
+  lastResetAt: timestamp("last_reset_at").defaultNow(),
+  
+  // Status
+  status: text("status").default("active"), // "active", "suspended", "revoked"
+  expiresAt: timestamp("expires_at"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWhiteLabelApiKeySchema = createInsertSchema(whiteLabelApiKeys).omit({
+  id: true,
+  requestsToday: true,
+  requestsThisMonth: true,
+  totalRequests: true,
+  lastRequestAt: true,
+  lastResetAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertWhiteLabelApiKey = z.infer<typeof insertWhiteLabelApiKeySchema>;
+export type WhiteLabelApiKey = typeof whiteLabelApiKeys.$inferSelect;
+
+// White Label Usage Log - Detailed usage tracking
+export const whiteLabelUsageLogs = pgTable("white_label_usage_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").notNull().references(() => whiteLabelTenants.id, { onDelete: "cascade" }),
+  apiKeyId: varchar("api_key_id").references(() => whiteLabelApiKeys.id, { onDelete: "set null" }),
+  
+  // Request Details
+  endpoint: text("endpoint").notNull(),
+  method: varchar("method", { length: 10 }).notNull(),
+  statusCode: integer("status_code"),
+  responseTimeMs: integer("response_time_ms"),
+  
+  // Credits
+  creditsUsed: integer("credits_used").default(0),
+  
+  // Context
+  ipAddress: varchar("ip_address", { length: 45 }),
+  userAgent: text("user_agent"),
+  
+  // Metadata
+  metadata: jsonb("metadata"), // {"keyword": "laundromat roi", "tokens_used": 1500}
+  
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertWhiteLabelUsageLogSchema = createInsertSchema(whiteLabelUsageLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertWhiteLabelUsageLog = z.infer<typeof insertWhiteLabelUsageLogSchema>;
+export type WhiteLabelUsageLog = typeof whiteLabelUsageLogs.$inferSelect;
+
+// White Label Stripe Plans - Pre-configured subscription tiers
+export const whiteLabelStripePlans = pgTable("white_label_stripe_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Plan Details
+  name: text("name").notNull(), // "Starter", "Professional", "Enterprise"
+  tier: text("tier").notNull(), // "starter", "professional", "enterprise"
+  description: text("description"),
+  
+  // Pricing
+  monthlyPriceUsd: decimal("monthly_price_usd", { precision: 10, scale: 2 }).notNull(),
+  annualPriceUsd: decimal("annual_price_usd", { precision: 10, scale: 2 }),
+  
+  // Credits & Limits
+  monthlyCredits: integer("monthly_credits").notNull(),
+  rateLimit: integer("rate_limit").notNull(),
+  dailyLimit: integer("daily_limit").notNull(),
+  monthlyRequestLimit: integer("monthly_request_limit").notNull(),
+  
+  // Features
+  features: jsonb("features"), // ["Custom branding", "API access", "Priority support"]
+  
+  // Stripe IDs
+  stripeProductId: text("stripe_product_id"),
+  stripePriceIdMonthly: text("stripe_price_id_monthly"),
+  stripePriceIdAnnual: text("stripe_price_id_annual"),
+  
+  // Status
+  isActive: boolean("is_active").default(true),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWhiteLabelStripePlanSchema = createInsertSchema(whiteLabelStripePlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertWhiteLabelStripePlan = z.infer<typeof insertWhiteLabelStripePlanSchema>;
+export type WhiteLabelStripePlan = typeof whiteLabelStripePlans.$inferSelect;
+
+// White Label Credit Packages - One-time credit purchases for tenants
+export const whiteLabelCreditPackages = pgTable("white_label_credit_packages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Package Details
+  name: text("name").notNull(), // "25K Credits", "75K Credits"
+  credits: integer("credits").notNull(),
+  priceUsd: decimal("price_usd", { precision: 10, scale: 2 }).notNull(),
+  
+  // Discount
+  discountPercent: integer("discount_percent").default(0),
+  
+  // Stripe
+  stripeProductId: text("stripe_product_id"),
+  stripePriceId: text("stripe_price_id"),
+  
+  // Status
+  isActive: boolean("is_active").default(true),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertWhiteLabelCreditPackageSchema = createInsertSchema(whiteLabelCreditPackages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertWhiteLabelCreditPackage = z.infer<typeof insertWhiteLabelCreditPackageSchema>;
+export type WhiteLabelCreditPackage = typeof whiteLabelCreditPackages.$inferSelect;
+
 // Replit Auth upsert type
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;

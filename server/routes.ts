@@ -87,6 +87,7 @@ import {
   calculateLinkProfileHealth
 } from "./backlink-builder";
 import blogFactoryRoutes from "./blog-factory-api";
+import whiteLabelApiRoutes from "./white-label-api";
 import {
   performUptimeCheck,
   getUptimeStats,
@@ -666,6 +667,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== BLOG FACTORY (PREMIUM BLOG CREATION) ====================
   blogFactoryRoutes(app);
   console.log("✅ Blog Factory API routes registered");
+  
+  // ==================== WHITE LABEL SUITE (ENTERPRISE RESELLING) ====================
+  app.use("/api/white-label", whiteLabelApiRoutes);
+  console.log("✅ White Label Suite API routes registered");
   
   // ==================== ENTITLEMENTS & SUBSCRIPTIONS ====================
   const { registerEntitlementRoutes } = await import("./routes/entitlements");
