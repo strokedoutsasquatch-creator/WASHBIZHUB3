@@ -193,16 +193,16 @@ export default function Home() {
             <div className="text-center max-w-4xl mx-auto">
               <Badge variant="outline" className="mb-6 border-[#C8A661]/40 text-[#C8A661] bg-[#C8A661]/10" data-testid="badge-hero">
                 <Users className="w-3 h-3 mr-1.5" />
-                74,000+ Industry Professionals
+                74,000+ Owners, Investors & Professionals Connected
               </Badge>
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight" data-testid="text-hero-title">
-                The Complete Platform for
-                <span className="text-[#C8A661]"> Laundromat Success</span>
+                The First Social Network for
+                <span className="text-[#C8A661]"> Commercial Laundry</span>
               </h1>
               
               <p className="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto" data-testid="text-hero-subtitle">
-                Find opportunities, analyze locations, secure funding, and grow your laundromat business with data-driven tools.
+                Connect with owners, buyers, brokers, technicians, and vendors. Share deals, get advice, find funding, and grow together in the industry's only dedicated community.
               </p>
 
               {/* Search Bar */}

@@ -778,13 +778,13 @@ export function Header() {
                       Sign In
                     </Button>
                   </Link>
-                  <Link href="/signup">
+                  <Link href="/pricing">
                     <Button 
                       size="sm"
                       className="bg-[#C8A661] hover:bg-[#B8964F] text-white font-medium"
-                      data-testid="button-get-started"
+                      data-testid="button-join-pro"
                     >
-                      Get Started
+                      Join Pro
                     </Button>
                   </Link>
                 </div>

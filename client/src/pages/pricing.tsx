@@ -63,12 +63,13 @@ export default function Pricing() {
   const freeFeatures = [
     "3 CLEANBI location analyses",
     "Browse marketplace listings",
-    "View 7 Lease Red Flags",
+    "Read community discussions",
     "Access blog & help center",
     "Calculator previews"
   ];
 
-  const allAccessFeatures = [
+  const proFeatures = [
+    "Full community access & networking",
     "Unlimited CLEANBI analyses",
     "Full Calculator Suite (50+ tools)",
     "All Courses & Training",
@@ -77,12 +78,12 @@ export default function Pricing() {
     "Design Studio (2D/3D)",
     "Service Guy AI diagnostics",
     "POS Command Center",
-    "Priority support"
+    "Connect with 74K+ professionals"
   ];
 
   const enterpriseFeatures = [
-    "Everything in All-Access",
-    "Direct access to Larry Larsen's expert analysis",
+    "Everything in WashBizHub Pro",
+    "Direct access to Larry Larsen",
     "API access for integrations",
     "White-label reports",
     "Multi-location management",
@@ -105,7 +106,7 @@ export default function Pricing() {
     },
     {
       question: "Which plan should I choose?",
-      answer: "Free is great for exploring. All-Access is perfect for serious buyers, operators, and investors who want complete tools and training. Enterprise is for multi-unit owners and brokers needing API access and team features."
+      answer: "Free is great for exploring. WashBizHub Pro is perfect for serious buyers, operators, and investors who want complete tools and training. Enterprise is for multi-unit owners and brokers needing API access and team features."
     }
   ];
 
@@ -116,13 +117,13 @@ export default function Pricing() {
     { icon: Clock, label: "Cancel anytime" }
   ];
 
-  const monthlyPrice = 149;
-  const annualMonthly = 124;
-  const annualTotal = 1490;
+  const monthlyPrice = 49;
+  const annualMonthly = 39;
+  const annualTotal = 468;
   const savings = Math.round(((monthlyPrice * 12 - annualTotal) / (monthlyPrice * 12)) * 100);
 
-  const enterpriseMonthly = 299;
-  const enterpriseAnnual = 249;
+  const enterpriseMonthly = 199;
+  const enterpriseAnnual = 149;
 
   return (
     <>
@@ -150,11 +151,11 @@ export default function Pricing() {
               className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4"
               data-testid="text-pricing-title"
             >
-              Start Free, <span className="text-[#C8A661]">Grow With Us</span>
+              Join the Network, <span className="text-[#C8A661]">Grow Together</span>
             </h1>
             
             <p className="text-lg text-white/80 max-w-xl mx-auto mb-8">
-              No hidden fees. No surprises. Just the tools you need to succeed in the laundromat business.
+              74,000+ professionals. One community. Connect, learn, and do business with the laundry industry's most active network.
             </p>
 
             {/* Annual/Monthly Toggle */}
@@ -220,10 +221,10 @@ export default function Pricing() {
                 </CardContent>
               </Card>
 
-              {/* All-Access Tier - Popular */}
+              {/* WashBizHub Pro - Popular */}
               <Card 
                 className="relative border-2 border-[#C8A661] shadow-lg"
-                data-testid="card-all-access"
+                data-testid="card-pro"
               >
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <Badge className="bg-[#C8A661] text-white border-0 px-3">
@@ -236,8 +237,8 @@ export default function Pricing() {
                   <div className="mx-auto mb-3 p-2.5 rounded-lg bg-[#C8A661]/20 w-fit">
                     <Sparkles className="h-6 w-6 text-[#C8A661]" />
                   </div>
-                  <CardTitle className="text-xl">All-Access</CardTitle>
-                  <p className="text-sm text-muted-foreground">Complete toolkit</p>
+                  <CardTitle className="text-xl">WashBizHub Pro</CardTitle>
+                  <p className="text-sm text-muted-foreground">Complete toolkit for serious professionals</p>
                   
                   <div className="my-4">
                     <span className="text-4xl font-bold">
@@ -253,18 +254,18 @@ export default function Pricing() {
                   
                   <Button 
                     className="w-full bg-[#C8A661] text-white"
-                    onClick={() => handleCheckout('business')}
+                    onClick={() => handleCheckout('pro')}
                     disabled={checkoutMutation.isPending}
-                    data-testid="button-all-access"
+                    data-testid="button-pro"
                   >
-                    {checkoutMutation.isPending ? "Loading..." : "Get All-Access"}
+                    {checkoutMutation.isPending ? "Loading..." : "Join Pro"}
                     <ArrowRight className="h-4 w-4 ml-2" />
                   </Button>
                 </CardHeader>
                 
                 <CardContent className="pt-2">
                   <ul className="space-y-2.5 text-sm">
-                    {allAccessFeatures.map((f, i) => (
+                    {proFeatures.map((f, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <Check className="h-4 w-4 text-[#C8A661] shrink-0 mt-0.5" />
                         <span>{f}</span>
@@ -365,10 +366,10 @@ export default function Pricing() {
         <section className="py-16 bg-[#0A1628]">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
             <h2 className="text-2xl font-bold text-white mb-4">
-              Ready to get started?
+              Ready to join the network?
             </h2>
             <p className="text-white/70 mb-6">
-              Join 73,000+ laundromat professionals using WashBizHub.
+              Connect with 74,000+ laundromat professionals. Share, learn, and grow together.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/signup">

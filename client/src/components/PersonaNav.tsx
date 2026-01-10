@@ -163,12 +163,12 @@ export const PersonaCTA = memo(function PersonaCTA() {
   if (!isPersonaSet || !persona) {
     return (
       <Button 
-        onClick={() => setLocation('/cleanbi-explorer')}
+        onClick={() => setLocation('/pricing')}
         className="hidden sm:flex h-9 px-4 font-semibold bg-[#C8A661] hover:bg-[#B8964F] text-[#0A1628] border-0 shadow-lg shadow-[#C8A661]/25"
         data-testid="button-default-cta"
       >
-        <Sparkles className="w-4 h-4 mr-2" />
-        Try CLEANBI Free
+        <Crown className="w-4 h-4 mr-2" />
+        Join Pro
       </Button>
     );
   }

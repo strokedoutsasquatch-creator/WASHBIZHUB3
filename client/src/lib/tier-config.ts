@@ -395,14 +395,15 @@ export const LISTING_TIERS: Record<ListingTier, ListingTierConfig> = {
   },
 };
 
-export const PLATFORM_TIER_ORDER: PlatformTier[] = ['free', 'pro', 'business', 'enterprise'];
+export const PLATFORM_TIER_ORDER: PlatformTier[] = ['free', 'pro', 'enterprise'];
 export const LISTING_TIER_ORDER: ListingTier[] = ['free', 'basic', 'showcase', 'diamond'];
 
 export function getPlatformTier(tierId: string): PlatformTierConfig | undefined {
-  // Handle legacy tier names
+  // Handle legacy tier names - all map to unified Pro tier
   if (tierId === 'starter') return PLATFORM_TIERS['pro'];
-  if (tierId === 'all_access') return PLATFORM_TIERS['enterprise'];
-  if (tierId === 'accelerate' || tierId === 'scale') return PLATFORM_TIERS['business'];
+  if (tierId === 'all_access') return PLATFORM_TIERS['pro'];
+  if (tierId === 'business') return PLATFORM_TIERS['pro'];
+  if (tierId === 'accelerate' || tierId === 'scale') return PLATFORM_TIERS['pro'];
   if (tierId === 'summit') return PLATFORM_TIERS['enterprise'];
   return PLATFORM_TIERS[tierId as PlatformTier];
 }
@@ -428,8 +429,8 @@ export const PLATFORM_PRICING_FAQS = [
     answer: "CLEANBI is our proprietary AI-powered location intelligence system that scores any address for laundromat investment potential. It analyzes 6 key factors: Competition, Location, Equipment, Accessibility, Neighborhood, and Business metrics to give you a comprehensive grade."
   },
   {
-    question: "What's included in All-Access?",
-    answer: "Everything! Unlimited CLEANBI analyses, all 50+ calculators, complete book & courses, Design Studio, Service Guy AI, forum access, marketplace features, AI tools, bulk analysis, API access, and priority support. One membership, zero limitations."
+    question: "What's included in WashBizHub Pro?",
+    answer: "Everything you need! Unlimited CLEANBI analyses, all 50+ calculators, complete courses & training, Design Studio, Service Guy AI, forum access, marketplace features, AI tools, POS Command Center, and 1GB storage. One membership, zero limitations at just $49/month."
   },
   {
     question: "Do I need a credit card to start?",
