@@ -83,11 +83,7 @@ export const PersonaHeader = memo(function PersonaHeader() {
 
   return (
     <header 
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-background/95 backdrop-blur-md shadow-sm border-b' 
-          : 'bg-background border-b border-border/60'
-      }`}
+      className="sticky top-0 z-50 bg-[#0A1628] border-b border-[#C8A661]/20 shadow-sm"
       data-testid="header-persona"
     >
       {/* Persona Banner - shows current journey */}

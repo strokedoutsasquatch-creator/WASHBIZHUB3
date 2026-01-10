@@ -121,7 +121,7 @@ export function BentoGrid() {
   };
 
   return (
-    <section className="py-24 md:py-32" style={{ background: '#09090b' }} data-testid="section-bento-grid">
+    <section className="py-24 md:py-32" style={{ background: '#0A1628' }} data-testid="section-bento-grid">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-12">

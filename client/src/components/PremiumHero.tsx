@@ -83,8 +83,8 @@ export function PremiumHero() {
           aria-label="Modern laundromat interior"
         />
         
-        {/* Dark Obsidian overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#09090b]/85 via-[#09090b]/80 to-[#09090b]/95" />
+        {/* Navy brand overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A1628]/85 via-[#0A1628]/80 to-[#0A1628]/95" />
         
         {/* Subtle gold accent glow */}
         <div 

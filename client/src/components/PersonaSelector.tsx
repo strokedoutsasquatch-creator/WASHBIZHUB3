@@ -74,7 +74,7 @@ export function PersonaSelector() {
   };
 
   return (
-    <section className="py-24 md:py-32 px-4" style={{ background: '#09090b' }}>
+    <section className="py-24 md:py-32 px-4" style={{ background: '#0A1628' }}>
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
           <Badge variant="outline" className="mb-4 border-[#C8A661]/50 text-[#C8A661]">

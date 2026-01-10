@@ -123,7 +123,7 @@ export function ReportsHero() {
   };
 
   return (
-    <section className="relative min-h-[85vh] overflow-hidden" style={{ background: '#09090b' }}>
+    <section className="relative min-h-[85vh] overflow-hidden" style={{ background: '#0A1628' }}>
       <HexGrid opacity={0.03} />
       
       <div className="absolute top-20 right-20 opacity-20 pointer-events-none">

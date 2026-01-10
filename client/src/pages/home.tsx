@@ -850,7 +850,7 @@ export default function Home() {
         </section>
 
         {/* FOOTER */}
-        <footer className="py-16 bg-[#050a14] border-t border-white/10" data-testid="section-footer">
+        <footer className="py-16 bg-[#0A1628] border-t border-white/10" data-testid="section-footer">
           <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="grid md:grid-cols-4 gap-10 mb-12">
               <div>

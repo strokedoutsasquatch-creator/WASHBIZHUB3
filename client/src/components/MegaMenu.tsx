@@ -300,7 +300,7 @@ function MobileMenuContent({ onClose }: { onClose: () => void }) {
   const [expandedPillar, setExpandedPillar] = useState<string | null>(null);
   
   return (
-    <div className="flex flex-col h-full" style={{ background: '#09090b' }}>
+    <div className="flex flex-col h-full" style={{ background: '#0A1628' }}>
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <Link href="/" onClick={onClose}>
           <div className="flex items-center gap-2">
@@ -475,11 +475,7 @@ export function MegaMenu() {
       </a>
       
       <header 
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-        style={{ 
-          background: scrolled ? 'rgba(9, 9, 11, 0.95)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(12px)' : 'none'
-        }}
+        className="fixed top-0 left-0 right-0 z-50 bg-[#0A1628] border-b border-[#C8A661]/20 shadow-sm"
       >
         {/* Single streamlined navigation bar */}
         <div className={`border-b transition-colors duration-300 ${scrolled ? 'border-[#d4af37]/10' : 'border-transparent'}`} onClick={closePillars}>
@@ -559,7 +555,7 @@ export function MegaMenu() {
                       <Menu className="h-6 w-6" />
                     </Button>
                   </SheetTrigger>
-                  <SheetContent side="right" className="w-full max-w-sm p-0 border-white/10" style={{ background: '#09090b' }}>
+                  <SheetContent side="right" className="w-full max-w-sm p-0 border-white/10" style={{ background: '#0A1628' }}>
                     <MobileMenuContent onClose={() => setMobileOpen(false)} />
                   </SheetContent>
                 </Sheet>
