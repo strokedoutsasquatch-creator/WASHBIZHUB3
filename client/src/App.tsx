@@ -416,6 +416,7 @@ const PublishingDashboard = lazy(() => import("@/pages/publishing-dashboard"));
 
 // Dashboards
 const Dashboard = lazy(() => import("@/pages/dashboard"));
+const DashboardHome = lazy(() => import("@/pages/dashboard-home"));
 const UserDashboard = lazy(() => import("@/pages/user-dashboard"));
 const OwnerDashboard = lazy(() => import("@/pages/owner-dashboard"));
 const OwnerCommandCenter = lazy(() => import("@/pages/owner-command-center"));
@@ -2291,8 +2292,13 @@ function Router() {
 
       {/* User Dashboard */}
       <Route path="/dashboard">
-        <Suspense fallback={<LoadingFallback />}>
-          <Dashboard />
+        <Suspense fallback={<FullPageLoadingFallback />}>
+          <DashboardHome />
+        </Suspense>
+      </Route>
+      <Route path="/dashboard-home">
+        <Suspense fallback={<FullPageLoadingFallback />}>
+          <DashboardHome />
         </Suspense>
       </Route>
       <Route path="/my-dashboard">
