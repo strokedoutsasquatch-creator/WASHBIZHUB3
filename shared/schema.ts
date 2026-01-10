@@ -117,6 +117,198 @@ export const insertBacklinkSchema = createInsertSchema(backlinks).omit({
 export type InsertBacklink = z.infer<typeof insertBacklinkSchema>;
 export type Backlink = typeof backlinks.$inferSelect;
 
+// ========================================
+// EXTERNAL API & CREDITS SYSTEM
+// ========================================
+
+// API Keys for external businesses
+export const apiKeys = pgTable("api_keys", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  
+  // Key Details
+  name: text("name").notNull(), // "My Blog App", "Company Integration"
+  keyHash: text("key_hash").notNull(), // Hashed API key (never store plain)
+  keyPrefix: varchar("key_prefix", { length: 12 }).notNull(), // First 12 chars for identification "wbh_live_abc"
+  
+  // Permissions & Limits
+  tier: text("tier").default("starter"), // "starter", "pro", "enterprise"
+  permissions: jsonb("permissions").default(sql`'["blog:read","blog:create"]'::jsonb`), // Granular permissions
+  rateLimit: integer("rate_limit").default(100), // Requests per minute
+  dailyLimit: integer("daily_limit").default(1000), // Requests per day
+  monthlyLimit: integer("monthly_limit").default(10000), // Requests per month
+  
+  // Usage Tracking
+  requestsToday: integer("requests_today").default(0),
+  requestsThisMonth: integer("requests_this_month").default(0),
+  lastRequestAt: timestamp("last_request_at"),
+  lastResetAt: timestamp("last_reset_at").defaultNow(),
+  
+  // Status
+  status: text("status").default("active"), // "active", "suspended", "revoked"
+  expiresAt: timestamp("expires_at"), // Optional expiration
+  
+  // Metadata
+  ipWhitelist: jsonb("ip_whitelist"), // Optional IP restrictions ["192.168.1.1"]
+  webhookUrl: text("webhook_url"), // For async notifications
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertApiKeySchema = createInsertSchema(apiKeys).omit({
+  id: true,
+  requestsToday: true,
+  requestsThisMonth: true,
+  lastRequestAt: true,
+  lastResetAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertApiKey = z.infer<typeof insertApiKeySchema>;
+export type ApiKey = typeof apiKeys.$inferSelect;
+
+// API Credits - purchased credits for usage
+export const apiCredits = pgTable("api_credits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  
+  // Credit Balance
+  balance: integer("balance").default(0).notNull(), // Current credits
+  lifetimePurchased: integer("lifetime_purchased").default(0), // Total ever purchased
+  lifetimeUsed: integer("lifetime_used").default(0), // Total ever used
+  
+  // Subscription Credits (monthly allotment)
+  monthlyAllotment: integer("monthly_allotment").default(0), // Credits included with subscription
+  monthlyUsed: integer("monthly_used").default(0), // Used this billing cycle
+  monthlyResetDate: timestamp("monthly_reset_date"),
+  
+  // Stripe Integration
+  stripeCustomerId: text("stripe_customer_id"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertApiCreditsSchema = createInsertSchema(apiCredits).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertApiCredits = z.infer<typeof insertApiCreditsSchema>;
+export type ApiCredits = typeof apiCredits.$inferSelect;
+
+// Credit Transactions (purchases and usage)
+export const creditTransactions = pgTable("credit_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  
+  // Transaction Details
+  type: text("type").notNull(), // "purchase", "usage", "refund", "bonus", "subscription_allotment"
+  amount: integer("amount").notNull(), // Positive for credits added, negative for usage
+  balanceAfter: integer("balance_after").notNull(), // Balance after transaction
+  
+  // Context
+  description: text("description"), // "Generated 5 blog posts", "Purchased 1000 credits"
+  apiKeyId: varchar("api_key_id").references(() => apiKeys.id), // Which API key used (if any)
+  
+  // Stripe Integration
+  stripePaymentIntentId: text("stripe_payment_intent_id"), // For purchases
+  stripeInvoiceId: text("stripe_invoice_id"),
+  amountUsd: decimal("amount_usd", { precision: 10, scale: 2 }), // Amount paid in USD
+  
+  // Metadata
+  metadata: jsonb("metadata"), // Additional context {"endpoint": "/api/blog/generate", "tokens_used": 5000}
+  
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertCreditTransactionSchema = createInsertSchema(creditTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSchema>;
+export type CreditTransaction = typeof creditTransactions.$inferSelect;
+
+// Blog Plans (for batch creation)
+export const blogPlans = pgTable("blog_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  
+  // Plan Details
+  name: text("name").notNull(), // "Q1 Content Calendar"
+  description: text("description"),
+  status: text("status").default("draft"), // "draft", "researching", "generating", "reviewing", "published"
+  
+  // Research Data (from SERP API)
+  targetKeywords: jsonb("target_keywords"), // ["laundromat roi", "buy laundromat"]
+  competitorAnalysis: jsonb("competitor_analysis"), // SERP results and analysis
+  contentGaps: jsonb("content_gaps"), // Identified content opportunities
+  searchVolume: jsonb("search_volume"), // Keyword search volumes
+  
+  // Blog Ideas
+  blogIdeas: jsonb("blog_ideas"), // Array of planned blog topics with details
+  
+  // Generation Settings
+  aiProvider: text("ai_provider").default("auto"), // "auto", "anthropic", "openai", "gemini"
+  tone: text("tone").default("professional"), // "professional", "casual", "authoritative"
+  wordCountTarget: integer("word_count_target").default(1500),
+  
+  // Progress
+  totalBlogs: integer("total_blogs").default(0),
+  completedBlogs: integer("completed_blogs").default(0),
+  publishedBlogs: integer("published_blogs").default(0),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertBlogPlanSchema = createInsertSchema(blogPlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertBlogPlan = z.infer<typeof insertBlogPlanSchema>;
+export type BlogPlan = typeof blogPlans.$inferSelect;
+
+// SERP Research Cache
+export const serpResearchCache = pgTable("serp_research_cache", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Query Details
+  keyword: text("keyword").notNull(),
+  location: text("location").default("United States"),
+  language: text("language").default("en"),
+  
+  // Results
+  serpResults: jsonb("serp_results"), // Full SERP data
+  competitors: jsonb("competitors"), // Top ranking sites
+  peopleAlsoAsk: jsonb("people_also_ask"), // PAA questions
+  relatedSearches: jsonb("related_searches"), // Related queries
+  featuredSnippet: jsonb("featured_snippet"), // Featured snippet data
+  
+  // Analysis
+  difficultyScore: integer("difficulty_score"), // 0-100 keyword difficulty
+  searchVolume: integer("search_volume"), // Monthly searches
+  cpc: decimal("cpc", { precision: 10, scale: 2 }), // Cost per click
+  
+  // Cache Control
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertSerpResearchCacheSchema = createInsertSchema(serpResearchCache).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSerpResearchCache = z.infer<typeof insertSerpResearchCacheSchema>;
+export type SerpResearchCache = typeof serpResearchCache.$inferSelect;
+
 // Replit Auth upsert type
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;

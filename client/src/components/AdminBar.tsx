@@ -2972,6 +2972,52 @@ export default function AdminBar() {
                 >
                   <Search className="w-4 h-4 mr-2" /> SEO/Indexing
                 </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/blog-factory')}
+                  data-testid="admin-bar-marketing-blog-factory"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" /> Blog Factory
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="h-7 px-2 text-[#c3c4c7] hover:text-white hover:bg-[#32373c] gap-1"
+                  data-testid="admin-bar-tools-menu"
+                >
+                  <Wand2 className="w-4 h-4" />
+                  Tools
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-48 bg-[#1d2327] border-[#3c4043] text-[#c3c4c7]">
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/blog-factory')}
+                  data-testid="admin-bar-tools-blog-factory"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" /> Blog Factory
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/admin/white-label')}
+                  data-testid="admin-bar-tools-white-label"
+                >
+                  <Globe className="w-4 h-4 mr-2" /> White Label Suite
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-[#3c4043]" />
+                <DropdownMenuItem 
+                  className="hover:bg-[#32373c] hover:text-white focus:bg-[#32373c] focus:text-white cursor-pointer"
+                  onClick={() => setLocation('/ai-content-studio')}
+                  data-testid="admin-bar-tools-ai-studio"
+                >
+                  <Wand2 className="w-4 h-4 mr-2" /> AI Content Studio
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 

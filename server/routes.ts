@@ -86,6 +86,7 @@ import {
   getLinkOpportunities,
   calculateLinkProfileHealth
 } from "./backlink-builder";
+import blogFactoryRoutes from "./blog-factory-api";
 import {
   performUptimeCheck,
   getUptimeStats,
@@ -661,6 +662,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const aiMediaStudioRoutes = (await import("./routes/ai-media-studio")).default;
   app.use("/api/media-studio", aiMediaStudioRoutes);
   console.log("✅ AI Media Studio routes registered");
+  
+  // ==================== BLOG FACTORY (PREMIUM BLOG CREATION) ====================
+  blogFactoryRoutes(app);
+  console.log("✅ Blog Factory API routes registered");
   
   // ==================== ENTITLEMENTS & SUBSCRIPTIONS ====================
   const { registerEntitlementRoutes } = await import("./routes/entitlements");

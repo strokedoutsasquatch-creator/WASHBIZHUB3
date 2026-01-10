@@ -144,6 +144,8 @@ const adminNavItems = [
   { id: "subscriptions", label: "Subscriptions", href: "/admin/analytics", icon: CreditCard },
   { id: "content", label: "Content", href: "/admin/blog", icon: FileText },
   { id: "marketplace", label: "Marketplace", href: "/admin/marketplace", icon: ShoppingBag },
+  { id: "blog-factory", label: "Blog Factory", href: "/blog-factory", icon: Zap },
+  { id: "white-label", label: "White Label", href: "/admin/white-label", icon: Layers },
 ];
 
 function TopPerformingPagesTable() {
