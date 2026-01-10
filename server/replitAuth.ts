@@ -1,5 +1,5 @@
 // Session and Auth configuration for WashBizHub
-// Consolidated on Google OAuth - single source of truth
+// Unified auth: Google OAuth, Email/Password, Email OTP - all work together
 
 import passport from "passport";
 import session from "express-session";
@@ -60,18 +60,20 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 }
 
-// Get current user from session - unified helper for all features
+// Get current user from session - unified helper for all auth methods
+// Supports: Google OAuth (passport), Email/Password (session.userId), Email OTP (session.userId)
 export async function getCurrentUser(req: Request): Promise<any | null> {
-  const passportUser = (req as any).user;
+  // Priority 1: Session-based auth (email/password, OTP logins set session.userId)
   let userId = (req as any).session?.userId;
   
-  // Try passport auth (Google OAuth)
-  if (!userId && passportUser?.claims?.sub) {
-    userId = passportUser.claims.sub;
-  }
-  
-  if (!userId && passportUser?.id) {
-    userId = passportUser.id;
+  // Priority 2: Passport auth (Google OAuth stores user in req.user)
+  if (!userId) {
+    const passportUser = (req as any).user;
+    if (passportUser?.id) {
+      userId = passportUser.id;
+    } else if (passportUser?.claims?.sub) {
+      userId = passportUser.claims.sub;
+    }
   }
   
   if (!userId) return null;
@@ -85,11 +87,11 @@ export function isAdminEmail(email: string): boolean {
   return ADMIN_EMAILS.includes(email?.toLowerCase());
 }
 
-// Middleware: Require authentication (Google OAuth)
+// Middleware: Require authentication (any method)
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const user = await getCurrentUser(req);
   if (!user) {
-    return res.status(401).json({ message: "Unauthorized - Please sign in with Google" });
+    return res.status(401).json({ message: "Unauthorized - Please sign in" });
   }
   (req as any).currentUser = user;
   next();
