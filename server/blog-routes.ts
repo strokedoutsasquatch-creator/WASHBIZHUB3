@@ -2309,20 +2309,32 @@ Return a JSON object with this EXACT structure:
 
   // One-click perfect blog - makes all SEO fixes at once to achieve 100 score
   app.post("/api/blog/ai/perfect-blog", isAdmin, async (req: Request, res: Response) => {
+    console.log("[PERFECT-BLOG] Endpoint called");
     try {
       const { content, title, metaTitle, metaDescription, slug, featuredImageAlt, focusKeyphrase, category } = req.body;
+      console.log("[PERFECT-BLOG] Request data - title:", title?.substring(0, 50), "content length:", content?.length);
 
       if (!content || !title) {
+        console.log("[PERFECT-BLOG] Missing required fields");
         return res.status(400).json({ error: "Content and title are required" });
       }
 
       if (!process.env.GEMINI_API_KEY) {
+        console.log("[PERFECT-BLOG] Gemini API key not configured");
         return res.status(503).json({ error: "Gemini AI not configured" });
       }
 
+      console.log("[PERFECT-BLOG] Initializing Gemini...");
       const { GoogleGenerativeAI } = await import("@google/generative-ai");
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 8192,
+        }
+      });
+      console.log("[PERFECT-BLOG] Gemini initialized successfully");
 
       const wordCount = content.split(/\s+/).filter((w: string) => w.length > 0).length;
       const keyphraseLower = focusKeyphrase?.toLowerCase() || title.toLowerCase().split(' ').slice(0, 3).join(' ');
