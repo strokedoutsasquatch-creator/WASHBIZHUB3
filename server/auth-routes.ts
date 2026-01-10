@@ -601,6 +601,11 @@ router.get("/user", async (req: Request, res: Response) => {
     const passportUser = (req as any).user;
     let userId = (req as any).session?.userId;
     
+    // Debug logging for authentication issues
+    const sessionId = (req as any).session?.id;
+    const isAuth = typeof (req as any).isAuthenticated === 'function' ? (req as any).isAuthenticated() : false;
+    console.log(`[AUTH-DEBUG] Session ID: ${sessionId?.substring(0, 8) || 'none'}, isAuth: ${isAuth}, userId: ${userId || 'none'}, passportUser: ${passportUser?.email || passportUser?.claims?.email || 'none'}`);
+    
     // If no session userId, try passport auth (Replit OIDC)
     if (!userId && passportUser?.claims?.sub) {
       userId = passportUser.claims.sub;
