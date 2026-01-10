@@ -96,6 +96,27 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Backlink Tracker Table
+export const backlinks = pgTable("backlinks", {
+  id: serial("id").primaryKey(),
+  blogPostId: integer("blog_post_id").references(() => blogPosts.id, { onDelete: "cascade" }),
+  targetUrl: text("target_url").notNull(),
+  anchorText: text("anchor_text"),
+  sourceUrl: text("source_url").notNull(),
+  status: varchar("status", { length: 20 }).default("active"), // "active", "broken", "removed"
+  lastChecked: timestamp("last_checked").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertBacklinkSchema = createInsertSchema(backlinks).omit({
+  id: true,
+  createdAt: true,
+  lastChecked: true,
+});
+
+export type InsertBacklink = z.infer<typeof insertBacklinkSchema>;
+export type Backlink = typeof backlinks.$inferSelect;
+
 // Replit Auth upsert type
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;

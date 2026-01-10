@@ -430,6 +430,37 @@ export function BlogSEOEditor({
   // ONE-CLICK PERFECTION MUTATIONS
   const perfectBlogMutation = useMutation({
     mutationFn: async () => {
+      const systemPrompt = `You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience. Your task is to PERFECT this blog post for maximum SEO ranking.
+
+CRITICAL RANKING FACTORS:
+1. SEO STRUCTURE: Use proper H1, H2, H3 hierarchy for semantic depth.
+2. NO PASSIVE VOICE: Use active, authoritative, and persuasive industry-expert tone.
+3. KEYPHRASE STRATEGY: Focus keyphrase should appear naturally with ~1.5% density based on word count.
+4. FORMATTING: Use bolding and italics strategically to guide the reader.
+5. HYPERLINKS: Place literal HTML hyperlinks (<a> tags) to:
+   - /cleanbi-explorer (for location scoring)
+   - /marketplace (for buying/selling)
+   - /calculators-suite (for ROI/valuation)
+6. LARRY'S TAKE: Include a distinctive callout box with insider "street-level" wisdom.
+7. FAQ: Add a 3-question FAQ section at the end with schema-ready structure.
+8. META: Meta Title (50-60 chars, keyword first), Meta Description (150-160 chars, includes CTA).`;
+
+      const userPrompt = `PERFECT THIS BLOG CONTENT FOR TOP-TIER RANKING:
+Title: ${formData.title}
+Focus Keyphrase: ${formData.focusKeyphrase}
+Current Content: ${formData.content}
+
+Return ONLY a JSON object:
+{
+  "optimizedContent": "The full perfected HTML content including headers, literal links, and Larry's Take",
+  "metaTitle": "Compelling SEO Title",
+  "metaDescription": "Click-worthy meta description",
+  "slug": "seo-slug",
+  "featuredImageAlt": "SEO Alt Text",
+  "seoScore": 100,
+  "fixes": [{"issue": "...", "after": "..."}]
+}`;
+
       const response = await apiRequest("POST", "/api/blog/ai/perfect-blog", {
         content: formData.content,
         title: formData.title,
@@ -438,7 +469,8 @@ export function BlogSEOEditor({
         slug: formData.slug,
         featuredImageAlt: formData.featuredImageAlt,
         focusKeyphrase: formData.focusKeyphrase,
-        category: formData.category
+        category: formData.category,
+        customPrompt: systemPrompt + "\n\n" + userPrompt
       });
       const data = await response.json();
       if (data.error || !data.success) {

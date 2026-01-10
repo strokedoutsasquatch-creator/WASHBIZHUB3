@@ -4360,32 +4360,58 @@ Create engaging, well-researched content that provides value to laundromat owner
   // Receive Web Vitals data from frontend
   app.post("/api/seo/vitals", async (req, res) => {
     try {
-      const validated = webVitalsSchema.parse(req.body);
-      const url = validated.url || req.headers.referer || "";
+      const { url, strategy = "mobile", name, value, rating: clientRating } = req.body;
       
-      const rating = validated.rating || (validated.name === 'CLS' ? (validated.value <= 0.1 ? 'good' : validated.value <= 0.25 ? 'needs-improvement' : 'poor') :
-                         validated.name === 'LCP' ? (validated.value <= 2500 ? 'good' : validated.value <= 4000 ? 'needs-improvement' : 'poor') :
-                         validated.name === 'FID' || validated.name === 'INP' ? (validated.value <= 200 ? 'good' : validated.value <= 500 ? 'needs-improvement' : 'poor') :
-                         validated.name === 'FCP' ? (validated.value <= 1800 ? 'good' : validated.value <= 3000 ? 'needs-improvement' : 'poor') :
-                         validated.name === 'TTFB' ? (validated.value <= 800 ? 'good' : validated.value <= 1800 ? 'needs-improvement' : 'poor') : 'unknown');
+      // If we have name and value, it's a real-time pulse from the browser
+      if (name && value !== undefined) {
+        const validated = webVitalsSchema.parse(req.body);
+        const resolvedUrl = validated.url || req.headers.referer || "";
+        
+        const rating = validated.rating || (validated.name === 'CLS' ? (validated.value <= 0.1 ? 'good' : validated.value <= 0.25 ? 'needs-improvement' : 'poor') :
+                           validated.name === 'LCP' ? (validated.value <= 2500 ? 'good' : validated.value <= 4000 ? 'needs-improvement' : 'poor') :
+                           validated.name === 'FID' || validated.name === 'INP' ? (validated.value <= 200 ? 'good' : validated.value <= 500 ? 'needs-improvement' : 'poor') :
+                           validated.name === 'FCP' ? (validated.value <= 1800 ? 'good' : validated.value <= 3000 ? 'needs-improvement' : 'poor') :
+                           validated.name === 'TTFB' ? (validated.value <= 800 ? 'good' : validated.value <= 1800 ? 'needs-improvement' : 'poor') : 'unknown');
 
-      // Store in global module-level cache
-      globalWebVitalsStore.push({
-        timestamp: new Date(),
-        url: url.slice(0, 2048),
-        metric: validated.name,
-        value: Math.round(validated.value * 100) / 100,
-        rating,
-        userAgent: req.headers['user-agent']?.slice(0, 500),
-        connection: validated.connection,
-      });
+        globalWebVitalsStore.push({
+          timestamp: new Date(),
+          url: resolvedUrl.slice(0, 2048),
+          metric: validated.name as any,
+          value: Math.round(validated.value * 100) / 100,
+          rating,
+          userAgent: req.headers['user-agent']?.slice(0, 500),
+          connection: validated.connection,
+        });
 
-      // Keep only last 10000 entries to prevent memory overflow
-      if (globalWebVitalsStore.length > 10000) {
-        globalWebVitalsStore.splice(0, globalWebVitalsStore.length - 10000);
+        if (globalWebVitalsStore.length > 10000) {
+          globalWebVitalsStore.splice(0, globalWebVitalsStore.length - 10000);
+        }
+
+        return res.json({ success: true, received: { name: validated.name, value: validated.value, rating } });
       }
 
-      res.json({ success: true, received: { name: validated.name, value: validated.value, rating } });
+      // If it's a request to ANALYZE a specific URL via PageSpeed Insights
+      const fullUrl = url?.startsWith('http') ? url : `https://${req.hostname}${url || '/'}`;
+      
+      try {
+        const { analyzeCoreWebVitals } = await import("./core-web-vitals");
+        const result = await analyzeCoreWebVitals(fullUrl, strategy as "mobile" | "desktop");
+        res.json({ success: true, ...result });
+      } catch (analyzeError: any) {
+        console.error("[VITALS-ANALYZE] Error:", analyzeError);
+        res.status(500).json({ 
+          success: false, 
+          error: "PageSpeed analysis failed. Fallback to basic scan.",
+          metrics: {
+            LCP: { value: 0, rating: 'poor', unit: 'ms' },
+            FID: { value: 0, rating: 'poor', unit: 'ms' },
+            CLS: { value: 0, rating: 'poor', unit: '' },
+            FCP: { value: 0, rating: 'poor', unit: 'ms' },
+            INP: { value: 0, rating: 'poor', unit: 'ms' },
+            TTFB: { value: 0, rating: 'poor', unit: 'ms' }
+          }
+        });
+      }
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

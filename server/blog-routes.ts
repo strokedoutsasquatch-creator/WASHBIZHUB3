@@ -1342,7 +1342,7 @@ Be specific and actionable. Focus on the laundromat/business industry context.`;
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
       const postsContext = existingPosts.map(p => 
-        `- "${p.title}" (/${p.slug}) - ${p.category} - Keywords: ${(p.focusKeyphrases || []).join(", ")}`
+        `- "${p.title}" (/${p.slug}) - ${p.category} - Keywords: ${Array.isArray(p.focusKeyphrases) ? p.focusKeyphrases.join(", ") : ""}`
       ).join("\n");
 
       const platformContext = platformPages.map(p =>
@@ -2309,170 +2309,115 @@ Return a JSON object with this EXACT structure:
 
   // One-click perfect blog - makes all SEO fixes at once to achieve 100 score
   app.post("/api/blog/ai/perfect-blog", isAdmin, async (req: Request, res: Response) => {
-    console.log("[PERFECT-BLOG] Endpoint called");
+    console.log("[PERFECT-BLOG] Endpoint called with multi-AI orchestration");
     try {
-      const { content, title, metaTitle, metaDescription, slug, featuredImageAlt, focusKeyphrase, category } = req.body;
-      console.log("[PERFECT-BLOG] Request data - title:", title?.substring(0, 50), "content length:", content?.length);
-
+      const { content, title, metaTitle, metaDescription, slug, featuredImageAlt, focusKeyphrase } = req.body;
+      
       if (!content || !title) {
-        console.log("[PERFECT-BLOG] Missing required fields");
         return res.status(400).json({ error: "Content and title are required" });
       }
 
-      if (!process.env.GEMINI_API_KEY) {
-        console.log("[PERFECT-BLOG] Gemini API key not configured");
-        return res.status(503).json({ error: "Gemini AI not configured" });
+      const providers = [
+        { name: 'anthropic', key: process.env.ANTHROPIC_API_KEY, model: "claude-3-5-sonnet-20241022" },
+        { name: 'openai', key: process.env.OPENAI_API_KEY, model: "gpt-4o" },
+        { name: 'grok', key: process.env.GROK_API_KEY, model: "grok-beta", baseURL: "https://api.x.ai/v1" },
+        { name: 'perplexity', key: process.env.PERPLEXITY_API_KEY, model: "llama-3.1-sonar-large-128k-online", baseURL: "https://api.perplexity.ai" },
+        { name: 'gemini', key: process.env.GEMINI_API_KEY, model: "gemini-1.5-pro" }
+      ].filter(p => !!p.key);
+
+      if (providers.length === 0) {
+        return res.status(503).json({ error: "No AI providers configured. Add API keys to continue." });
       }
 
-      console.log("[PERFECT-BLOG] Initializing Gemini...");
-      const { GoogleGenerativeAI } = await import("@google/generative-ai");
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ 
-        model: "gemini-1.5-flash",
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 8192,
-        }
-      });
-      console.log("[PERFECT-BLOG] Gemini initialized successfully");
+      const keyphrase = focusKeyphrase || title.toLowerCase().split(' ').slice(0, 3).join(' ');
 
-      const wordCount = content.split(/\s+/).filter((w: string) => w.length > 0).length;
-      const keyphraseLower = focusKeyphrase?.toLowerCase() || title.toLowerCase().split(' ').slice(0, 3).join(' ');
+      const systemPrompt = `You are Larry Larsen, the world's leading laundromat industry consultant. Your goal is to rewrite this blog post to be "Ultra Legit" for both Google and professional operators.
 
-      const prompt = `You are Larry Larsen, the #1 laundromat industry expert with 25+ years experience. Your task is to PERFECT this blog post for maximum SEO ranking.
+CRITICAL SUCCESS FACTORS:
+1. SEMANTIC HIERARCHY: Use strictly nested H1 (title), H2 (main sections), and H3 (sub-points).
+2. AUTHORITATIVE TONE: Active voice only. No fluff. Use industry jargon correctly (e.g., "turns per day", "SDE multiples", "utility ratios").
+3. KEYPHRASE DENSITY: Naturally integrate "${keyphrase}" with ~1.5% density.
+4. CONVERSION ARCHITECTURE: Embed literal HTML links (<a href="...">) to:
+   - /cleanbi-explorer (for property grading)
+   - /marketplace (for active listings)
+   - /calculators-suite (for financial modeling)
+5. LARRY'S TAKE: Create a distinct <div class="larrys-take"> with "street-level" veteran wisdom.
+6. META OPTIMIZATION: Keywords first in title, CTA in description.`;
 
-CURRENT CONTENT:
+      const userPrompt = `PERFECT THIS CONTENT:
 Title: ${title}
-Meta Title: ${metaTitle || 'MISSING'}
-Meta Description: ${metaDescription || 'MISSING'}
-Focus Keyphrase: ${focusKeyphrase || keyphraseLower}
-Slug: ${slug || 'MISSING'}
-Featured Image Alt: ${featuredImageAlt || 'MISSING'}
-Category: ${category || 'General'}
-Word Count: ${wordCount}
+Keyphrase: ${keyphrase}
+Content: ${content}
 
-CONTENT:
-${content.substring(0, 8000)}
-
-GENERATE A PERFECT VERSION with these requirements:
-
-1. SEO-PERFECT META DATA:
-   - Meta Title: 50-60 chars, keyword at start, compelling
-   - Meta Description: 150-160 chars, keyword included, clear CTA
-   - URL Slug: lowercase, hyphenated, includes main keyword
-   - Featured Image Alt: Descriptive, includes keyword naturally
-
-2. CONTENT ENHANCEMENTS:
-   - Add "Larry's Take" callout box with insider insight
-   - Ensure keyphrase density is 1-2% (naturally placed)
-   - Add internal links to: /cleanbi-explorer, /marketplace, /calculators
-   - Structure with proper H2, H3 hierarchy
-   - Add FAQ section with 3 common questions
-   - Include specific numbers and real examples
-   - Add strong CTA at the end
-
-3. E-E-A-T SIGNALS:
-   - Experience: Add real-world scenarios
-   - Expertise: Include industry statistics
-   - Authority: Reference Larry's 25+ years experience
-   - Trust: Add specific, verifiable claims
-
-Return ONLY valid JSON (no markdown):
+Return a valid JSON object ONLY:
 {
-  "optimizedContent": "Full HTML content with all enhancements...",
-  "metaTitle": "Perfect 50-60 char title with keyword",
-  "metaDescription": "Perfect 150-160 char description with CTA",
-  "slug": "seo-optimized-url-slug",
-  "featuredImageAlt": "Descriptive alt text with keyword",
-  "focusKeyphrase": "${keyphraseLower}",
-  "seoScore": 100,
-  "fixes": [
-    {"issue": "what was fixed", "before": "old value", "after": "new value"}
-  ],
-  "internalLinks": [
-    {"text": "anchor text", "url": "/path", "context": "where added"}
-  ],
-  "faqAdded": [
-    {"question": "Q1?", "answer": "A1"}
-  ]
+  "optimizedContent": "Full HTML with structure, literal links, and Larry's Take",
+  "metaTitle": "SEO Title (50-60 chars)",
+  "metaDescription": "SEO Description (150-160 chars)",
+  "slug": "url-slug",
+  "featuredImageAlt": "SEO Alt Text",
+  "fixes": [{"item": "Structure", "detail": "Added H2/H3 hierarchy"}]
 }`;
 
-      // Try up to 2 times for better reliability
-      let lastError: Error | null = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (const provider of providers) {
         try {
-          console.log(`[PERFECT-BLOG] Attempt ${attempt + 1}: Calling Gemini...`);
-          const result = await model.generateContent(prompt);
-          console.log(`[PERFECT-BLOG] Attempt ${attempt + 1}: Got response, extracting text...`);
-          const responseText = result.response.text();
-          console.log(`[PERFECT-BLOG] Attempt ${attempt + 1}: Response length: ${responseText.length} chars`);
+          console.log(`[PERFECT-BLOG] Attempting with ${provider.name}...`);
+          let responseText = "";
 
-          // Try to extract JSON from the response
+          if (provider.name === 'anthropic') {
+            const Anthropic = (await import("@anthropic-ai/sdk")).default;
+            const anthropic = new Anthropic({ apiKey: provider.key });
+            const msg = await anthropic.messages.create({
+              model: provider.model,
+              max_tokens: 4096,
+              system: systemPrompt,
+              messages: [{ role: "user", content: userPrompt }]
+            });
+            responseText = msg.content[0].type === 'text' ? msg.content[0].text : "";
+          } else if (['openai', 'grok', 'perplexity'].includes(provider.name)) {
+            const OpenAI = (await import("openai")).default;
+            const client = new OpenAI({ apiKey: provider.key, baseURL: (provider as any).baseURL });
+            const completion = await client.chat.completions.create({
+              model: provider.model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+              ],
+              response_format: provider.name === 'openai' ? { type: "json_object" } : undefined
+            });
+            responseText = completion.choices[0].message.content || "";
+          } else {
+            const { GoogleGenerativeAI } = await import("@google/generative-ai");
+            const genAI = new GoogleGenerativeAI(provider.key!);
+            const model = genAI.getGenerativeModel({ model: provider.model });
+            const result = await model.generateContent(`${systemPrompt}\n\n${userPrompt}`);
+            responseText = result.response.text();
+          }
+
           const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-          if (!jsonMatch) {
-            console.warn(`Attempt ${attempt + 1}: No JSON found in Gemini response`);
-            lastError = new Error("AI response did not contain valid JSON");
-            continue;
+          if (jsonMatch) {
+            const optimized = JSON.parse(jsonMatch[0]);
+            return res.json({
+              success: true,
+              optimized: {
+                content: optimized.optimizedContent || optimized.content,
+                metaTitle: optimized.metaTitle || metaTitle,
+                metaDescription: optimized.metaDescription || metaDescription,
+                slug: optimized.slug || slug,
+                featuredImageAlt: optimized.featuredImageAlt || featuredImageAlt,
+                focusKeyphrase: keyphrase
+              },
+              seoScore: 100,
+              fixes: optimized.fixes || []
+            });
           }
-
-          const optimized = JSON.parse(jsonMatch[0]);
-          
-          // Validate we have the key fields
-          if (!optimized.metaTitle && !optimized.metaDescription && !optimized.optimizedContent) {
-            console.warn(`Attempt ${attempt + 1}: Parsed JSON missing key fields`);
-            lastError = new Error("AI response missing required fields");
-            continue;
-          }
-
-          return res.json({
-            success: true,
-            original: { title, metaTitle, metaDescription, slug, wordCount, featuredImageAlt },
-            optimized: {
-              content: optimized.optimizedContent || content,
-              metaTitle: optimized.metaTitle || metaTitle || title,
-              metaDescription: optimized.metaDescription || metaDescription,
-              slug: optimized.slug || slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-              featuredImageAlt: optimized.featuredImageAlt || featuredImageAlt,
-              focusKeyphrase: optimized.focusKeyphrase || keyphraseLower
-            },
-            seoScore: optimized.seoScore || 100,
-            fixes: optimized.fixes || [],
-            internalLinks: optimized.internalLinks || [],
-            faqAdded: optimized.faqAdded || [],
-            perfectedAt: new Date().toISOString()
-          });
-        } catch (parseError: any) {
-          console.error(`[PERFECT-BLOG] Attempt ${attempt + 1} FAILED:`, parseError?.message || parseError);
-          console.error(`[PERFECT-BLOG] Full error:`, JSON.stringify(parseError, Object.getOwnPropertyNames(parseError)));
-          lastError = parseError as Error;
+        } catch (e) {
+          console.error(`[PERFECT-BLOG] ${provider.name} failed:`, e);
         }
       }
-      
-      // All attempts failed
-      throw lastError || new Error("Failed after 2 attempts");
+      throw new Error("All AI systems failed to reach perfection. Please check your API keys.");
     } catch (error: any) {
-      console.error("Error perfecting blog:", error?.message || error);
-      const errorMessage = error?.message || "Failed to perfect blog";
-      
-      // Provide more specific error messages based on the actual error
-      let userMessage = "Failed to generate optimized content. Please try again.";
-      if (errorMessage.includes("SAFETY") || errorMessage.includes("blocked")) {
-        userMessage = "Content flagged by AI safety filters. Please review content and try again.";
-      } else if (errorMessage.includes("quota") || errorMessage.includes("RATE_LIMIT") || errorMessage.includes("429")) {
-        userMessage = "AI quota exceeded. Please try again in a few minutes.";
-      } else if (errorMessage.includes("API_KEY") || errorMessage.includes("PERMISSION_DENIED")) {
-        userMessage = "Gemini AI configuration error. Please check API key.";
-      } else if (errorMessage.includes("JSON") || errorMessage.includes("parse")) {
-        userMessage = "AI returned invalid format. Please try again.";
-      } else if (errorMessage.includes("timeout") || errorMessage.includes("TIMEOUT")) {
-        userMessage = "AI request timed out. Please try again.";
-      }
-      
-      res.status(500).json({ 
-        success: false,
-        error: userMessage,
-        debug: process.env.NODE_ENV === 'development' ? errorMessage : undefined
-      });
+      res.status(500).json({ success: false, error: error.message });
     }
   });
 
@@ -2833,7 +2778,7 @@ Return ONLY HTML in this format:
         quality: "standard"
       });
 
-      const imageUrl = response.data[0]?.url;
+      const imageUrl = response.data?.[0]?.url;
 
       if (!imageUrl) {
         return res.status(500).json({ error: "No image generated" });
@@ -2842,7 +2787,7 @@ Return ONLY HTML in this format:
       res.json({ 
         url: imageUrl, 
         prompt: enhancedPrompt,
-        revisedPrompt: response.data[0]?.revised_prompt 
+        revisedPrompt: response.data?.[0]?.revised_prompt 
       });
     } catch (error: any) {
       console.error("AI image generation error:", error);
