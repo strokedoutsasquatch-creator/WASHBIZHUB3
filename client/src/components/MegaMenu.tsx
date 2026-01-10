@@ -17,7 +17,7 @@ import {
   ShoppingBag, Building2, MapPin, Plus,
   BarChart3, Calculator, Target, LineChart,
   MessageSquare, Calendar, Star, Settings, Phone,
-  Wallet, Landmark, Briefcase, Wrench, ExternalLink
+  Wallet, Landmark, Briefcase, Wrench, ExternalLink, Zap
 } from "lucide-react";
 import logoUrl from "@assets/WBH_LOGO_TRANSPARENT_1766327248095.png";
 
@@ -122,6 +122,14 @@ const FUNDING_PILLAR: NavPillar = {
       label: "Working Capital", 
       desc: "Fast funding & equipment financing", 
       icon: Wrench
+    },
+    { 
+      href: "https://davidallencapital.com/nicholaskremers", 
+      label: "Quick Business Loans", 
+      desc: "24-72 hour funding approval", 
+      icon: Zap,
+      badge: "Fast",
+      external: true
     },
     { 
       href: "/funding/equipment-financing", 

@@ -2,6 +2,7 @@
 // All pages link back to WashBizHub and use MyPartner.io affiliate link
 
 export const MYPARTNER_AFFILIATE_LINK = "https://go.mypartner.io/business-financing/?ref=001Qk00000KW1FBIA1";
+export const DAVID_ALLEN_CAPITAL_LINK = "https://davidallencapital.com/nicholaskremers";
 
 export interface FundingFAQ {
   question: string;
@@ -16,6 +17,14 @@ export interface FundingRequirement {
 
 export interface FundingUseCase {
   title: string;
+  description: string;
+}
+
+export interface SecondaryPartner {
+  name: string;
+  link: string;
+  ctaText: string;
+  badge: string;
   description: string;
 }
 
@@ -44,6 +53,7 @@ export interface FundingType {
   affiliateLink: string;
   ctaText: string;
   ctaDescription: string;
+  secondaryPartner?: SecondaryPartner;
 }
 
 export const fundingTypes: FundingType[] = [
@@ -250,7 +260,14 @@ export const fundingTypes: FundingType[] = [
     ],
     affiliateLink: MYPARTNER_AFFILIATE_LINK,
     ctaText: "Get Working Capital Now",
-    ctaDescription: "See offers in minutes, fund in 24 hours"
+    ctaDescription: "See offers in minutes, fund in 24 hours",
+    secondaryPartner: {
+      name: "David Allen Capital",
+      link: DAVID_ALLEN_CAPITAL_LINK,
+      ctaText: "Get Fast Business Loan",
+      badge: "24-72 Hour Funding",
+      description: "Need funding faster? David Allen Capital specializes in quick business loans with approval in 24-72 hours. Perfect for urgent laundromat needs."
+    }
   },
   {
     id: "business-line-of-credit",
@@ -662,7 +679,14 @@ export const fundingTypes: FundingType[] = [
     ],
     affiliateLink: MYPARTNER_AFFILIATE_LINK,
     ctaText: "Get Emergency Capital",
-    ctaDescription: "Fund in 24-48 hours when you need it fast"
+    ctaDescription: "Fund in 24-48 hours when you need it fast",
+    secondaryPartner: {
+      name: "David Allen Capital",
+      link: DAVID_ALLEN_CAPITAL_LINK,
+      ctaText: "Get Fast Business Loan",
+      badge: "24-72 Hour Funding",
+      description: "For the fastest funding possible, David Allen Capital specializes in quick business loans with approval in 24-72 hours."
+    }
   },
   {
     id: "ar-financing",

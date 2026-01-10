@@ -34,7 +34,8 @@ import {
   Sparkles,
   Phone,
   Users,
-  Star
+  Star,
+  Zap
 } from "lucide-react";
 import { FundingType } from "@/data/fundingTypes";
 import { Footer } from "@/components/Footer";
@@ -249,22 +250,24 @@ export function FundingLandingPage({ funding }: FundingLandingPageProps) {
             </div>
             
             <Card className="bg-white/5 border-white/10 overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/10 hover:bg-white/5">
-                    <TableHead className="text-[#C8A661] font-semibold">Requirement</TableHead>
-                    <TableHead className="text-[#C8A661] font-semibold">Details</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {funding.requirements.map((req, index) => (
-                    <TableRow key={index} className="border-white/10 hover:bg-white/5">
-                      <TableCell className="text-white font-medium">{req.label}</TableCell>
-                      <TableCell className="text-gray-300">{req.value}</TableCell>
+              <div className="overflow-x-auto">
+                <Table className="min-w-full">
+                  <TableHeader>
+                    <TableRow className="border-white/10 hover:bg-white/5">
+                      <TableHead className="text-[#C8A661] font-semibold whitespace-nowrap">Requirement</TableHead>
+                      <TableHead className="text-[#C8A661] font-semibold">Details</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {funding.requirements.map((req, index) => (
+                      <TableRow key={index} className="border-white/10 hover:bg-white/5">
+                        <TableCell className="text-white font-medium whitespace-nowrap">{req.label}</TableCell>
+                        <TableCell className="text-gray-300">{req.value}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </Card>
           </div>
         </section>
@@ -314,25 +317,29 @@ export function FundingLandingPage({ funding }: FundingLandingPageProps) {
             </div>
             
             <div className="relative">
-              <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-[#C8A661]/30 -translate-x-1/2" />
+              {/* Desktop timeline line */}
+              <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-[#C8A661]/30 -translate-x-1/2" />
+              {/* Mobile timeline line */}
+              <div className="lg:hidden absolute left-6 top-0 bottom-0 w-0.5 bg-[#C8A661]/30" />
               
-              <div className="space-y-8">
+              <div className="space-y-6 lg:space-y-8">
                 {funding.processSteps.map((step, index) => (
-                  <div key={index} className={`flex items-center gap-8 ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-                    <div className={`flex-1 ${index % 2 === 0 ? 'md:text-right' : 'md:text-left'}`}>
-                      <Card className="bg-white/5 border-white/10 inline-block">
-                        <CardContent className="p-6">
-                          <h3 className="text-lg font-semibold text-white mb-2">{step.title}</h3>
+                  <div key={index} className={`flex items-start lg:items-center gap-4 lg:gap-8 ${index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
+                    {/* Mobile: Step number on left */}
+                    <div className="relative flex-shrink-0 w-12 h-12 rounded-full bg-[#C8A661] flex items-center justify-center text-[#0A1628] font-bold text-lg z-10 lg:order-none order-first">
+                      {step.step}
+                    </div>
+                    
+                    <div className={`flex-1 ${index % 2 === 0 ? 'lg:text-right' : 'lg:text-left'}`}>
+                      <Card className="bg-white/5 border-white/10 lg:inline-block w-full lg:w-auto">
+                        <CardContent className="p-4 lg:p-6">
+                          <h3 className="text-base lg:text-lg font-semibold text-white mb-2">{step.title}</h3>
                           <p className="text-gray-400 text-sm">{step.description}</p>
                         </CardContent>
                       </Card>
                     </div>
                     
-                    <div className="relative flex-shrink-0 w-12 h-12 rounded-full bg-[#C8A661] flex items-center justify-center text-[#0A1628] font-bold text-lg z-10">
-                      {step.step}
-                    </div>
-                    
-                    <div className="flex-1 hidden md:block" />
+                    <div className="flex-1 hidden lg:block" />
                   </div>
                 ))}
               </div>
@@ -424,6 +431,40 @@ export function FundingLandingPage({ funding }: FundingLandingPageProps) {
             </Accordion>
           </div>
         </section>
+
+        {/* Secondary Partner Section (if available) */}
+        {funding.secondaryPartner && (
+          <section className="py-12 bg-gradient-to-r from-[#C8A661]/5 to-[#0A1628]" data-testid="section-secondary-partner">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <Card className="bg-gradient-to-br from-amber-500/10 to-[#0A1628] border-amber-500/30 overflow-hidden">
+                <CardContent className="p-6 md:p-8">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 w-12 h-12 rounded-full bg-amber-500 flex items-center justify-center">
+                        <Zap className="h-6 w-6 text-[#0A1628]" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="text-xl font-bold text-white">{funding.secondaryPartner.name}</h3>
+                          <Badge className="bg-amber-500 text-[#0A1628] border-0">
+                            {funding.secondaryPartner.badge}
+                          </Badge>
+                        </div>
+                        <p className="text-gray-300">{funding.secondaryPartner.description}</p>
+                      </div>
+                    </div>
+                    <a href={funding.secondaryPartner.link} target="_blank" rel="noopener noreferrer" className="flex-shrink-0">
+                      <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-[#0A1628] font-semibold whitespace-nowrap">
+                        {funding.secondaryPartner.ctaText}
+                        <ExternalLink className="ml-2 h-4 w-4" />
+                      </Button>
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+        )}
 
         {/* CTA Section */}
         <section className="py-16 bg-gradient-to-br from-[#C8A661]/20 to-[#0A1628]" data-testid="section-cta">

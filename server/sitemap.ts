@@ -141,6 +141,7 @@ export function registerSitemapRoutes(app: Express) {
       // FUNDING PAGES (0.8-0.9) - ENHANCED SEO/AEO/EEAT
       // ============================================================================
       { loc: '/funding', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding-hub', lastmod: today, changefreq: 'weekly', priority: 0.95 },
       { loc: '/equipment-funding', lastmod: today, changefreq: 'weekly', priority: 0.9 },
       { loc: '/funding-wizard', lastmod: today, changefreq: 'weekly', priority: 0.9 },
       { loc: '/get-started', lastmod: today, changefreq: 'weekly', priority: 0.9 },
@@ -156,6 +157,19 @@ export function registerSitemapRoutes(app: Express) {
       { loc: '/acquisitions-funding', lastmod: today, changefreq: 'weekly', priority: 0.8 },
       { loc: '/gokapital', lastmod: today, changefreq: 'monthly', priority: 0.85 },
       { loc: '/insurance-partners', lastmod: today, changefreq: 'monthly', priority: 0.7 },
+      // SEO-Optimized Funding Landing Pages (12 types)
+      { loc: '/funding/sba-laundromat-loans', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding/equipment-financing', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding/working-capital-loans', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding/business-line-of-credit', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding/bridge-loans', lastmod: today, changefreq: 'weekly', priority: 0.85 },
+      { loc: '/funding/commercial-real-estate-financing', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding/startup-loans', lastmod: today, changefreq: 'weekly', priority: 0.9 },
+      { loc: '/funding/term-loans', lastmod: today, changefreq: 'weekly', priority: 0.85 },
+      { loc: '/funding/merchant-cash-advance', lastmod: today, changefreq: 'weekly', priority: 0.85 },
+      { loc: '/funding/accounts-receivable-financing', lastmod: today, changefreq: 'weekly', priority: 0.8 },
+      { loc: '/funding/franchise-financing', lastmod: today, changefreq: 'weekly', priority: 0.85 },
+      { loc: '/funding/small-business-loans', lastmod: today, changefreq: 'weekly', priority: 0.9 },
       
       // ============================================================================
       // BUSINESS OPERATING SYSTEM (0.8-0.9)
