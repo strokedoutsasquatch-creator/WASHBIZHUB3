@@ -33,7 +33,7 @@ export default function AboutUs() {
   const aboutFaqs = [
     {
       question: "Who created WashBizHub?",
-      answer: "WashBizHub was founded in 2024 by laundromat industry veterans and technology entrepreneurs who saw the need for enterprise-grade tools in the fragmented $40B laundromat industry. Our team combines decades of hands-on laundromat experience with cutting-edge software development expertise to create the #1 resource hub serving 74,000+ professionals worldwide."
+      answer: "WashBizHub was founded in 2024 as the dedicated platform for the laundry industry's largest Facebook community (74K+ members). Our team combines decades of hands-on laundromat experience with cutting-edge software development expertise to create the tools and resources that community has been asking for."
     },
     {
       question: "Is WashBizHub a trusted laundromat resource?",

@@ -78,7 +78,7 @@ export default function Pricing() {
     "Design Studio (2D/3D)",
     "Service Guy AI diagnostics",
     "POS Command Center",
-    "Connect with 74K+ professionals"
+    "Built for the 74K-member Facebook community"
   ];
 
   const enterpriseFeatures = [
@@ -155,7 +155,7 @@ export default function Pricing() {
             </h1>
             
             <p className="text-lg text-white/80 max-w-xl mx-auto mb-8">
-              74,000+ professionals. One community. Connect, learn, and do business with the laundry industry's most active network.
+              Built for the laundry industry's largest community. Get the tools, connections, and resources you need to succeed.
             </p>
 
             {/* Annual/Monthly Toggle */}
@@ -369,7 +369,7 @@ export default function Pricing() {
               Ready to join the network?
             </h2>
             <p className="text-white/70 mb-6">
-              Connect with 74,000+ laundromat professionals. Share, learn, and grow together.
+              The dedicated platform for the laundry industry's 74K-member Facebook community. Share, learn, and grow together.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/signup">
