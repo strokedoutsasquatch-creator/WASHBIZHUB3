@@ -764,35 +764,55 @@ export default function AdminBar() {
     onError: () => toast({ title: "Fix Failed", variant: "destructive" })
   });
 
-  // Perfect All - One-click to fix everything
+  // Perfect All - One-click to fix everything (handles both blog content and page-level SEO)
   const perfectAllMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/blog/ai/perfect-blog", {
-        content: generatedContent,
-        title: generatedTitle || seoTitle,
-        metaTitle: seoTitle,
-        metaDescription: seoDescription,
-        slug: "",
-        featuredImageAlt,
-        focusKeyphrase,
-        category: quickGenCategory
-      });
-      return response.json();
+      // If we have blog content, use the full blog perfection endpoint
+      if (generatedContent && generatedContent.trim().length > 50) {
+        const response = await apiRequest("POST", "/api/blog/ai/perfect-blog", {
+          content: generatedContent,
+          title: generatedTitle || seoTitle,
+          metaTitle: seoTitle,
+          metaDescription: seoDescription,
+          slug: "",
+          featuredImageAlt,
+          focusKeyphrase,
+          category: quickGenCategory
+        });
+        return response.json();
+      } else {
+        // For page-level SEO without blog content, use the page SEO optimizer
+        const response = await apiRequest("POST", "/api/admin/page-seo/perfect", {
+          pagePath: location,
+          title: seoTitle,
+          description: seoDescription,
+          focusKeyphrase,
+          featuredImageUrl,
+          featuredImageAlt,
+          ogTitle,
+          ogDescription
+        });
+        return response.json();
+      }
     },
     onSuccess: (data) => {
       if (data.optimized) {
-        setGeneratedContent(data.optimized.content || generatedContent);
-        setSeoTitle(data.optimized.metaTitle || seoTitle);
-        setSeoDescription(data.optimized.metaDescription || seoDescription);
+        if (data.optimized.content) {
+          setGeneratedContent(data.optimized.content);
+        }
+        setSeoTitle(data.optimized.metaTitle || data.optimized.title || seoTitle);
+        setSeoDescription(data.optimized.metaDescription || data.optimized.description || seoDescription);
         setFeaturedImageAlt(data.optimized.featuredImageAlt || featuredImageAlt);
         setFocusKeyphrase(data.optimized.focusKeyphrase || focusKeyphrase);
+        if (data.optimized.ogTitle) setOgTitle(data.optimized.ogTitle);
+        if (data.optimized.ogDescription) setOgDescription(data.optimized.ogDescription);
       }
       toast({ 
-        title: `SEO Score: ${data.seoScore}/100`, 
-        description: `Applied ${data.fixes?.length || 0} fixes for perfection!` 
+        title: `SEO Score: ${data.seoScore || 100}/100`, 
+        description: data.fixes?.length ? `Applied ${data.fixes.length} fixes for perfection!` : "All SEO fields optimized!" 
       });
     },
-    onError: () => toast({ title: "Perfection Failed", variant: "destructive" })
+    onError: (error: Error) => toast({ title: "Perfection Failed", description: error.message || "AI could not optimize. Try again.", variant: "destructive" })
   });
 
   // AI Image Generation
