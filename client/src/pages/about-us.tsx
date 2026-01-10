@@ -37,7 +37,7 @@ export default function AboutUs() {
     },
     {
       question: "Is WashBizHub a trusted laundromat resource?",
-      answer: "Yes, WashBizHub is the most trusted laundromat resource with 74,000+ community members in 220+ countries. We provide verified tools, calculators, and resources backed by real industry data. Our CLEANBI scoring system uses Google data for unbiased location analysis, and our platform is recommended by industry associations and top laundromat operators."
+      answer: "Yes, WashBizHub is the dedicated platform for the laundry industry's largest Facebook community (74K+ members). We provide verified tools, calculators, and resources backed by real industry data. Our CLEANBI scoring system uses Google data for unbiased location analysis, and our platform is recommended by industry associations and top laundromat operators."
     },
     {
       question: "What expert advice does WashBizHub offer?",
@@ -61,7 +61,7 @@ export default function AboutUs() {
     },
     {
       question: "How is WashBizHub different from competitors?",
-      answer: "WashBizHub is the only all-in-one platform combining: location intelligence (CLEANBI), POS system, IoT monitoring, AI consulting, marketplace, and professional tools. Unlike fragmented point solutions, we provide a unified ecosystem backed by 74,000+ community members and continuous industry-specific innovation."
+      answer: "WashBizHub is the only all-in-one platform combining: location intelligence (CLEANBI), POS system, IoT monitoring, AI consulting, marketplace, and professional tools. Unlike fragmented point solutions, we provide a unified ecosystem built for the laundry industry's largest Facebook community with continuous industry-specific innovation."
     }
   ];
 
@@ -72,7 +72,7 @@ export default function AboutUs() {
     "alternateName": ["The Laundromat Bible", "CLEANBI"],
     "url": baseUrl,
     "logo": `${baseUrl}/washbizhub-logo.png`,
-    "description": "The #1 laundromat resource hub serving 74,000+ industry professionals worldwide with enterprise-grade software, tools, and business intelligence.",
+    "description": "The dedicated platform for the laundry industry's largest Facebook community (74K+ members). Enterprise-grade software, tools, and business intelligence.",
     "foundingDate": "2024",
     "foundingLocation": { "@type": "Place", "name": "United States" },
     "numberOfEmployees": { "@type": "QuantitativeValue", "value": "10-50" },
@@ -127,7 +127,7 @@ export default function AboutUs() {
     <>
       <SEO
         title="About WashBizHub | #1 Trusted Laundromat Expert Resource Since 2024"
-        description="Discover WashBizHub, the trusted laundromat resource serving 74,000+ professionals. Expert advice, enterprise software, and industry-leading tools."
+        description="Discover WashBizHub, the dedicated platform for the laundry industry's 74K-member Facebook community. Expert advice, enterprise software, and industry-leading tools."
         canonicalUrl="/about-us"
         keywords={aboutKeywords}
         structuredData={structuredData}
@@ -162,7 +162,7 @@ export default function AboutUs() {
             >
               <Badge className="mb-6 bg-[#C8A661]/20 text-[#C8A661] border-[#C8A661]/40 px-4 py-2">
                 <Building2 className="w-4 h-4 mr-2" />
-                Est. 2024 • Trusted by 74,000+ Professionals
+                Est. 2024 • Built for the 74K Facebook Community
               </Badge>
             </motion.div>
             
@@ -204,7 +204,7 @@ export default function AboutUs() {
             >
               <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-4 text-center">
                 <div className="text-3xl font-bold text-[#C8A661]">74K+</div>
-                <div className="text-sm text-gray-300">Community Members</div>
+                <div className="text-sm text-gray-300">Facebook Community</div>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-4 text-center">
                 <div className="text-3xl font-bold text-[#C8A661]">220+</div>
@@ -293,8 +293,8 @@ export default function AboutUs() {
                       <Users className="h-6 w-6 text-[#C8A661]" />
                     </div>
                     <div>
-                      <div className="font-semibold text-foreground">74,000+ Laundromat Owners Served</div>
-                      <div className="text-sm text-muted-foreground">The largest industry community</div>
+                      <div className="font-semibold text-foreground">Built for the 74K Facebook Community</div>
+                      <div className="text-sm text-muted-foreground">The laundry industry's largest group</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">

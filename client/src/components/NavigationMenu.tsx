@@ -129,7 +129,7 @@ const LEARN_LINKS = {
     { href: "/larry-larsen", label: "Larry Larsen", desc: "Industry veteran" },
   ],
   community: [
-    { href: "/forum", label: "Community Forum", desc: "Connect with 74K+ owners", featured: true },
+    { href: "/forum", label: "Community Forum", desc: "Connect with the 74K community", featured: true },
     { href: "/network", label: "Member Network", desc: "Find professionals" },
     { href: "/events", label: "Events", desc: "Trade shows & meetups" },
   ],

@@ -164,7 +164,7 @@ const NEWS_PILLAR: NavPillar = {
     { 
       href: "/advertise", 
       label: "Advertise With Us", 
-      desc: "Reach 74K+ industry pros monthly", 
+      desc: "Reach the 74K Facebook community", 
       icon: Target,
       badge: "Partner"
     },

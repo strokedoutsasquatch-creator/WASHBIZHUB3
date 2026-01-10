@@ -34,7 +34,7 @@ const larryCredentials = [
 const nickCredentials = [
   "Third-generation laundromat operator",
   "Service-side industry veteran",
-  "Founder of 74,000+ member Facebook community",
+  "Founder of the 74K-member Facebook community",
   "Creator of CLEANBI™ scoring algorithm",
   "Author of proprietary valuation formulas",
   "Developer of WashBizHub platform",
@@ -61,8 +61,8 @@ const partnershipBenefits = [
     icon: Zap
   },
   {
-    title: "74,000+ Community Members",
-    description: "Access to the largest laundromat buying/selling community on Facebook - now WashBizHub: Laundromats for Sale.",
+    title: "74K Facebook Community",
+    description: "Built for the laundry industry's largest Facebook community - now with a dedicated platform: WashBizHub.",
     icon: Users
   }
 ];
@@ -103,11 +103,11 @@ const servicesOffered = [
 const faqItems = [
   {
     question: "How did Nick and Larry meet?",
-    answer: "Nick founded the largest laundromat buying and selling community on Facebook, which has grown to over 74,000 members. Larry, with his 50+ years of industry expertise, joined the community and immediately became a trusted voice. Their shared passion for helping laundromat investors avoid costly mistakes and build successful businesses led to a natural partnership. Today, they co-author industry guides and provide joint consulting services through WashBizHub."
+    answer: "Nick founded the laundry industry's largest Facebook community, which has grown to 74K+ members. Larry, with his 50+ years of industry expertise, joined the community and immediately became a trusted voice. Their shared passion for helping laundromat investors avoid costly mistakes and build successful businesses led to a natural partnership. Today, they co-author industry guides and provide joint consulting services through WashBizHub - the dedicated platform for that community."
   },
   {
     question: "What makes this partnership unique in the laundromat industry?",
-    answer: "This partnership combines Larry's half-century of hands-on laundromat experience—having owned 50+ stores, built 135+ locations, and brokered 300+ transactions—with Nick's third-generation family legacy, modern technology solutions like the CLEANBI™ algorithm, and access to a 74,000+ member community. No other consultancy offers this blend of traditional expertise and cutting-edge tools."
+    answer: "This partnership combines Larry's half-century of hands-on laundromat experience—having owned 50+ stores, built 135+ locations, and brokered 300+ transactions—with Nick's third-generation family legacy, modern technology solutions like the CLEANBI™ algorithm, and the dedicated platform for the 74K-member Facebook community. No other consultancy offers this blend of traditional expertise and cutting-edge tools."
   },
   {
     question: "What is CLEANBI™ and how does it help laundromat buyers?",
@@ -119,7 +119,7 @@ const faqItems = [
   },
   {
     question: "Can you help me sell my laundromat?",
-    answer: "Absolutely. With Larry's 300+ brokered transactions and our 74,000+ member community of active laundromat buyers, we can help you sell your coin laundry quickly and at the right price. Our seller services include professional valuations, marketing support, and buyer qualification."
+    answer: "Absolutely. With Larry's 300+ brokered transactions and access to the laundry industry's 74K-member Facebook community, we can help you sell your coin laundry quickly and at the right price. Our seller services include professional valuations, marketing support, and buyer qualification."
   },
   {
     question: "What geographic areas do you serve?",
@@ -278,7 +278,7 @@ export default function OurPartnership() {
                         Nick Kremers didn't set out to build the largest laundromat buying and selling community on Facebook. 
                         It started simply—a place for laundromat owners, buyers, and industry professionals to share knowledge, 
                         post listings, and help each other avoid costly mistakes. What began as a small group exploded into a 
-                        <strong className="text-foreground"> 74,000+ member community</strong> now being renamed 
+                        <strong className="text-foreground"> 74K-member Facebook community</strong> now with a dedicated platform called 
                         <strong className="text-amber-500"> "WashBizHub: Laundromats for Sale."</strong>
                       </p>
                     </div>
@@ -492,7 +492,7 @@ export default function OurPartnership() {
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                      Built 74,000+ member Facebook community (largest in industry)
+                      Founded the 74K-member Facebook community (largest in industry)
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
@@ -707,7 +707,7 @@ export default function OurPartnership() {
               <div className="text-center md:text-left">
                 <div className="flex items-center justify-center md:justify-start gap-3 mb-4">
                   <Facebook className="w-8 h-8 text-white" />
-                  <span className="text-white/80 text-sm font-medium">74,000+ Members</span>
+                  <span className="text-white/80 text-sm font-medium">74K Facebook Members</span>
                 </div>
                 <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
                   Join WashBizHub: Laundromats for Sale
@@ -744,7 +744,7 @@ export default function OurPartnership() {
                   Need Help Selling Your Laundromat?
                 </h2>
                 <p className="text-white/80 max-w-xl">
-                  With Larry's 50+ years of brokerage experience and access to 74,000+ qualified buyers, 
+                  With Larry's 50+ years of brokerage experience and access to the 74K-member Facebook community, 
                   we'll help you sell your laundromat quickly and at the right price.
                 </p>
               </div>
@@ -805,7 +805,7 @@ export default function OurPartnership() {
                   "@type": "Person",
                   "name": "Nicholas Kremers",
                   "jobTitle": "Founder & Chief Technology Officer",
-                  "description": "Third-generation laundromat operator, creator of CLEANBI scoring system, founder of 74,000+ member laundromat community"
+                  "description": "Third-generation laundromat operator, creator of CLEANBI scoring system, founder of the 74K-member Facebook community"
                 },
                 {
                   "@type": "Person",

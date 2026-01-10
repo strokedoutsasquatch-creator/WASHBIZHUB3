@@ -73,7 +73,7 @@ function FooterComponent() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
               <div data-testid="stat-community">
                 <div className="text-2xl md:text-3xl font-bold text-[#d4af37]">74K+</div>
-                <div className="text-xs text-white/50 uppercase tracking-wider mt-1">Community</div>
+                <div className="text-xs text-white/50 uppercase tracking-wider mt-1">Facebook Community</div>
               </div>
               <div data-testid="stat-analyses">
                 <div className="text-2xl md:text-3xl font-bold text-[#d4af37]">50K+</div>
@@ -117,7 +117,7 @@ function FooterComponent() {
                   data-testid="link-footer-facebook-group"
                 >
                   <Facebook className="h-4 w-4" />
-                  Join 74K+ Community
+                  Join the 74K Facebook Group
                 </a>
                 <div className="flex items-center gap-3">
                   <a
@@ -379,7 +379,7 @@ function FooterComponent() {
           <div className="relative h-full flex flex-col items-center justify-center px-4">
             <div className="text-center mb-6">
               <p className="text-white/70 text-sm max-w-xl">
-                Serving <span className="text-[#d4af37] font-bold">74,000+</span> laundromat professionals across{" "}
+                Built for the <span className="text-[#d4af37] font-bold">74K-member</span> Facebook community across{" "}
                 <span className="text-[#d4af37] font-bold">220+ countries</span>
               </p>
             </div>

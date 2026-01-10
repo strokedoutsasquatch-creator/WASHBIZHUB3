@@ -280,7 +280,7 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
                   >
                     <div className="bg-muted/50 dark:bg-white/5 rounded-lg p-3 text-center">
                       <p className="text-xl font-bold text-[#C8A661]" data-testid="text-stat-professionals">74K+</p>
-                      <p className="text-[10px] text-muted-foreground">Members</p>
+                      <p className="text-[10px] text-muted-foreground">Facebook Group</p>
                     </div>
                     <div className="bg-muted/50 dark:bg-white/5 rounded-lg p-3 text-center">
                       <p className="text-xl font-bold text-[#C8A661]" data-testid="text-stat-analyzed">$50M+</p>

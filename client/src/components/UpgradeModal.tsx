@@ -47,7 +47,7 @@ const TESTIMONIALS = [
 ];
 
 const TRUST_BADGES = [
-  { icon: Users, text: "74,000+ Members" },
+  { icon: Users, text: "74K Facebook Community" },
   { icon: Star, text: "4.9/5 Rating" },
   { icon: Shield, text: "30-Day Guarantee" },
 ];
@@ -134,7 +134,7 @@ const FEATURE_CONTEXTS: Record<string, { title: string; benefit: string }> = {
   },
   "forum-post": { 
     title: "Community Access", 
-    benefit: "Connect with 74,000+ laundromat professionals" 
+    benefit: "Connect with the laundry industry's 74K Facebook community" 
   },
   "service-guy-ai": { 
     title: "Service Guy AI", 

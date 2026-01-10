@@ -151,7 +151,7 @@ export default function Home() {
     <>
       <SEO
         title="Laundromats for Sale | Buy, Sell & Analyze | WashBizHub"
-        description="Browse laundromats for sale nationwide. Use CLEANBI location scoring, access SBA funding, calculate ROI, and connect with 74,000+ industry professionals."
+        description="Browse laundromats for sale nationwide. Use CLEANBI location scoring, access SBA funding, calculate ROI. Built for the laundry industry's 74K Facebook community."
         canonicalUrl="/"
         ogType="website"
         keywords={[
@@ -193,7 +193,7 @@ export default function Home() {
             <div className="text-center max-w-4xl mx-auto">
               <Badge variant="outline" className="mb-6 border-[#C8A661]/40 text-[#C8A661] bg-[#C8A661]/10" data-testid="badge-hero">
                 <Users className="w-3 h-3 mr-1.5" />
-                74,000+ Owners, Investors & Professionals Connected
+                Built for the 74K-Member Facebook Community
               </Badge>
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight" data-testid="text-hero-title">
@@ -819,7 +819,7 @@ export default function Home() {
               Get Industry Insights Delivered
             </h2>
             <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-              Join 74,000+ laundromat professionals receiving market updates, deal alerts, and expert tips.
+              Get market updates, deal alerts, and expert tips from the laundry industry's largest community.
             </p>
             <NewsletterForm />
           </div>
@@ -832,7 +832,7 @@ export default function Home() {
               Ready to Find Your Next Opportunity?
             </h2>
             <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-              Join 74,000+ industry professionals using WashBizHub to make smarter laundromat investments.
+              The dedicated platform for the laundry industry's 74K Facebook community. Make smarter investments.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/cleanbi-explorer">
