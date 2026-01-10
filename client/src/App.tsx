@@ -692,11 +692,6 @@ function Router() {
           <DemoShowcase />
         </Suspense>
       </Route>
-      <Route path="/demo-showcase">
-        <Suspense fallback={<LoadingFallback />}>
-          <DemoShowcase />
-        </Suspense>
-      </Route>
       <Route path="/enterprise-pricing">
         <Suspense fallback={<LoadingFallback />}>
           <EnterprisePricing />
@@ -2081,16 +2076,6 @@ function Router() {
       <Route path="/add-listing">
         <Suspense fallback={<LoadingFallback />}>
           <AddListing />
-        </Suspense>
-      </Route>
-      <Route path="/sell">
-        <Suspense fallback={<LoadingFallback />}>
-          <SellYourLaundromat />
-        </Suspense>
-      </Route>
-      <Route path="/sell-your-laundromat">
-        <Suspense fallback={<LoadingFallback />}>
-          <SellYourLaundromat />
         </Suspense>
       </Route>
       <Route path="/listing-form">

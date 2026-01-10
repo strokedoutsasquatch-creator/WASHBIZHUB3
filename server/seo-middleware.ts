@@ -10,6 +10,36 @@
 import { Request, Response, NextFunction } from "express";
 
 /**
+ * CANONICAL REDIRECT MAP
+ * Maps legacy/alias URLs to their canonical versions
+ * Format: { "/old-path": "/canonical-path" }
+ * 
+ * These are 301 permanent redirects for SEO consolidation.
+ * Only add truly duplicate routes here - not different pages.
+ */
+const CANONICAL_REDIRECTS: Record<string, string> = {
+  // Confirmed alias redirects only
+  "/demo-showcase": "/demo",
+  "/service-guy": "/service-guy-ai",
+};
+
+/**
+ * Canonical redirect middleware
+ * Redirects legacy/alias URLs to their canonical versions with 301
+ */
+export function canonicalRedirectMiddleware(req: Request, res: Response, next: NextFunction) {
+  const path = req.path;
+  
+  // Check for exact match redirect
+  if (CANONICAL_REDIRECTS[path]) {
+    const query = req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "";
+    return res.redirect(301, CANONICAL_REDIRECTS[path] + query);
+  }
+  
+  next();
+}
+
+/**
  * Check if request is for HTML content (not API, assets, etc.)
  */
 function isHtmlRequest(req: Request): boolean {
@@ -127,6 +157,8 @@ export function seoHeadersMiddleware(req: Request, res: Response, next: NextFunc
  * Note: These only apply to HTML requests, not API or static assets
  */
 export function registerSeoMiddleware(app: any) {
+  // Redirects must come first (before other processing)
+  app.use(canonicalRedirectMiddleware);
   app.use(canonicalUrlMiddleware);
   app.use(canonicalHeaderMiddleware);
   app.use(seoHeadersMiddleware);
