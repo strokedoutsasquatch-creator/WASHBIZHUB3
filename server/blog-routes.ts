@@ -2480,15 +2480,28 @@ Return ONLY valid JSON (no markdown):
   app.post("/api/blog/ai/fix-meta-title", isAdmin, async (req: Request, res: Response) => {
     try {
       const { title, focusKeyphrase, currentMetaTitle } = req.body;
+      console.log("[FIX-META-TITLE] Request received - title:", title?.substring(0, 30));
+
+      if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+      }
 
       if (!process.env.GEMINI_API_KEY) {
+        console.log("[FIX-META-TITLE] Gemini API key not configured");
         return res.status(503).json({ error: "Gemini AI not configured" });
       }
 
       const { GoogleGenerativeAI } = await import("@google/generative-ai");
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 128,
+        }
+      });
 
+      console.log("[FIX-META-TITLE] Calling Gemini API...");
       const result = await model.generateContent(`Generate a perfect SEO meta title for:
 Title: ${title}
 Focus Keyphrase: ${focusKeyphrase || title}
@@ -2500,15 +2513,32 @@ Requirements:
 - Make it compelling and click-worthy
 - End with "| WashBizHub"
 
-Return ONLY the meta title text, nothing else.`);
+Return ONLY the meta title text, nothing else, no quotes.`);
 
-      const metaTitle = result.response.text().trim().replace(/^["']|["']$/g, '');
+      const responseText = result.response.text();
+      console.log("[FIX-META-TITLE] Gemini response received, length:", responseText?.length);
+      
+      const metaTitle = responseText.trim().replace(/^["']|["']$/g, '');
       res.json({ metaTitle, length: metaTitle.length });
     } catch (error: any) {
-      console.error("Error generating meta title:", error?.message || error);
+      console.error("[FIX-META-TITLE] Error:", error?.message || error);
+      
+      const errorMessage = error?.message || String(error);
+      if (errorMessage.includes('429') || errorMessage.includes('quota') || errorMessage.includes('rate')) {
+        return res.status(429).json({ 
+          error: "AI rate limit reached. Please wait a moment and try again.",
+          retryAfter: 30
+        });
+      }
+      if (errorMessage.includes('safety') || errorMessage.includes('blocked')) {
+        return res.status(400).json({ 
+          error: "Content was blocked by safety filters. Try different keywords."
+        });
+      }
+      
       res.status(500).json({ 
         error: "Failed to generate meta title",
-        debug: process.env.NODE_ENV === 'development' ? error?.message : undefined
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
       });
     }
   });
@@ -2517,15 +2547,28 @@ Return ONLY the meta title text, nothing else.`);
   app.post("/api/blog/ai/fix-meta-description", isAdmin, async (req: Request, res: Response) => {
     try {
       const { title, focusKeyphrase, content } = req.body;
+      console.log("[FIX-META-DESC] Request received - title:", title?.substring(0, 30));
+
+      if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+      }
 
       if (!process.env.GEMINI_API_KEY) {
+        console.log("[FIX-META-DESC] Gemini API key not configured");
         return res.status(503).json({ error: "Gemini AI not configured" });
       }
 
       const { GoogleGenerativeAI } = await import("@google/generative-ai");
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 256,
+        }
+      });
 
+      console.log("[FIX-META-DESC] Calling Gemini API...");
       const result = await model.generateContent(`Generate a perfect SEO meta description:
 Title: ${title}
 Keyphrase: ${focusKeyphrase || title}
@@ -2537,15 +2580,34 @@ Requirements:
 - Include a clear CTA (Learn how, Discover, Get expert tips)
 - Make it compelling for clicks
 
-Return ONLY the meta description text.`);
+Return ONLY the meta description text, no quotes.`);
 
-      const metaDescription = result.response.text().trim().replace(/^["']|["']$/g, '');
+      const responseText = result.response.text();
+      console.log("[FIX-META-DESC] Gemini response received, length:", responseText?.length);
+      
+      const metaDescription = responseText.trim().replace(/^["']|["']$/g, '');
       res.json({ metaDescription, length: metaDescription.length });
     } catch (error: any) {
-      console.error("Error generating meta description:", error?.message || error);
+      console.error("[FIX-META-DESC] Error:", error?.message || error);
+      console.error("[FIX-META-DESC] Full error:", JSON.stringify(error, null, 2));
+      
+      // Check for specific error types
+      const errorMessage = error?.message || String(error);
+      if (errorMessage.includes('429') || errorMessage.includes('quota') || errorMessage.includes('rate')) {
+        return res.status(429).json({ 
+          error: "AI rate limit reached. Please wait a moment and try again.",
+          retryAfter: 30
+        });
+      }
+      if (errorMessage.includes('safety') || errorMessage.includes('blocked')) {
+        return res.status(400).json({ 
+          error: "Content was blocked by safety filters. Try different keywords."
+        });
+      }
+      
       res.status(500).json({ 
         error: "Failed to generate meta description",
-        debug: process.env.NODE_ENV === 'development' ? error?.message : undefined
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
       });
     }
   });
@@ -2573,15 +2635,28 @@ Return ONLY the meta description text.`);
   app.post("/api/blog/ai/fix-alt-text", isAdmin, async (req: Request, res: Response) => {
     try {
       const { title, focusKeyphrase } = req.body;
+      console.log("[FIX-ALT-TEXT] Request received - title:", title?.substring(0, 30));
+
+      if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+      }
 
       if (!process.env.GEMINI_API_KEY) {
+        console.log("[FIX-ALT-TEXT] Gemini API key not configured");
         return res.status(503).json({ error: "Gemini AI not configured" });
       }
 
       const { GoogleGenerativeAI } = await import("@google/generative-ai");
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 128,
+        }
+      });
 
+      console.log("[FIX-ALT-TEXT] Calling Gemini API...");
       const result = await model.generateContent(`Generate descriptive alt text for a featured image about:
 Topic: ${title}
 Keyphrase: ${focusKeyphrase || title}
@@ -2594,13 +2669,30 @@ Requirements:
 
 Return ONLY the alt text.`);
 
-      const altText = result.response.text().trim().replace(/^["']|["']$/g, '');
+      const responseText = result.response.text();
+      console.log("[FIX-ALT-TEXT] Gemini response received, length:", responseText?.length);
+      
+      const altText = responseText.trim().replace(/^["']|["']$/g, '');
       res.json({ altText });
     } catch (error: any) {
-      console.error("Error generating alt text:", error?.message || error);
+      console.error("[FIX-ALT-TEXT] Error:", error?.message || error);
+      
+      const errorMessage = error?.message || String(error);
+      if (errorMessage.includes('429') || errorMessage.includes('quota') || errorMessage.includes('rate')) {
+        return res.status(429).json({ 
+          error: "AI rate limit reached. Please wait a moment and try again.",
+          retryAfter: 30
+        });
+      }
+      if (errorMessage.includes('safety') || errorMessage.includes('blocked')) {
+        return res.status(400).json({ 
+          error: "Content was blocked by safety filters. Try different keywords."
+        });
+      }
+      
       res.status(500).json({ 
         error: "Failed to generate alt text",
-        debug: process.env.NODE_ENV === 'development' ? error?.message : undefined
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
       });
     }
   });
