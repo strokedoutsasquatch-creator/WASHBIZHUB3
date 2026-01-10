@@ -367,6 +367,44 @@ export default function Courses() {
           </div>
         </section>
 
+        {/* Featured Industry Videos */}
+        <section className="py-10 bg-muted/20 border-b">
+          <div className="mx-auto max-w-7xl px-6">
+            <SectionHeader
+              title="Industry Insights"
+              subtitle="Quick videos from the laundromat world"
+              icon={Video}
+              color="#C8A661"
+            />
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+              <Card className="overflow-hidden" data-testid="card-video-1">
+                <div className="aspect-[9/16] max-h-[400px] bg-black">
+                  <iframe
+                    src="https://www.youtube.com/embed/pFnXbNtt_ds"
+                    title="Laundromat Industry Insight"
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+                <CardContent className="p-4">
+                  <Badge variant="outline" className="mb-2">Industry Tips</Badge>
+                  <h3 className="font-semibold text-foreground">Quick Industry Insight</h3>
+                  <p className="text-sm text-muted-foreground mt-1">Real-world laundromat knowledge</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="flex flex-col items-center justify-center p-8 border-dashed bg-muted/30" data-testid="card-video-coming-soon">
+                <Video className="w-12 h-12 text-muted-foreground/50 mb-4" />
+                <h3 className="font-semibold text-muted-foreground">More Videos Coming Soon</h3>
+                <p className="text-sm text-muted-foreground text-center mt-2">
+                  We're adding more educational content regularly
+                </p>
+              </Card>
+            </div>
+          </div>
+        </section>
+
         {/* My Learning Progress (if enrolled) */}
         {enrolledCourses.length > 0 && (
           <section className="py-8 border-b bg-muted/30">
