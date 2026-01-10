@@ -10,6 +10,20 @@ import { eq, sql, desc, count, sum, gte, and } from "drizzle-orm";
 import multer from "multer";
 import { ObjectStorageService } from "./objectStorage";
 
+// Input sanitization helpers
+function sanitizeString(input: unknown, maxLength = 500): string {
+  if (typeof input !== "string") return "";
+  return input.trim().substring(0, maxLength).replace(/[<>]/g, "");
+}
+
+function sanitizeUrl(input: unknown): string {
+  if (typeof input !== "string") return "";
+  const trimmed = input.trim().substring(0, 2000);
+  // Only allow http/https URLs
+  if (!trimmed.match(/^https?:\/\//i) && !trimmed.startsWith("/")) return "";
+  return trimmed.replace(/[<>"']/g, "");
+}
+
 import * as bcrypt from "bcrypt";
 
 const router = Router();
@@ -1671,7 +1685,7 @@ router.get("/seo/dashboard", requireAdmin, async (req: Request, res: Response) =
 });
 
 // ==================== INDEXNOW INSTANT INDEXING ====================
-// Submit URLs to search engines instantly
+// Submit URLs to all search engines: IndexNow (Bing, Yandex, Seznam, Naver) + Google Indexing API
 router.post("/seo/indexnow", requireAdmin, async (req: Request, res: Response) => {
   try {
     const { urls } = req.body;
@@ -1682,60 +1696,78 @@ router.post("/seo/indexnow", requireAdmin, async (req: Request, res: Response) =
     }
 
     const host = "washbizhub.com";
-    const key = process.env.INDEXNOW_KEY || "washbizhub2024indexkey";
-    const keyLocation = `https://${host}/${key}.txt`;
+    const indexNowKey = process.env.INDEXNOW_KEY;
 
     // Normalize URLs to full URLs
     const fullUrls = urlList.map(u => 
       u.startsWith('http') ? u : `https://${host}${u.startsWith('/') ? u : '/' + u}`
     );
 
-    // Submit to IndexNow (Microsoft, Yandex, Seznam, Naver)
-    const indexNowUrl = "https://api.indexnow.org/indexnow";
-    const payload = {
-      host,
-      key,
-      keyLocation,
-      urlList: fullUrls
-    };
-
     const results: any[] = [];
     
-    try {
-      const response = await fetch(indexNowUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+    // 1. Submit to IndexNow (Bing, Yandex, Seznam, Naver) - requires INDEXNOW_KEY
+    if (indexNowKey) {
+      const keyLocation = `https://${host}/${indexNowKey}.txt`;
+      const indexNowEndpoints = [
+        { name: "Bing", url: "https://www.bing.com/indexnow" },
+        { name: "Yandex", url: "https://yandex.com/indexnow" },
+        { name: "Seznam", url: "https://search.seznam.cz/indexnow" },
+        { name: "IndexNow", url: "https://api.indexnow.org/indexnow" }
+      ];
       
-      results.push({
-        engine: "IndexNow (Bing, Yandex, Seznam, Naver)",
-        status: response.status === 200 || response.status === 202 ? "success" : "failed",
-        code: response.status
-      });
-    } catch (e) {
-      results.push({ engine: "IndexNow", status: "failed", error: String(e) });
-    }
-
-    // Also submit to Google's Indexing API if available
-    if (process.env.GOOGLE_INDEXING_API_KEY) {
-      try {
-        for (const url of fullUrls.slice(0, 5)) {
-          const googleResponse = await fetch(
-            `https://indexing.googleapis.com/v3/urlNotifications:publish?key=${process.env.GOOGLE_INDEXING_API_KEY}`,
-            {
+      const payload = { host, key: indexNowKey, keyLocation, urlList: fullUrls };
+      
+      await Promise.allSettled(
+        indexNowEndpoints.map(async ({ name, url }) => {
+          try {
+            const response = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url, type: "URL_UPDATED" })
-            }
-          );
-          if (googleResponse.ok) {
-            results.push({ engine: "Google", url, status: "success" });
+              body: JSON.stringify(payload)
+            });
+            results.push({
+              engine: name,
+              status: response.ok || response.status === 202 ? "success" : "failed",
+              code: response.status
+            });
+          } catch (e) {
+            results.push({ engine: name, status: "error", error: String(e) });
           }
-        }
-      } catch (e) {
-        results.push({ engine: "Google", status: "failed", error: String(e) });
+        })
+      );
+    } else {
+      results.push({ engine: "IndexNow", status: "skipped", reason: "INDEXNOW_KEY not configured" });
+    }
+
+    // 2. Submit to Google Indexing API using OAuth (proper method)
+    try {
+      const { google } = await import("googleapis");
+      const auth = new google.auth.GoogleAuth({
+        scopes: ["https://www.googleapis.com/auth/indexing"]
+      });
+      const indexing = google.indexing({ version: "v3", auth });
+      
+      let googleSuccess = 0;
+      await Promise.allSettled(
+        fullUrls.slice(0, 200).map(async (url) => {
+          try {
+            await indexing.urlNotifications.publish({
+              requestBody: { url, type: "URL_UPDATED" }
+            });
+            googleSuccess++;
+          } catch (e) {
+            // Google requires site ownership verification
+          }
+        })
+      );
+      
+      if (googleSuccess > 0) {
+        results.push({ engine: "Google", status: "success", count: googleSuccess });
+      } else {
+        results.push({ engine: "Google", status: "failed", reason: "Site ownership verification required" });
       }
+    } catch (e) {
+      results.push({ engine: "Google", status: "skipped", reason: "Google API not configured" });
     }
 
     // Update pageSeoMetadata with index date
@@ -1750,12 +1782,16 @@ router.post("/seo/indexnow", requireAdmin, async (req: Request, res: Response) =
       }
     }
 
+    const successCount = results.filter(r => r.status === "success").length;
     res.json({
-      success: true,
+      success: successCount > 0,
       submitted: fullUrls.length,
       urls: fullUrls,
       results,
-      message: `Submitted ${fullUrls.length} URL(s) to search engines for instant indexing`
+      engines: results.filter(r => r.status === "success").map(r => r.engine),
+      message: successCount > 0 
+        ? `Submitted ${fullUrls.length} URL(s) to ${successCount} search engine(s)`
+        : "No search engines configured. Add INDEXNOW_KEY to enable."
     });
 
   } catch (error) {

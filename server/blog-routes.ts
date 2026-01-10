@@ -6,49 +6,81 @@ import { isAdmin } from "./replitAuth";
 import multer from "multer";
 import { objectStorageClient } from "./objectStorage";
 
-// IndexNow key for instant indexing
-const INDEXNOW_KEY = process.env.INDEXNOW_KEY || "washbizhub-indexnow-key";
-
-// Submit URLs to IndexNow (Bing, Yandex, Seznam, Naver)
-async function submitToIndexNow(urls: string[]): Promise<{ success: boolean; submitted: number }> {
-  if (!urls.length) return { success: false, submitted: 0 };
+// Submit URLs to all available search engine APIs
+async function submitToSearchEngines(urls: string[]): Promise<{ success: boolean; submitted: number; engines: string[] }> {
+  if (!urls.length) return { success: false, submitted: 0, engines: [] };
   
-  const host = "washbizhub.com";
-  const keyLocation = `https://${host}/${INDEXNOW_KEY}.txt`;
+  const successfulEngines: string[] = [];
   
-  // IndexNow endpoints
-  const endpoints = [
-    "https://api.indexnow.org/indexnow",
-    "https://www.bing.com/indexnow",
-    "https://search.seznam.cz/indexnow",
-    "https://searchadvisor.naver.com/indexnow"
-  ];
+  // 1. IndexNow (Bing, Yandex, Seznam, Naver) - requires INDEXNOW_KEY env var
+  const indexNowKey = process.env.INDEXNOW_KEY;
+  if (indexNowKey) {
+    const host = "washbizhub.com";
+    const keyLocation = `https://${host}/${indexNowKey}.txt`;
+    
+    const indexNowEndpoints = [
+      { name: "Bing", url: "https://www.bing.com/indexnow" },
+      { name: "Yandex", url: "https://yandex.com/indexnow" },
+      { name: "Seznam", url: "https://search.seznam.cz/indexnow" },
+      { name: "IndexNow", url: "https://api.indexnow.org/indexnow" }
+    ];
+    
+    const payload = {
+      host,
+      key: indexNowKey,
+      keyLocation,
+      urlList: urls.slice(0, 10000)
+    };
+    
+    await Promise.allSettled(
+      indexNowEndpoints.map(async ({ name, url }) => {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok || response.status === 202) {
+            successfulEngines.push(name);
+          }
+        } catch (e) {
+          // Continue silently
+        }
+      })
+    );
+  }
   
-  const payload = {
-    host,
-    key: INDEXNOW_KEY,
-    keyLocation,
-    urlList: urls.slice(0, 10000)
+  // 2. Google Indexing API - uses service account from GOOGLE_APPLICATION_CREDENTIALS
+  try {
+    const { google } = await import("googleapis");
+    const auth = new google.auth.GoogleAuth({
+      scopes: ["https://www.googleapis.com/auth/indexing"]
+    });
+    const indexing = google.indexing({ version: "v3", auth });
+    
+    await Promise.allSettled(
+      urls.slice(0, 200).map(async (url) => {
+        try {
+          await indexing.urlNotifications.publish({
+            requestBody: { url, type: "URL_UPDATED" }
+          });
+          if (!successfulEngines.includes("Google")) {
+            successfulEngines.push("Google");
+          }
+        } catch (e) {
+          // Google Indexing API requires verified site ownership
+        }
+      })
+    );
+  } catch (e) {
+    // Google APIs not configured
+  }
+  
+  return { 
+    success: successfulEngines.length > 0, 
+    submitted: urls.length,
+    engines: successfulEngines
   };
-  
-  let successCount = 0;
-  
-  await Promise.allSettled(
-    endpoints.map(async (endpoint) => {
-      try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (response.ok || response.status === 202) successCount++;
-      } catch (e) {
-        // Silently continue
-      }
-    })
-  );
-  
-  return { success: successCount > 0, submitted: urls.length };
 }
 
 const BLOG_CATEGORIES = [
@@ -835,14 +867,16 @@ export function adminBlogRoutes(app: Express) {
         return res.status(404).json({ error: "Blog post not found" });
       }
       
-      // Auto-submit to IndexNow when post is published
+      // Auto-submit to all search engines when post is published
       if (updates.published && updatedPost.slug) {
         try {
           const blogUrl = `https://washbizhub.com/blog/${updatedPost.slug}`;
-          await submitToIndexNow([blogUrl]);
-          console.log(`📢 IndexNow: Auto-submitted new blog post: ${updatedPost.slug}`);
+          const result = await submitToSearchEngines([blogUrl]);
+          if (result.success) {
+            console.log(`📢 Auto-indexed blog post "${updatedPost.slug}" to: ${result.engines.join(", ")}`);
+          }
         } catch (indexError) {
-          console.error("IndexNow auto-submit failed:", indexError);
+          console.error("Auto-indexing failed:", indexError);
           // Don't fail the request if indexing fails
         }
       }
