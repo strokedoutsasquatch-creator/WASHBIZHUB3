@@ -217,7 +217,7 @@ function MobileMenuContent({ onClose }: { onClose: () => void }) {
             data-testid="button-mobile-account"
           >
             <Avatar className="h-6 w-6">
-              <AvatarImage src={user?.profileImage || undefined} alt={displayName} />
+              <AvatarImage src={user?.profileImageUrl || undefined} alt={displayName} />
               <AvatarFallback className="bg-[#0A1628] text-[#C8A661] text-[10px] font-medium">
                 {userInitials}
               </AvatarFallback>
@@ -290,18 +290,19 @@ function MobileMenuContent({ onClose }: { onClose: () => void }) {
               </>
             ) : (
               <div className="flex gap-2">
-                <Button 
-                  variant="outline" 
-                  className="flex-1 h-10" 
-                  onClick={() => { onClose(); openAuthModal(); }}
-                  data-testid="link-mobile-login-bottom"
-                >
-                  <LogIn className="h-4 w-4 mr-1.5" />
-                  Sign Up / Sign In
-                </Button>
-                <Link href="/pricing" onClick={handleLinkClick} className="flex-1">
-                  <Button className="w-full h-10 bg-[#C8A661] hover:bg-[#b8963d] text-white font-semibold" data-testid="link-mobile-getstarted-bottom">
-                    Get Started
+                <Link href="/signin" onClick={handleLinkClick} className="flex-1">
+                  <Button 
+                    variant="outline" 
+                    className="w-full h-10" 
+                    data-testid="link-mobile-signin-bottom"
+                  >
+                    <LogIn className="h-4 w-4 mr-1.5" />
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/signup" onClick={handleLinkClick} className="flex-1">
+                  <Button className="w-full h-10 bg-[#C8A661] hover:bg-[#b8963d] text-white font-semibold" data-testid="link-mobile-signup-bottom">
+                    Sign Up
                   </Button>
                 </Link>
               </div>
@@ -374,7 +375,7 @@ function MobileMenuContent({ onClose }: { onClose: () => void }) {
       <div className="px-4 py-3 border-b border-border">
         <div className="flex items-center gap-3" data-testid="mobile-account-user-info">
           <Avatar className="h-10 w-10 ring-2 ring-[#C8A661]/30">
-            <AvatarImage src={user?.profileImage || undefined} alt={displayName} />
+            <AvatarImage src={user?.profileImageUrl || undefined} alt={displayName} />
             <AvatarFallback className="bg-[#0A1628] text-[#C8A661] text-sm font-medium">
               {userInitials}
             </AvatarFallback>

@@ -47,11 +47,14 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
+      staleTime: 5 * 60 * 1000, // 5 minutes - balance freshness vs performance
+      gcTime: 30 * 60 * 1000, // 30 minutes garbage collection
       retry: false,
+      networkMode: "offlineFirst", // Use cache first, then network
     },
     mutations: {
       retry: false,
+      networkMode: "always",
     },
   },
 });
