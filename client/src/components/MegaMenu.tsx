@@ -100,32 +100,40 @@ const FUNDING_PILLAR: NavPillar = {
       badge: "Recommended"
     },
     { 
-      href: "https://preferredfundinggroup.wufoo.com/forms/z84eu6p0dp3x12/", 
+      href: "/funding/startup-loans", 
       label: "Startup Capital", 
       desc: "First-time buyer & startup funding", 
-      icon: Wallet,
-      external: true
+      icon: Wallet
     },
     { 
-      href: "https://go.mypartner.io/business-financing/?ref=001Qk00000KW1FBIA1", 
+      href: "/funding/commercial-real-estate-financing", 
       label: "Commercial Real Estate", 
       desc: "Property & equipment acquisition", 
-      icon: Landmark,
-      external: true
+      icon: Landmark
     },
     { 
-      href: "https://southendcapital.com/?rp=RP020811&sub_id=Laundromat", 
+      href: "/funding/sba-laundromat-loans", 
       label: "SBA Programs", 
       desc: "Government-backed SBA 7(a) loans", 
-      icon: Briefcase,
-      external: true
+      icon: Briefcase
     },
     { 
-      href: "https://davidallencapital.com/nicholaskremers", 
+      href: "/funding/working-capital-loans", 
       label: "Working Capital", 
       desc: "Fast funding & equipment financing", 
-      icon: Wrench,
-      external: true
+      icon: Wrench
+    },
+    { 
+      href: "/funding/equipment-financing", 
+      label: "Equipment Financing", 
+      desc: "Commercial washer & dryer loans", 
+      icon: Wrench
+    },
+    { 
+      href: "/funding-hub", 
+      label: "View All Funding Options", 
+      desc: "Compare all 12 financing types", 
+      icon: BarChart3
     },
   ]
 };

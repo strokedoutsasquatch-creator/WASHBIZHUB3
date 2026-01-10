@@ -457,6 +457,8 @@ const ServiceGuyDemo = lazy(() => import("@/pages/service-guy-demo"));
 const FundingMatcher = lazy(() => import("@/pages/funding-matcher"));
 const FundingWizard = lazy(() => import("@/pages/funding-wizard"));
 const Funding = lazy(() => import("@/pages/funding"));
+const FundingHub = lazy(() => import("@/pages/funding-hub"));
+const FundingTypePage = lazy(() => import("@/pages/funding/[slug]"));
 const Investors = lazy(() => import("@/pages/investors"));
 const RealEstateFinancing = lazy(() => import("@/pages/real-estate-financing"));
 const GoKapital = lazy(() => import("@/pages/gokapital"));
@@ -1409,6 +1411,71 @@ function Router() {
       <Route path="/funding">
         <Suspense fallback={<LoadingFallback />}>
           <Funding />
+        </Suspense>
+      </Route>
+      <Route path="/funding-hub">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingHub />
+        </Suspense>
+      </Route>
+      <Route path="/funding/sba-laundromat-loans">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/equipment-financing">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/working-capital-loans">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/business-line-of-credit">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/bridge-loans">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/commercial-real-estate-financing">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/startup-loans">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/term-loans">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/merchant-cash-advance">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/accounts-receivable-financing">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/franchise-financing">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
+        </Suspense>
+      </Route>
+      <Route path="/funding/small-business-loans">
+        <Suspense fallback={<LoadingFallback />}>
+          <FundingTypePage />
         </Suspense>
       </Route>
       <Route path="/equipment-financing">

@@ -1,10 +1,10 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { 
-  LogIn, LogOut, User, ChevronDown, Settings as SettingsIcon, 
+  LogIn, LogOut, User, ChevronDown, ChevronRight, Settings as SettingsIcon, 
   Search, Calculator, LayoutDashboard, DollarSign, Building2, 
   Users, Bell, Bookmark, FileText, BookOpen, Wrench, Phone, MessageSquare,
-  GraduationCap, MapPin, BarChart3, Info, TrendingUp
+  GraduationCap, MapPin, BarChart3, Info, TrendingUp, Sparkles, Landmark, CreditCard
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -391,37 +391,108 @@ export function Header() {
                       Funding
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <div className="w-[320px] p-4">
+                      <div className="w-[400px] p-4">
                         <div className="mb-3">
                           <h4 className="text-sm font-semibold text-foreground">Funding Solutions</h4>
-                          <p className="text-xs text-muted-foreground">Financing for every stage</p>
+                          <p className="text-xs text-muted-foreground">Finance your laundromat investment</p>
                         </div>
-                        <div className="space-y-1">
-                          <Link href="/funding">
-                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-all">
-                              <DollarSign className="w-4 h-4 text-[#C8A661]" />
+                        
+                        {/* Featured */}
+                        <div className="mb-3 p-3 bg-[#C8A661]/10 rounded-lg border border-[#C8A661]/20">
+                          <Link href="/funding-wizard">
+                            <div className="flex items-center gap-3 cursor-pointer" data-testid="link-funding-wizard-featured">
+                              <Sparkles className="w-5 h-5 text-[#C8A661]" />
                               <div>
-                                <p className="text-sm font-medium">Funding Marketplace</p>
-                                <p className="text-xs text-muted-foreground">All lending partners</p>
+                                <div className="flex items-center gap-2">
+                                  <p className="text-sm font-semibold text-foreground">Funding Wizard</p>
+                                  <Badge className="bg-[#C8A661] text-[#0A1628] text-[10px] px-1.5 py-0">Recommended</Badge>
+                                </div>
+                                <p className="text-xs text-muted-foreground">Find your best lender match in 5 steps</p>
                               </div>
                             </div>
                           </Link>
-                          <a href="https://go.mypartner.io/business-financing/?ref=001Qk00000KW1FBIA1" target="_blank" rel="noopener noreferrer">
-                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-equipment">
-                              <Wrench className="w-4 h-4 text-[#C8A661]" />
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-1">
+                          <Link href="/funding/startup-loans">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-startup">
+                              <Sparkles className="w-3.5 h-3.5 text-muted-foreground" />
                               <div>
-                                <p className="text-sm font-medium">Equipment Financing</p>
-                                <p className="text-xs text-muted-foreground">Washer & dryer loans</p>
+                                <p className="text-xs font-medium">Startup Capital</p>
+                                <p className="text-[10px] text-muted-foreground">First-time buyers</p>
                               </div>
                             </div>
-                          </a>
-                          <Link href="/funding-wizard">
-                            <div className="flex items-center gap-3 p-2.5 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-wizard">
-                              <Calculator className="w-4 h-4 text-muted-foreground" />
+                          </Link>
+                          <Link href="/funding/commercial-real-estate-financing">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-real-estate">
+                              <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
                               <div>
-                                <p className="text-sm font-medium">Funding Wizard</p>
-                                <p className="text-xs text-muted-foreground">Get matched to lenders</p>
+                                <p className="text-xs font-medium">Commercial Real Estate</p>
+                                <p className="text-[10px] text-muted-foreground">Property acquisition</p>
                               </div>
+                            </div>
+                          </Link>
+                          <Link href="/funding/sba-laundromat-loans">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-sba">
+                              <Landmark className="w-3.5 h-3.5 text-muted-foreground" />
+                              <div>
+                                <p className="text-xs font-medium">SBA Programs</p>
+                                <p className="text-[10px] text-muted-foreground">Government-backed 7(a) loans</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/funding/working-capital-loans">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-working-capital">
+                              <DollarSign className="w-3.5 h-3.5 text-muted-foreground" />
+                              <div>
+                                <p className="text-xs font-medium">Working Capital</p>
+                                <p className="text-[10px] text-muted-foreground">Fast funding & equipment</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/funding/equipment-financing">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-equipment">
+                              <Wrench className="w-3.5 h-3.5 text-muted-foreground" />
+                              <div>
+                                <p className="text-xs font-medium">Equipment Financing</p>
+                                <p className="text-[10px] text-muted-foreground">Washers & dryers</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/funding/business-line-of-credit">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-loc">
+                              <CreditCard className="w-3.5 h-3.5 text-muted-foreground" />
+                              <div>
+                                <p className="text-xs font-medium">Lines of Credit</p>
+                                <p className="text-[10px] text-muted-foreground">Revolving credit</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/funding/bridge-loans">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-bridge">
+                              <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+                              <div>
+                                <p className="text-xs font-medium">Bridge Loans</p>
+                                <p className="text-[10px] text-muted-foreground">Quick acquisitions</p>
+                              </div>
+                            </div>
+                          </Link>
+                          <Link href="/funding/term-loans">
+                            <div className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-term">
+                              <FileText className="w-3.5 h-3.5 text-muted-foreground" />
+                              <div>
+                                <p className="text-xs font-medium">Term Loans</p>
+                                <p className="text-[10px] text-muted-foreground">Fixed payments</p>
+                              </div>
+                            </div>
+                          </Link>
+                        </div>
+                        
+                        <div className="mt-3 pt-3 border-t border-border/50">
+                          <Link href="/funding-hub">
+                            <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted cursor-pointer" data-testid="link-funding-all">
+                              <span className="text-xs font-medium text-[#C8A661]">View All Funding Options</span>
+                              <ChevronRight className="w-3.5 h-3.5 text-[#C8A661]" />
                             </div>
                           </Link>
                         </div>
