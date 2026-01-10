@@ -1,28 +1,12 @@
-import { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { 
-  Loader2, 
-  Shield, 
-  TrendingUp, 
-  Star, 
-  Save,
-  Mail,
-  ArrowLeft,
-  CheckCircle,
-  Lock
-} from "lucide-react";
+import React, { useState, useEffect, createContext, useContext, useCallback } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Loader2, Mail, Shield, ArrowLeft, LogIn, CheckCircle2, Info } from "lucide-react";
 import { SiGoogle } from "react-icons/si";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "../hooks/use-toast";
 
+// Auth Modal Context
 interface AuthModalContextType {
   isOpen: boolean;
   openAuthModal: () => void;
@@ -31,430 +15,179 @@ interface AuthModalContextType {
 
 const AuthModalContext = createContext<AuthModalContextType | undefined>(undefined);
 
-export function useAuthModal() {
-  const context = useContext(AuthModalContext);
-  if (context === undefined) {
-    throw new Error("useAuthModal must be used within an AuthModalProvider");
-  }
-  return context;
-}
-
-interface AuthModalProviderProps {
-  children: React.ReactNode;
-}
-
-export function AuthModalProvider({ children }: AuthModalProviderProps) {
+export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const openAuthModal = useCallback(() => {
-    setIsOpen(true);
-  }, []);
-
-  const closeAuthModal = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+  const openAuthModal = useCallback(() => setIsOpen(true), []);
+  const closeAuthModal = useCallback(() => setIsOpen(false), []);
 
   return (
     <AuthModalContext.Provider value={{ isOpen, openAuthModal, closeAuthModal }}>
       {children}
-      <AuthModalContent isOpen={isOpen} onClose={closeAuthModal} />
+      <AuthModal isOpen={isOpen} onClose={closeAuthModal} />
     </AuthModalContext.Provider>
   );
 }
 
-interface AuthModalContentProps {
+export function useAuthModal() {
+  const context = useContext(AuthModalContext);
+  if (context === undefined) {
+    throw new Error('useAuthModal must be used within an AuthModalProvider');
+  }
+  return context;
+}
+
+type AuthStep = 'identifier' | 'challenge-choice' | 'password';
+
+interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type AuthStep = 'choose' | 'email' | 'otp' | 'success';
-
-function AuthModalContent({ isOpen, onClose }: AuthModalContentProps) {
-  const [step, setStep] = useState<AuthStep>('choose');
-  const [email, setEmail] = useState('');
-  const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
+const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
   const { toast } = useToast();
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  
+  // State management
+  const [step, setStep] = useState<AuthStep>('identifier');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-  // Reset state when modal closes
+  // Reset modal state when closed
   useEffect(() => {
     if (!isOpen) {
-      setTimeout(() => {
-        setStep('choose');
-        setEmail('');
-        setOtpCode(['', '', '', '', '', '']);
-        setError('');
-      }, 300);
+      setStep('identifier');
+      setEmail('');
+      setPassword('');
     }
   }, [isOpen]);
 
+  const handleNext = () => {
+    if (!email || !email.includes('@')) {
+      toast({ 
+        title: "Invalid email", 
+        description: "Please enter a valid email address.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+    // In a real app, you could check if the user exists here.
+    // For now, we move to the next logical step.
+    setStep('challenge-choice');
+  };
+
   const handleGoogleLogin = () => {
-    setIsLoading(true);
-    const currentUrl = window.location.pathname + window.location.search;
-    const redirect = currentUrl && currentUrl !== "/" 
-      ? `?redirect=${encodeURIComponent(currentUrl)}`
-      : "";
-    window.location.href = `/api/auth/google/login${redirect}`;
+    window.location.href = '/api/auth/google'; 
   };
-
-  const handleRequestOTP = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setIsLoading(true);
-
-    try {
-      const response = await apiRequest("POST", "/api/auth/otp/request", { email });
-      const data = await response.json();
-      
-      if (data.success) {
-        setStep('otp');
-        toast({
-          title: "Check your email",
-          description: "We've sent a 6-digit code to verify your identity.",
-        });
-      } else {
-        setError(data.error || "Failed to send code");
-      }
-    } catch (err: any) {
-      setError(err.message || "Something went wrong. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleOTPChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return;
-    
-    const newOtp = [...otpCode];
-    newOtp[index] = value.slice(-1);
-    setOtpCode(newOtp);
-
-    // Auto-advance to next input
-    if (value && index < 5) {
-      otpRefs.current[index + 1]?.focus();
-    }
-
-    // Auto-submit when all digits entered
-    if (newOtp.every(d => d) && newOtp.join('').length === 6) {
-      verifyOTP(newOtp.join(''));
-    }
-  };
-
-  const handleOTPKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === 'Backspace' && !otpCode[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleOTPPaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (pasted.length === 6) {
-      const newOtp = pasted.split('');
-      setOtpCode(newOtp);
-      verifyOTP(pasted);
-    }
-  };
-
-  const verifyOTP = async (code: string) => {
-    setError('');
-    setIsLoading(true);
-
-    try {
-      const response = await apiRequest("POST", "/api/auth/otp/verify", { email, code });
-      const data = await response.json();
-      
-      if (data.success) {
-        setStep('success');
-        queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-        
-        setTimeout(() => {
-          onClose();
-          toast({
-            title: "Welcome back!",
-            description: "You're now signed in to WashBizHub.",
-          });
-        }, 1500);
-      } else {
-        setError(data.error || "Invalid code");
-        setOtpCode(['', '', '', '', '', '']);
-        otpRefs.current[0]?.focus();
-      }
-    } catch (err: any) {
-      setError(err.message || "Verification failed. Please try again.");
-      setOtpCode(['', '', '', '', '', '']);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const benefits = [
-    { icon: Save, title: "Save Analyses", description: "Track your CLEANBI scores" },
-    { icon: TrendingUp, title: "Premium Tools", description: "Advanced calculators" },
-    { icon: Star, title: "Dashboard", description: "Personalized insights" },
-    { icon: Shield, title: "Exclusive", description: "Member-only content" }
-  ];
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent 
-        className="sm:max-w-md p-0 overflow-hidden border-0"
-        data-testid="auth-modal"
-      >
-        {/* Gold accent bar */}
-        <div className="h-1 bg-gradient-to-r from-[#C8A661] via-[#E5C990] to-[#C8A661]" />
-        
-        <div className="p-6">
-          {/* STEP: Choose Method */}
-          {step === 'choose' && (
-            <>
-              <DialogHeader className="text-center mb-6">
-                <div className="flex justify-center mb-4">
-                  <div className="h-14 w-14 rounded-full bg-gradient-to-br from-[#0A1628] to-[#1a3a5c] flex items-center justify-center">
-                    <Lock className="h-7 w-7 text-[#C8A661]" />
-                  </div>
-                </div>
-                <DialogTitle className="text-xl font-bold" data-testid="text-modal-title">
-                  Sign in to WashBizHub
-                </DialogTitle>
-                <DialogDescription className="text-muted-foreground" data-testid="text-modal-description">
-                  Secure access to the #1 laundromat platform
-                </DialogDescription>
-              </DialogHeader>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden rounded-xl border-none shadow-2xl bg-background">
+        {/* Branding Header */}
+        <div className="bg-[#0A1628] p-6 text-center text-white">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold tracking-tight">
+              {step === 'identifier' ? "Sign Up / Sign In" : "Welcome Back"}
+            </DialogTitle>
+            <DialogDescription className="text-gray-400 mt-2">
+              The #1 platform for laundromat professionals.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
-              {/* Benefits Grid */}
-              <div className="grid grid-cols-2 gap-2 mb-6">
-                {benefits.map((benefit, index) => {
-                  const Icon = benefit.icon;
-                  return (
-                    <div 
-                      key={index} 
-                      className="flex items-center gap-2 p-2.5 bg-muted/50 rounded-lg"
-                      data-testid={`modal-benefit-${index}`}
-                    >
-                      <div className="h-6 w-6 rounded-md bg-[#0A1628] flex items-center justify-center flex-shrink-0">
-                        <Icon className="h-3 w-3 text-[#C8A661]" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="font-medium text-xs">{benefit.title}</h3>
-                        <p className="text-[10px] text-muted-foreground">{benefit.description}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Auth Buttons */}
-              <div className="space-y-3">
-                <Button 
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                  variant="outline"
-                  className="w-full h-11 text-sm font-medium"
-                  data-testid="button-google-login"
-                >
-                  {isLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <>
-                      <SiGoogle className="h-4 w-4 mr-2" />
-                      Continue with Google
-                    </>
-                  )}
-                </Button>
-
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">or</span>
-                  </div>
-                </div>
-
-                <Button 
-                  onClick={() => setStep('email')}
-                  className="w-full bg-[#0A1628] hover:bg-[#1a3a5c] text-white h-11 text-sm font-medium"
-                  data-testid="button-email-login"
-                >
-                  <Mail className="h-4 w-4 mr-2" />
-                  Continue with Email
-                </Button>
-              </div>
-
-              {/* Security Badge */}
-              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Shield className="h-3.5 w-3.5 text-green-500" />
-                <span>Secured with enterprise-grade encryption</span>
-              </div>
-            </>
-          )}
-
-          {/* STEP: Email Input */}
-          {step === 'email' && (
-            <>
-              <button
-                onClick={() => setStep('choose')}
-                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors"
-                data-testid="button-back"
+        <div className="p-8">
+          {/* STEP 1: EMAIL ENTRY & SOCIAL */}
+          {step === 'identifier' && (
+            <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <Button 
+                onClick={handleGoogleLogin} 
+                variant="outline" 
+                className="w-full h-12 flex items-center justify-center gap-3 border-2 hover:bg-muted transition-all font-semibold"
               >
-                <ArrowLeft className="h-4 w-4" />
-                Back
-              </button>
+                <SiGoogle className="h-5 w-5 text-[#4285F4]" />
+                Continue with Google
+              </Button>
 
-              <DialogHeader className="text-center mb-6">
-                <div className="flex justify-center mb-4">
-                  <div className="h-14 w-14 rounded-full bg-gradient-to-br from-[#0A1628] to-[#1a3a5c] flex items-center justify-center">
-                    <Mail className="h-7 w-7 text-[#C8A661]" />
-                  </div>
-                </div>
-                <DialogTitle className="text-xl font-bold">
-                  Enter your email
-                </DialogTitle>
-                <DialogDescription>
-                  We'll send you a secure 6-digit code
-                </DialogDescription>
-              </DialogHeader>
-
-              <form onSubmit={handleRequestOTP} className="space-y-4">
-                <div>
-                  <Input
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 text-center text-base"
-                    required
-                    autoFocus
-                    data-testid="input-email"
-                  />
-                  {error && (
-                    <p className="text-sm text-destructive mt-2 text-center">{error}</p>
-                  )}
-                </div>
-
-                <Button 
-                  type="submit"
-                  disabled={isLoading || !email}
-                  className="w-full bg-[#C8A661] hover:bg-[#B8965A] text-black h-11 text-sm font-semibold"
-                  data-testid="button-send-code"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                      Sending code...
-                    </>
-                  ) : (
-                    "Send verification code"
-                  )}
-                </Button>
-              </form>
-
-              <p className="text-xs text-muted-foreground text-center mt-4">
-                No password needed. We'll email you a secure one-time code.
-              </p>
-            </>
-          )}
-
-          {/* STEP: OTP Verification */}
-          {step === 'otp' && (
-            <>
-              <button
-                onClick={() => setStep('email')}
-                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors"
-                data-testid="button-back-otp"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Change email
-              </button>
-
-              <DialogHeader className="text-center mb-6">
-                <div className="flex justify-center mb-4">
-                  <div className="h-14 w-14 rounded-full bg-gradient-to-br from-green-600 to-green-500 flex items-center justify-center">
-                    <Shield className="h-7 w-7 text-white" />
-                  </div>
-                </div>
-                <DialogTitle className="text-xl font-bold">
-                  Enter verification code
-                </DialogTitle>
-                <DialogDescription>
-                  Sent to <span className="font-medium text-foreground">{email}</span>
-                </DialogDescription>
-              </DialogHeader>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-muted"></span></div>
+                <div className="relative flex justify-center text-[10px] uppercase tracking-widest"><span className="bg-background px-4 text-muted-foreground font-bold">OR EMAIL</span></div>
+              </div>
 
               <div className="space-y-4">
-                {/* OTP Input Grid */}
-                <div 
-                  className="flex justify-center gap-2"
-                  onPaste={handleOTPPaste}
-                >
-                  {otpCode.map((digit, index) => (
-                    <Input
-                      key={index}
-                      ref={el => otpRefs.current[index] = el}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={1}
-                      value={digit}
-                      onChange={(e) => handleOTPChange(index, e.target.value)}
-                      onKeyDown={(e) => handleOTPKeyDown(index, e)}
-                      className="w-11 h-14 text-center text-2xl font-bold"
-                      autoFocus={index === 0}
-                      data-testid={`input-otp-${index}`}
-                    />
-                  ))}
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input 
+                    type="email" 
+                    placeholder="Enter your email" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleNext()}
+                    className="pl-10 h-12 text-base border-2 focus-visible:ring-[#C8A661]"
+                  />
                 </div>
-
-                {error && (
-                  <p className="text-sm text-destructive text-center">{error}</p>
-                )}
-
-                {isLoading && (
-                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Verifying...
-                  </div>
-                )}
-
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={handleRequestOTP}
-                    disabled={isLoading}
-                    className="text-sm text-[#C8A661] hover:underline"
-                    data-testid="button-resend-code"
-                  >
-                    Didn't receive code? Resend
-                  </button>
-                </div>
+                <Button className="w-full h-12 bg-[#0A1628] hover:bg-[#1a3a5c] text-white font-bold text-base shadow-lg transition-transform active:scale-95" onClick={handleNext}>
+                  Continue
+                </Button>
               </div>
-
-              <p className="text-xs text-muted-foreground text-center mt-6">
-                Code expires in 10 minutes. Check spam folder if not received.
-              </p>
-            </>
-          )}
-
-          {/* STEP: Success */}
-          {step === 'success' && (
-            <div className="text-center py-8">
-              <div className="flex justify-center mb-4">
-                <div className="h-16 w-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center animate-pulse">
-                  <CheckCircle className="h-10 w-10 text-green-500" />
-                </div>
-              </div>
-              <DialogTitle className="text-xl font-bold mb-2">
-                Welcome back!
-              </DialogTitle>
-              <DialogDescription>
-                You're now signed in to WashBizHub
-              </DialogDescription>
             </div>
           )}
+
+          {/* STEP 2: CHOICE (Magic Link vs Password) */}
+          {step === 'challenge-choice' && (
+            <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+              <button onClick={() => setStep('identifier')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2 font-medium">
+                <ArrowLeft className="h-4 w-4" /> Back to email
+              </button>
+              
+              <div className="bg-muted/50 p-4 rounded-lg flex gap-3 items-start border border-muted">
+                <CheckCircle2 className="h-5 w-5 text-[#C8A661] mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  We'll send a secure link to <strong className="text-foreground">{email}</strong> to log you in instantly.
+                </p>
+              </div>
+
+              <Button className="w-full h-12 bg-[#C8A661] hover:bg-[#b8963d] text-white font-bold text-base" disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin mr-2" /> : <LogIn className="mr-2 h-5 w-5" />}
+                Send Magic Link
+              </Button>
+
+              <div className="text-center pt-2">
+                <button onClick={() => setStep('password')} className="text-xs text-muted-foreground font-semibold hover:text-[#C8A661] hover:underline transition-all">
+                  I'd rather use a password instead
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: PASSWORD FALLBACK */}
+          {step === 'password' && (
+            <div className="space-y-4 animate-in fade-in zoom-in-95 duration-300">
+               <button onClick={() => setStep('challenge-choice')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground font-medium transition-colors">
+                <ArrowLeft className="h-4 w-4" /> Back to options
+              </button>
+              <Input 
+                type="password" 
+                placeholder="Enter your password" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-12 border-2 focus-visible:ring-[#C8A661]"
+              />
+              <Button className="w-full h-12 bg-[#0A1628] hover:bg-[#1a3a5c] text-white font-bold text-base">
+                Sign In
+              </Button>
+            </div>
+          )}
+
+          {/* Footer Proof & Security */}
+          <div className="mt-8 pt-6 border-t border-muted">
+            <div className="flex justify-between items-center text-[10px] text-muted-foreground tracking-tight">
+              <div className="flex items-center gap-1"><Shield className="h-3 w-3 text-green-600" /> 256-bit SSL</div>
+              <div className="font-bold">SOC 2 Compliant</div>
+              <div className="flex items-center gap-1"><Info className="h-3 w-3" /> 74K+ Community</div>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
   );
-}
+};
