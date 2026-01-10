@@ -7,16 +7,33 @@ import multer from "multer";
 import { objectStorageClient } from "./objectStorage";
 
 // Submit URLs to all available search engine APIs
-async function submitToSearchEngines(urls: string[]): Promise<{ success: boolean; submitted: number; engines: string[] }> {
+async function submitToSearchEngines(urls: string[], host?: string): Promise<{ success: boolean; submitted: number; engines: string[] }> {
   if (!urls.length) return { success: false, submitted: 0, engines: [] };
   
   const successfulEngines: string[] = [];
   
+  // Derive host from env or default
+  const siteHost = host || process.env.SITE_HOST || "washbizhub.com";
+  
+  // Normalize all URLs to absolute https URLs and filter invalid ones
+  const normalizedUrls = urls
+    .map(u => {
+      if (typeof u !== 'string') return '';
+      const trimmed = u.trim().replace(/[<>"']/g, '');
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        return trimmed;
+      }
+      // Relative path - make absolute
+      return `https://${siteHost}${trimmed.startsWith('/') ? trimmed : '/' + trimmed}`;
+    })
+    .filter(u => u.length > 0 && u.startsWith('https://'));
+  
+  if (!normalizedUrls.length) return { success: false, submitted: 0, engines: [] };
+  
   // 1. IndexNow (Bing, Yandex, Seznam, Naver) - requires INDEXNOW_KEY env var
   const indexNowKey = process.env.INDEXNOW_KEY;
   if (indexNowKey) {
-    const host = "washbizhub.com";
-    const keyLocation = `https://${host}/${indexNowKey}.txt`;
+    const keyLocation = `https://${siteHost}/${indexNowKey}.txt`;
     
     const indexNowEndpoints = [
       { name: "Bing", url: "https://www.bing.com/indexnow" },
@@ -26,10 +43,10 @@ async function submitToSearchEngines(urls: string[]): Promise<{ success: boolean
     ];
     
     const payload = {
-      host,
+      host: siteHost,
       key: indexNowKey,
       keyLocation,
-      urlList: urls.slice(0, 10000)
+      urlList: normalizedUrls.slice(0, 10000)
     };
     
     await Promise.allSettled(
@@ -59,7 +76,7 @@ async function submitToSearchEngines(urls: string[]): Promise<{ success: boolean
     const indexing = google.indexing({ version: "v3", auth });
     
     await Promise.allSettled(
-      urls.slice(0, 200).map(async (url) => {
+      normalizedUrls.slice(0, 200).map(async (url) => {
         try {
           await indexing.urlNotifications.publish({
             requestBody: { url, type: "URL_UPDATED" }
@@ -78,7 +95,7 @@ async function submitToSearchEngines(urls: string[]): Promise<{ success: boolean
   
   return { 
     success: successfulEngines.length > 0, 
-    submitted: urls.length,
+    submitted: normalizedUrls.length,
     engines: successfulEngines
   };
 }
@@ -870,8 +887,9 @@ export function adminBlogRoutes(app: Express) {
       // Auto-submit to all search engines when post is published
       if (updates.published && updatedPost.slug) {
         try {
-          const blogUrl = `https://washbizhub.com/blog/${updatedPost.slug}`;
-          const result = await submitToSearchEngines([blogUrl]);
+          const siteHost = req.hostname || process.env.SITE_HOST || "washbizhub.com";
+          const blogUrl = `https://${siteHost}/blog/${updatedPost.slug}`;
+          const result = await submitToSearchEngines([blogUrl], siteHost);
           if (result.success) {
             console.log(`📢 Auto-indexed blog post "${updatedPost.slug}" to: ${result.engines.join(", ")}`);
           }

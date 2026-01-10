@@ -1689,13 +1689,23 @@ router.get("/seo/dashboard", requireAdmin, async (req: Request, res: Response) =
 router.post("/seo/indexnow", requireAdmin, async (req: Request, res: Response) => {
   try {
     const { urls } = req.body;
-    const urlList = Array.isArray(urls) ? urls : [urls];
-
-    if (!urlList.length) {
+    
+    // Input validation
+    if (!urls || (Array.isArray(urls) && urls.length === 0)) {
       return res.status(400).json({ error: "At least one URL is required" });
     }
+    
+    // Sanitize and validate URLs
+    const urlList = (Array.isArray(urls) ? urls : [urls])
+      .map(u => sanitizeUrl(u))
+      .filter(u => u.length > 0);
 
-    const host = "washbizhub.com";
+    if (!urlList.length) {
+      return res.status(400).json({ error: "No valid URLs provided" });
+    }
+
+    // Derive host dynamically from request or env
+    const host = req.hostname || process.env.SITE_HOST || "washbizhub.com";
     const indexNowKey = process.env.INDEXNOW_KEY;
 
     // Normalize URLs to full URLs
