@@ -1,14 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'wouter';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Sparkles, MapPin, Palette, Wrench, ArrowRight, ArrowLeft, X,
   Calculator, ShoppingBag, CreditCard, ChevronRight, Store,
-  TrendingUp, DollarSign, Users, Briefcase, Building2, MessageSquare
+  TrendingUp, DollarSign, Users, Briefcase, Building2, MessageSquare,
+  User, Check, AlertCircle, Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 
 const ONBOARDING_STORAGE_KEY = 'hasSeenOnboarding';
 const PERSONA_STORAGE_KEY = 'userPersona';
@@ -149,8 +155,20 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(0);
   const [selectedPersona, setSelectedPersona] = useState<string | null>(null);
+  
+  const { user } = useAuth();
+  const { toast } = useToast();
+  
+  const [profileData, setProfileData] = useState({
+    firstName: '',
+    lastName: '',
+    username: '',
+    tagline: '',
+  });
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const totalSteps = 4;
+  const totalSteps = 5;
 
   useEffect(() => {
     if (forceOpen) {
@@ -167,6 +185,86 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
       console.warn('Failed to check onboarding status:', error);
     }
   }, [forceOpen]);
+
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        username: user.username || '',
+        tagline: user.tagline || '',
+      });
+    }
+  }, [user]);
+
+  const checkUsernameAvailability = useCallback(async (username: string) => {
+    if (!username || username.length < 3) {
+      setUsernameStatus('idle');
+      return;
+    }
+    
+    if (user?.username === username) {
+      setUsernameStatus('available');
+      return;
+    }
+
+    setUsernameStatus('checking');
+    try {
+      const response = await fetch(`/api/users/check-username?username=${encodeURIComponent(username)}`);
+      const data = await response.json();
+      setUsernameStatus(data.available ? 'available' : 'taken');
+    } catch {
+      setUsernameStatus('idle');
+    }
+  }, [user?.username]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (profileData.username) {
+        checkUsernameAvailability(profileData.username);
+      }
+    }, 500);
+    return () => clearTimeout(timeoutId);
+  }, [profileData.username, checkUsernameAvailability]);
+
+  const handleSaveProfile = async () => {
+    if (usernameStatus === 'taken') {
+      toast({
+        title: "Username taken",
+        description: "Please choose a different username.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSavingProfile(true);
+    try {
+      await apiRequest('PATCH', '/api/users/profile', {
+        firstName: profileData.firstName,
+        lastName: profileData.lastName,
+        username: profileData.username,
+        tagline: profileData.tagline,
+      });
+      
+      await queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      
+      toast({
+        title: "Profile saved!",
+        description: "Your profile has been set up successfully.",
+      });
+      
+      setDirection(1);
+      setCurrentStep(currentStep + 1);
+    } catch (error: any) {
+      toast({
+        title: "Error saving profile",
+        description: error.message || "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
 
   const handleNext = () => {
     if (currentStep < totalSteps - 1) {
@@ -295,6 +393,93 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
               )}
 
               {currentStep === 1 && (
+                <div className="space-y-5" data-testid="step-profile-setup">
+                  <div className="text-center">
+                    <div className="w-16 h-16 mx-auto rounded-full bg-[#1e3a5f] flex items-center justify-center mb-4">
+                      <User className="w-8 h-8 text-[#C8A661]" />
+                    </div>
+                    <h2 
+                      className="text-2xl font-bold text-[#1e3a5f] dark:text-white"
+                      data-testid="text-profile-title"
+                    >
+                      Set Up Your Profile
+                    </h2>
+                    <p className="text-muted-foreground mt-1 text-sm">
+                      Let others in the community know who you are
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="firstName" className="text-xs text-muted-foreground">First Name</Label>
+                        <Input
+                          id="firstName"
+                          placeholder="John"
+                          value={profileData.firstName}
+                          onChange={(e) => setProfileData(prev => ({ ...prev, firstName: e.target.value }))}
+                          className="h-10"
+                          data-testid="input-first-name"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="lastName" className="text-xs text-muted-foreground">Last Name</Label>
+                        <Input
+                          id="lastName"
+                          placeholder="Smith"
+                          value={profileData.lastName}
+                          onChange={(e) => setProfileData(prev => ({ ...prev, lastName: e.target.value }))}
+                          className="h-10"
+                          data-testid="input-last-name"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="username" className="text-xs text-muted-foreground">Username</Label>
+                      <div className="relative">
+                        <Input
+                          id="username"
+                          placeholder="johnsmith"
+                          value={profileData.username}
+                          onChange={(e) => setProfileData(prev => ({ ...prev, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') }))}
+                          className={cn(
+                            "h-10 pr-10",
+                            usernameStatus === 'available' && "border-green-500 focus-visible:ring-green-500",
+                            usernameStatus === 'taken' && "border-red-500 focus-visible:ring-red-500"
+                          )}
+                          data-testid="input-username"
+                        />
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                          {usernameStatus === 'checking' && <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" />}
+                          {usernameStatus === 'available' && <Check className="w-4 h-4 text-green-500" />}
+                          {usernameStatus === 'taken' && <AlertCircle className="w-4 h-4 text-red-500" />}
+                        </div>
+                      </div>
+                      {usernameStatus === 'taken' && (
+                        <p className="text-xs text-red-500">This username is already taken</p>
+                      )}
+                      {usernameStatus === 'available' && profileData.username.length >= 3 && (
+                        <p className="text-xs text-green-500">Username is available!</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="tagline" className="text-xs text-muted-foreground">Tagline (optional)</Label>
+                      <Input
+                        id="tagline"
+                        placeholder="Owner of 3 laundromats in Texas"
+                        value={profileData.tagline}
+                        onChange={(e) => setProfileData(prev => ({ ...prev, tagline: e.target.value }))}
+                        className="h-10"
+                        data-testid="input-tagline"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 2 && (
                 <div className="space-y-5" data-testid="step-persona-select">
                   <div className="text-center">
                     <h2 
@@ -351,7 +536,7 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
                 </div>
               )}
 
-              {currentStep === 2 && (
+              {currentStep === 3 && (
                 <div className="space-y-5" data-testid="step-explore-tools">
                   <div className="text-center">
                     <h2 
@@ -396,7 +581,7 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
                 </div>
               )}
 
-              {currentStep === 3 && (
+              {currentStep === 4 && (
                 <div className="space-y-5" data-testid="step-get-started">
                   <div className="text-center">
                     <h2 
@@ -500,13 +685,30 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
               </Button>
 
               <div className="w-24 flex justify-end">
-                {currentStep < totalSteps - 1 ? (
+                {currentStep === 1 ? (
+                  <Button
+                    size="sm"
+                    onClick={handleSaveProfile}
+                    disabled={isSavingProfile || usernameStatus === 'taken' || usernameStatus === 'checking'}
+                    className="bg-[#1e3a5f] hover:bg-[#1e3a5f]/90 text-white"
+                    data-testid="button-save-profile"
+                  >
+                    {isSavingProfile ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        Save
+                        <ArrowRight className="w-4 h-4 ml-1" />
+                      </>
+                    )}
+                  </Button>
+                ) : currentStep < totalSteps - 1 ? (
                   <Button
                     size="sm"
                     onClick={handleNext}
                     className="bg-[#1e3a5f] hover:bg-[#1e3a5f]/90 text-white"
                     data-testid="button-next"
-                    disabled={currentStep === 1 && !selectedPersona}
+                    disabled={currentStep === 2 && !selectedPersona}
                   >
                     Next
                     <ArrowRight className="w-4 h-4 ml-1" />

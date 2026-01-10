@@ -9929,6 +9929,39 @@ Review and approve at: https://washbizhub.com/admin/brokers
     }
   });
 
+  // GET /api/users/check-username - Check if username is available
+  app.get("/api/users/check-username", async (req, res) => {
+    try {
+      const { username } = req.query;
+      
+      if (!username || typeof username !== 'string') {
+        return res.status(400).json({ error: "Username required" });
+      }
+
+      if (username.length < 3) {
+        return res.json({ available: false, reason: "Username must be at least 3 characters" });
+      }
+
+      if (username.length > 30) {
+        return res.json({ available: false, reason: "Username must be 30 characters or less" });
+      }
+
+      if (!/^[a-z0-9_]+$/.test(username)) {
+        return res.json({ available: false, reason: "Username can only contain lowercase letters, numbers, and underscores" });
+      }
+
+      const existingUser = await db.select().from(users).where(eq(users.username, username)).limit(1);
+      
+      res.json({ 
+        available: existingUser.length === 0,
+        reason: existingUser.length > 0 ? "Username is already taken" : null
+      });
+    } catch (error: any) {
+      console.error("Check username error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // PATCH /api/users/profile - Update user profile
   app.patch("/api/users/profile", requireAuth, async (req: any, res) => {
     try {
