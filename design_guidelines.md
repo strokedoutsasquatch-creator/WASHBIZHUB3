@@ -11,6 +11,54 @@
 - **Trust Through Simplicity:** Subtle shadows and borders, minimal gold accents
 - **Mobile-First:** All designs optimized for desktop, tablet, and mobile
 
+---
+
+## CRITICAL: Single Theme Architecture
+
+**WashBizHub uses a SINGLE LIGHT THEME - NO dark mode toggle exists.**
+
+This ensures visual consistency across all pages. The ThemeContext is locked to "light" mode only, and ThemeToggle returns null.
+
+### Header (Always Solid Navy)
+```jsx
+<header className="sticky top-0 z-50 bg-[#0A1628] border-b border-[#C8A661]/20 shadow-sm">
+  {/* All header content */}
+</header>
+```
+- **Background:** Always `bg-[#0A1628]` (solid navy) - NO transparency, NO scroll effects
+- **Logo text:** `text-white`
+- **Nav links (inactive):** `text-white/80 hover:text-white`
+- **Nav links (active):** `text-[#C8A661]`
+- **Featured items (CLEANBI, Marketplace, Get Started):** Always `text-[#C8A661]`
+- **Sign In button:** `variant="ghost" className="text-white hover:text-white hover:bg-white/10"`
+- **Get Started button:** `bg-[#C8A661] hover:bg-[#B8964F] text-white`
+- **User dropdown trigger:** Avatar + `text-white/70` chevron
+
+### Footer (Matches Header)
+```jsx
+<footer className="relative mt-auto border-t border-[#d4af37]/10">
+  <div className="absolute inset-0 bg-[#0A1628]" aria-hidden="true" />
+  {/* All footer content with white/gold text */}
+</footer>
+```
+- **Background:** `bg-[#0A1628]` (same as header)
+- **Text:** `text-white`, `text-white/70`, `text-gray-300`
+- **Accents:** `text-[#C8A661]` for stats, links
+- **Borders:** `border-white/10`
+
+### AdminBar (Fixed Top)
+```jsx
+<div className="fixed top-0 left-0 right-0 z-[100] bg-[#0A1628] border-b border-[#C8A661]/20">
+  {/* Admin controls with white/gold text */}
+</div>
+```
+- **Z-index:** 100 (above header)
+- **Text:** White on navy
+- **Active indicators:** Gold (#C8A661)
+
+### Navigation Menu Dropdowns
+The dropdown menus use standard light backgrounds (from NavigationMenuContent) with regular text colors. Only the TRIGGER buttons use white/gold on the navy header.
+
 **Language Guidelines:**
 - Use professional CTAs: "Get Started", "Learn More", "Contact Sales"
 - Avoid hype words: "Exclusive!", "Premium!", "Unlock!", "Limited Time!"

@@ -68,7 +68,7 @@ function UserDropdown() {
               {userInitials}
             </AvatarFallback>
           </Avatar>
-          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+          <ChevronDown className="h-3.5 w-3.5 text-white/70" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" sideOffset={8}>
