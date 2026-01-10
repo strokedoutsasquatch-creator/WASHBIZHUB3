@@ -867,7 +867,7 @@ export default function AdminBar() {
   const schemaMarkupMutation = useMutation({
     mutationFn: async () => {
       const pageContext = location.includes('blog') ? 'blog' : location.includes('calculator') ? 'calculator' : 'content';
-      const response = await apiRequest("POST", "/api/admin/seo/schema-markup", {
+      const response = await apiRequest("POST", "/api/seo/schema-markup", {
         pagePath: location,
         pageType: pageContext,
         title: seoTitle || document.title,

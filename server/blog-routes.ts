@@ -2856,6 +2856,140 @@ Return ONLY HTML in this format:
       res.status(500).json({ error: "Failed to analyze SEO" });
     }
   });
+
+  // ========================================
+  // SCHEMA MARKUP GENERATOR (Uses Replit Auth)
+  // ========================================
+  app.post("/api/seo/schema-markup", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { pagePath, pageType, title, description, author, datePublished, imageUrl, rating, price } = req.body;
+
+      const baseUrl = "https://washbizhub.com";
+      const fullUrl = `${baseUrl}${pagePath}`;
+
+      let schema: any = {
+        "@context": "https://schema.org"
+      };
+
+      switch (pageType) {
+        case "article":
+        case "blog":
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": title,
+            "description": description,
+            "author": {
+              "@type": "Person",
+              "name": author || "Larry Larsen",
+              "url": `${baseUrl}/about/larry-larsen`
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "WashBizHub",
+              "logo": {
+                "@type": "ImageObject",
+                "url": `${baseUrl}/logo.png`
+              }
+            },
+            "datePublished": datePublished || new Date().toISOString(),
+            "dateModified": new Date().toISOString(),
+            "mainEntityOfPage": fullUrl,
+            "image": imageUrl || `${baseUrl}/og-image.jpg`
+          };
+          break;
+
+        case "product":
+        case "tool":
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": title,
+            "description": description,
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": fullUrl,
+            "offers": {
+              "@type": "Offer",
+              "price": price || "0",
+              "priceCurrency": "USD"
+            },
+            "aggregateRating": rating ? {
+              "@type": "AggregateRating",
+              "ratingValue": rating,
+              "ratingCount": 150
+            } : undefined
+          };
+          break;
+
+        case "calculator":
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": title,
+            "description": description,
+            "applicationCategory": "FinanceApplication",
+            "url": fullUrl,
+            "creator": {
+              "@type": "Organization",
+              "name": "WashBizHub"
+            }
+          };
+          break;
+
+        default:
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": title,
+            "description": description,
+            "url": fullUrl,
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "WashBizHub",
+              "url": baseUrl
+            }
+          };
+      }
+
+      // Add breadcrumbs
+      const pathParts = pagePath.split('/').filter(Boolean);
+      if (pathParts.length > 0) {
+        const breadcrumbs = {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": baseUrl
+            },
+            ...pathParts.map((part: string, idx: number) => ({
+              "@type": "ListItem",
+              "position": idx + 2,
+              "name": part.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+              "item": `${baseUrl}/${pathParts.slice(0, idx + 1).join('/')}`
+            }))
+          ]
+        };
+        
+        res.json({
+          mainSchema: schema,
+          breadcrumbSchema: breadcrumbs,
+          combined: [schema, breadcrumbs]
+        });
+      } else {
+        res.json({
+          mainSchema: schema,
+          combined: [schema]
+        });
+      }
+    } catch (error) {
+      console.error("Error generating schema:", error);
+      res.status(500).json({ error: "Failed to generate schema markup" });
+    }
+  });
 }
 
 // Helper function to generate LSI (Latent Semantic Indexing) keywords
