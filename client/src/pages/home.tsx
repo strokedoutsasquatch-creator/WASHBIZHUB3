@@ -18,6 +18,7 @@ import heroImage from "@assets/big_dexter_laundromat_1765733391377.jpg";
 import aadvantageLogo from "@assets/als_logo_1768011670089.png";
 import dexterLogo from "@assets/dexter_logo_transparent_1768011670098.png";
 import atmDepotLogo from "@assets/WhatsApp_Image_2026-01-09_at_8.43.24_PM_1768013143062.jpeg";
+import logoUrl from "@assets/WBH_LOGO_TRANSPARENT_1766327248095.png";
 
 function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -854,10 +855,8 @@ export default function Home() {
           <div className="max-w-6xl mx-auto px-6 lg:px-8">
             <div className="grid md:grid-cols-4 gap-10 mb-12">
               <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 bg-[#C8A661] rounded-lg flex items-center justify-center">
-                    <Building2 className="w-5 h-5 text-[#0A1628]" />
-                  </div>
+                <div className="flex items-center gap-3 mb-4">
+                  <img src={logoUrl} alt="WashBizHub" className="h-12 w-auto" />
                   <span className="text-xl font-bold text-white">WashBizHub</span>
                 </div>
                 <p className="text-gray-400 text-sm mb-4">
