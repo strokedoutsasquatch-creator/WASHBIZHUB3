@@ -10,6 +10,7 @@ import {
 import { RoadshowPromo } from "@/components/RoadshowPromo";
 import aadvantageLogo from "@assets/als_logo_1768011670089.png";
 import dexterLogo from "@assets/dexter_logo_transparent_1768011670098.png";
+import atmDepotLogo from "@assets/WhatsApp_Image_2026-01-09_at_8.43.24_PM_1768013143062.jpeg";
 
 const EVENTS = [
   {
@@ -297,7 +298,7 @@ export default function Events() {
               <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Proud Partners</p>
               <h3 className="text-lg font-semibold text-foreground">Trusted by Industry Leaders</h3>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16">
+            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12">
               <a 
                 href="https://go.laundry.equipment/laundromat-fb-group-aadvantage-laundry"
                 target="_blank"
@@ -322,6 +323,19 @@ export default function Events() {
                   src={dexterLogo} 
                   alt="Dexter Laundry" 
                   className="h-14 md:h-16 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity dark:invert dark:brightness-200"
+                />
+              </a>
+              <a 
+                href="https://atmdepot.com/laundromat"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                data-testid="link-sponsor-atmdepot"
+              >
+                <img 
+                  src={atmDepotLogo} 
+                  alt="ATM Depot - The Ultimate Side Hustle" 
+                  className="h-14 md:h-16 w-auto object-contain rounded-full opacity-80 group-hover:opacity-100 transition-opacity"
                 />
               </a>
             </div>
