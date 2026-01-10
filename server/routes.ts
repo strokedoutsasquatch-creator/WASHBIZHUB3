@@ -3238,8 +3238,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'WashBizHub Pro', 
           amount: 4900, 
           amountAnnual: 46800, // $39/month billed annually
-          priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'),
-          priceIdAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
+          priceId: process.env.STRIPE_MEMBERSHIP_PRO_MONTHLY_PRICE_ID || getPrice('MEMBERSHIP_PRO'),
+          priceIdAnnual: process.env.STRIPE_MEMBERSHIP_PRO_ANNUAL_PRICE_ID,
           trialDays: 7 
         },
         // Legacy mappings - all point to Pro
@@ -3247,22 +3247,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'WashBizHub Pro', 
           amount: 4900, 
           amountAnnual: 46800,
-          priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'),
-          priceIdAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
+          priceId: process.env.STRIPE_MEMBERSHIP_PRO_MONTHLY_PRICE_ID || getPrice('MEMBERSHIP_PRO'),
+          priceIdAnnual: process.env.STRIPE_MEMBERSHIP_PRO_ANNUAL_PRICE_ID,
           trialDays: 7 
         },
         'all_access': { 
           name: 'WashBizHub Pro', 
           amount: 4900, 
           amountAnnual: 46800,
-          priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'),
-          priceIdAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
+          priceId: process.env.STRIPE_MEMBERSHIP_PRO_MONTHLY_PRICE_ID || getPrice('MEMBERSHIP_PRO'),
+          priceIdAnnual: process.env.STRIPE_MEMBERSHIP_PRO_ANNUAL_PRICE_ID,
           trialDays: 7 
         },
         'starter': { 
           name: 'WashBizHub Pro', 
           amount: 4900, 
-          priceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || getPrice('PRO'), 
+          priceId: process.env.STRIPE_MEMBERSHIP_PRO_MONTHLY_PRICE_ID || getPrice('MEMBERSHIP_PRO'), 
           trialDays: 7 
         },
         // Enterprise - Contact sales (custom pricing)
@@ -3276,19 +3276,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'larry-session': {
           name: 'Larry Consultation (45 min)',
           amount: 19900, // $199 one-time
-          priceId: process.env.STRIPE_LARRY_SESSION_PRICE_ID,
+          priceId: process.env.STRIPE_CONSULTING_LARRY_SESSION_PRICE_ID,
           trialDays: 0
         },
         'larry-retainer': {
           name: 'Larry Retainer (Monthly)',
           amount: 49900, // $499/month
-          priceId: process.env.STRIPE_LARRY_RETAINER_PRICE_ID,
+          priceId: process.env.STRIPE_CONSULTING_LARRY_RETAINER_PRICE_ID,
           trialDays: 0
         },
         'storage-addon': {
           name: 'Extra Storage (+5GB)',
           amount: 900, // $9/month
-          priceId: process.env.STRIPE_STORAGE_ADDON_PRICE_ID,
+          priceId: process.env.STRIPE_STORAGE_5GB_MONTHLY_PRICE_ID,
           trialDays: 0
         },
       };

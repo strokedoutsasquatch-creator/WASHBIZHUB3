@@ -643,6 +643,62 @@ export const PRODUCT_CATALOG = {
       }
     },
   },
+
+  // ================================================
+  // UNIFIED MEMBERSHIP (NEW SIMPLIFIED MODEL)
+  // One tier: WashBizHub Pro at $49/mo ($39/mo annual)
+  // Includes EVERYTHING: CLEANBI, Service Guy AI, POS, 
+  // All Templates, Courses, Community, AI Tools
+  // ================================================
+  membership: {
+    pro: {
+      name: 'WashBizHub Pro Membership',
+      description: 'Complete access to all WashBizHub tools: CLEANBI unlimited analyses, Service Guy AI, POS Suite, all premium templates, courses, community access, and 1GB storage.',
+      metadata: { tier: 'pro', product_line: 'membership', includes: 'all_features' },
+      prices: {
+        monthly: { amount: 4900, interval: 'month' as const, envKey: 'STRIPE_MEMBERSHIP_PRO_MONTHLY_PRICE_ID' },
+        annual: { amount: 46800, interval: 'year' as const, envKey: 'STRIPE_MEMBERSHIP_PRO_ANNUAL_PRICE_ID' }, // $39/mo = $468/year
+      }
+    },
+  },
+
+  // ================================================
+  // CONSULTING ADD-ONS
+  // Available to Pro members as additional services
+  // ================================================
+  consulting: {
+    larrySession: {
+      name: 'Larry Larsen 1-on-1 Consultation',
+      description: 'One-hour private consultation with Larry Larsen. Deal review, strategy session, or industry guidance.',
+      metadata: { tier: 'session', product_line: 'consulting', consultant: 'larry_larsen' },
+      prices: {
+        oneTime: { amount: 19900, interval: null, envKey: 'STRIPE_CONSULTING_LARRY_SESSION_PRICE_ID' },
+      }
+    },
+    larryRetainer: {
+      name: 'Larry Larsen Monthly Retainer',
+      description: 'Monthly retainer with Larry Larsen. Priority access, unlimited email support, monthly strategy call.',
+      metadata: { tier: 'retainer', product_line: 'consulting', consultant: 'larry_larsen' },
+      prices: {
+        monthly: { amount: 49900, interval: 'month' as const, envKey: 'STRIPE_CONSULTING_LARRY_RETAINER_PRICE_ID' },
+      }
+    },
+  },
+
+  // ================================================
+  // STORAGE ADD-ON
+  // Extra storage for Pro members
+  // ================================================
+  storage: {
+    extra5gb: {
+      name: 'Extra Storage Add-on (5GB)',
+      description: 'Add 5GB of storage to your account for saved calculators, analyses, and documents.',
+      metadata: { tier: 'addon', product_line: 'storage', storage_gb: '5' },
+      prices: {
+        monthly: { amount: 900, interval: 'month' as const, envKey: 'STRIPE_STORAGE_5GB_MONTHLY_PRICE_ID' },
+      }
+    },
+  },
 };
 
 interface SyncResult {
