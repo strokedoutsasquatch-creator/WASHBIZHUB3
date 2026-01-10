@@ -2435,15 +2435,27 @@ Return ONLY valid JSON (no markdown):
       // All attempts failed
       throw lastError || new Error("Failed after 2 attempts");
     } catch (error: any) {
-      console.error("Error perfecting blog:", error);
+      console.error("Error perfecting blog:", error?.message || error);
       const errorMessage = error?.message || "Failed to perfect blog";
+      
+      // Provide more specific error messages based on the actual error
+      let userMessage = "Failed to generate optimized content. Please try again.";
+      if (errorMessage.includes("SAFETY") || errorMessage.includes("blocked")) {
+        userMessage = "Content flagged by AI safety filters. Please review content and try again.";
+      } else if (errorMessage.includes("quota") || errorMessage.includes("RATE_LIMIT") || errorMessage.includes("429")) {
+        userMessage = "AI quota exceeded. Please try again in a few minutes.";
+      } else if (errorMessage.includes("API_KEY") || errorMessage.includes("PERMISSION_DENIED")) {
+        userMessage = "Gemini AI configuration error. Please check API key.";
+      } else if (errorMessage.includes("JSON") || errorMessage.includes("parse")) {
+        userMessage = "AI returned invalid format. Please try again.";
+      } else if (errorMessage.includes("timeout") || errorMessage.includes("TIMEOUT")) {
+        userMessage = "AI request timed out. Please try again.";
+      }
+      
       res.status(500).json({ 
         success: false,
-        error: errorMessage.includes("SAFETY") 
-          ? "Content flagged by AI safety filters. Please review content and try again."
-          : errorMessage.includes("quota")
-          ? "AI quota exceeded. Please try again later."
-          : "Failed to generate optimized content. Please try again."
+        error: userMessage,
+        debug: process.env.NODE_ENV === 'development' ? errorMessage : undefined
       });
     }
   });
@@ -2476,8 +2488,12 @@ Return ONLY the meta title text, nothing else.`);
 
       const metaTitle = result.response.text().trim().replace(/^["']|["']$/g, '');
       res.json({ metaTitle, length: metaTitle.length });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to generate meta title" });
+    } catch (error: any) {
+      console.error("Error generating meta title:", error?.message || error);
+      res.status(500).json({ 
+        error: "Failed to generate meta title",
+        debug: process.env.NODE_ENV === 'development' ? error?.message : undefined
+      });
     }
   });
 
@@ -2509,8 +2525,12 @@ Return ONLY the meta description text.`);
 
       const metaDescription = result.response.text().trim().replace(/^["']|["']$/g, '');
       res.json({ metaDescription, length: metaDescription.length });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to generate meta description" });
+    } catch (error: any) {
+      console.error("Error generating meta description:", error?.message || error);
+      res.status(500).json({ 
+        error: "Failed to generate meta description",
+        debug: process.env.NODE_ENV === 'development' ? error?.message : undefined
+      });
     }
   });
 
@@ -2560,8 +2580,12 @@ Return ONLY the alt text.`);
 
       const altText = result.response.text().trim().replace(/^["']|["']$/g, '');
       res.json({ altText });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to generate alt text" });
+    } catch (error: any) {
+      console.error("Error generating alt text:", error?.message || error);
+      res.status(500).json({ 
+        error: "Failed to generate alt text",
+        debug: process.env.NODE_ENV === 'development' ? error?.message : undefined
+      });
     }
   });
 
