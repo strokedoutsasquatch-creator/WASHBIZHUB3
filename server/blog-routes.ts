@@ -6,6 +6,51 @@ import { isAdmin } from "./replitAuth";
 import multer from "multer";
 import { objectStorageClient } from "./objectStorage";
 
+// IndexNow key for instant indexing
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || "washbizhub-indexnow-key";
+
+// Submit URLs to IndexNow (Bing, Yandex, Seznam, Naver)
+async function submitToIndexNow(urls: string[]): Promise<{ success: boolean; submitted: number }> {
+  if (!urls.length) return { success: false, submitted: 0 };
+  
+  const host = "washbizhub.com";
+  const keyLocation = `https://${host}/${INDEXNOW_KEY}.txt`;
+  
+  // IndexNow endpoints
+  const endpoints = [
+    "https://api.indexnow.org/indexnow",
+    "https://www.bing.com/indexnow",
+    "https://search.seznam.cz/indexnow",
+    "https://searchadvisor.naver.com/indexnow"
+  ];
+  
+  const payload = {
+    host,
+    key: INDEXNOW_KEY,
+    keyLocation,
+    urlList: urls.slice(0, 10000)
+  };
+  
+  let successCount = 0;
+  
+  await Promise.allSettled(
+    endpoints.map(async (endpoint) => {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (response.ok || response.status === 202) successCount++;
+      } catch (e) {
+        // Silently continue
+      }
+    })
+  );
+  
+  return { success: successCount > 0, submitted: urls.length };
+}
+
 const BLOG_CATEGORIES = [
   "Industry News",
   "Guides", 
@@ -788,6 +833,18 @@ export function adminBlogRoutes(app: Express) {
       
       if (!updatedPost) {
         return res.status(404).json({ error: "Blog post not found" });
+      }
+      
+      // Auto-submit to IndexNow when post is published
+      if (updates.published && updatedPost.slug) {
+        try {
+          const blogUrl = `https://washbizhub.com/blog/${updatedPost.slug}`;
+          await submitToIndexNow([blogUrl]);
+          console.log(`📢 IndexNow: Auto-submitted new blog post: ${updatedPost.slug}`);
+        } catch (indexError) {
+          console.error("IndexNow auto-submit failed:", indexError);
+          // Don't fail the request if indexing fails
+        }
       }
       
       res.json(updatedPost);
