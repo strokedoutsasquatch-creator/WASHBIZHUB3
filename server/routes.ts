@@ -102,7 +102,7 @@ import {
 import Stripe from "stripe";
 import { z } from "zod";
 import { db } from "./db";
-import { listings, listingFinancials, diagnosticCodes, courses, lessons, users, emailSubscribers, promoCodes, cleanbiUsage, adminActivityLog, vendors, visibilityAddOns, visibilityOrders, visibilityJobs, blogPosts, serviceGuyUsage, diagnosticIssueReports, insertDiagnosticIssueReportSchema, fixOutcomeFeedback, insertFixOutcomeFeedbackSchema, conversations, conversationParticipants, directMessages, memberProfiles, userConnections, activityEvents, insertMemberProfileSchema, websiteAssets, savedSearches, repairTickets, insertRepairTicketSchema, maintenancePlans, insertMaintenancePlanSchema, machineAssets, insertMachineAssetSchema, laundromats, partsCatalog, inventoryItems, inventoryUsage, purchaseOrders, insertPartsCatalogSchema, insertInventoryItemSchema, insertInventoryUsageSchema, insertPurchaseOrderSchema, enterpriseDistributors, distributorBranding, distributorSettings, distributorUsers, distributorCustomers, enterpriseFleetAssets, enterpriseServiceTickets, distributorParts, partsOrders, enterpriseServiceManuals, enterprisePricingPlans, professionalDirectory, serviceListings } from "@shared/schema";
+import { listings, listingFinancials, diagnosticCodes, courses, lessons, users, emailSubscribers, promoCodes, cleanbiUsage, adminActivityLog, vendors, visibilityAddOns, visibilityOrders, visibilityJobs, blogPosts, serviceGuyUsage, diagnosticIssueReports, insertDiagnosticIssueReportSchema, fixOutcomeFeedback, insertFixOutcomeFeedbackSchema, conversations, conversationParticipants, directMessages, memberProfiles, userConnections, activityEvents, insertMemberProfileSchema, websiteAssets, savedSearches, repairTickets, insertRepairTicketSchema, maintenancePlans, insertMaintenancePlanSchema, machineAssets, insertMachineAssetSchema, laundromats, partsCatalog, inventoryItems, inventoryUsage, purchaseOrders, insertPartsCatalogSchema, insertInventoryItemSchema, insertInventoryUsageSchema, insertPurchaseOrderSchema, enterpriseDistributors, distributorBranding, distributorSettings, distributorUsers, distributorCustomers, enterpriseFleetAssets, enterpriseServiceTickets, distributorParts, partsOrders, enterpriseServiceManuals, enterprisePricingPlans, professionalDirectory, serviceListings, feedbackSubmissions, insertFeedbackSubmissionSchema } from "@shared/schema";
 import { eq, or, isNull, sql, desc, and, asc, inArray, ilike, gte } from "drizzle-orm";
 
 // Type definition for AI providers
@@ -23977,6 +23977,170 @@ ${pdfData.text.substring(0, 15000)}`;
     ];
     
     res.json(presets);
+  });
+
+  // ==================== FEEDBACK & FEATURE REQUESTS ====================
+  // Community-driven platform improvement system
+
+  // POST /api/feedback - Submit feedback or feature request
+  app.post("/api/feedback", async (req: any, res) => {
+    try {
+      const currentUser = await getCurrentUser(req);
+      
+      const { category, subject, message, page, name, email } = req.body;
+      
+      if (!category || !subject || !message) {
+        return res.status(400).json({ 
+          error: "Category, subject, and message are required" 
+        });
+      }
+      
+      // Validate category
+      const validCategories = ["feature-request", "improvement", "bug-report", "general-feedback", "other"];
+      if (!validCategories.includes(category)) {
+        return res.status(400).json({ 
+          error: `Invalid category. Must be one of: ${validCategories.join(", ")}` 
+        });
+      }
+      
+      // Use user info if logged in, otherwise require name/email
+      const submitterName = currentUser?.firstName && currentUser?.lastName 
+        ? `${currentUser.firstName} ${currentUser.lastName}` 
+        : currentUser?.username || name;
+      const submitterEmail = currentUser?.email || email;
+      
+      if (!submitterName || !submitterEmail) {
+        return res.status(400).json({ 
+          error: "Name and email are required for anonymous submissions" 
+        });
+      }
+      
+      const [feedback] = await db.insert(feedbackSubmissions).values({
+        userId: currentUser?.id || null,
+        name: submitterName,
+        email: submitterEmail,
+        category,
+        subject,
+        message,
+        page: page || null,
+        status: "new",
+      }).returning();
+      
+      console.log(`📝 New feedback received: [${category}] ${subject} from ${submitterEmail}`);
+      
+      res.json({ 
+        success: true, 
+        id: feedback.id,
+        message: "Thank you for your feedback! Your input helps us build a better platform for the community." 
+      });
+    } catch (error: any) {
+      console.error("Feedback submission error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // GET /api/feedback - Admin view all feedback (requires admin)
+  app.get("/api/feedback", requireAdmin, async (req, res) => {
+    try {
+      const { status, category, limit = 50, offset = 0 } = req.query;
+      
+      let query = db.select().from(feedbackSubmissions);
+      
+      const conditions = [];
+      if (status && typeof status === 'string') {
+        conditions.push(eq(feedbackSubmissions.status, status));
+      }
+      if (category && typeof category === 'string') {
+        conditions.push(eq(feedbackSubmissions.category, category));
+      }
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions)) as any;
+      }
+      
+      const feedback = await query
+        .orderBy(desc(feedbackSubmissions.createdAt))
+        .limit(Number(limit))
+        .offset(Number(offset));
+      
+      res.json(feedback);
+    } catch (error: any) {
+      console.error("Feedback fetch error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // PATCH /api/feedback/:id - Update feedback status (admin only)
+  app.patch("/api/feedback/:id", requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { status, adminNotes } = req.body;
+      
+      const validStatuses = ["new", "reviewed", "in_progress", "resolved", "closed"];
+      if (status && !validStatuses.includes(status)) {
+        return res.status(400).json({ 
+          error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` 
+        });
+      }
+      
+      const updates: any = {
+        updatedAt: new Date(),
+      };
+      if (status) updates.status = status;
+      if (adminNotes !== undefined) updates.adminNotes = adminNotes;
+      if (status === "reviewed" || adminNotes) {
+        updates.respondedAt = new Date();
+      }
+      
+      const [updated] = await db.update(feedbackSubmissions)
+        .set(updates)
+        .where(eq(feedbackSubmissions.id, id))
+        .returning();
+      
+      if (!updated) {
+        return res.status(404).json({ error: "Feedback not found" });
+      }
+      
+      res.json(updated);
+    } catch (error: any) {
+      console.error("Feedback update error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // GET /api/feedback/stats - Get feedback statistics (admin only)
+  app.get("/api/feedback/stats", requireAdmin, async (_req, res) => {
+    try {
+      const allFeedback = await db.select().from(feedbackSubmissions);
+      
+      const stats = {
+        total: allFeedback.length,
+        byStatus: {
+          new: allFeedback.filter(f => f.status === "new").length,
+          reviewed: allFeedback.filter(f => f.status === "reviewed").length,
+          in_progress: allFeedback.filter(f => f.status === "in_progress").length,
+          resolved: allFeedback.filter(f => f.status === "resolved").length,
+          closed: allFeedback.filter(f => f.status === "closed").length,
+        },
+        byCategory: {
+          "feature-request": allFeedback.filter(f => f.category === "feature-request").length,
+          "improvement": allFeedback.filter(f => f.category === "improvement").length,
+          "bug-report": allFeedback.filter(f => f.category === "bug-report").length,
+          "general-feedback": allFeedback.filter(f => f.category === "general-feedback").length,
+          "other": allFeedback.filter(f => f.category === "other").length,
+        },
+        thisWeek: allFeedback.filter(f => {
+          const weekAgo = new Date();
+          weekAgo.setDate(weekAgo.getDate() - 7);
+          return new Date(f.createdAt) > weekAgo;
+        }).length,
+      };
+      
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Feedback stats error:", error);
+      res.status(500).json({ error: error.message });
+    }
   });
 
   const httpServer = createServer(app);

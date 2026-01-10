@@ -9,7 +9,7 @@ import {
   Sparkles, MapPin, Palette, Wrench, ArrowRight, ArrowLeft, X,
   Calculator, ShoppingBag, CreditCard, ChevronRight, Store,
   TrendingUp, DollarSign, Users, Briefcase, Building2, MessageSquare,
-  User, Check, AlertCircle, Loader2
+  User, Check, AlertCircle, Loader2, Lightbulb, Heart, Rocket
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -168,7 +168,7 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const totalSteps = 5;
+  const totalSteps = 6;
 
   useEffect(() => {
     if (forceOpen) {
@@ -582,6 +582,83 @@ export function OnboardingFlow({ forceOpen = false, onComplete }: OnboardingFlow
               )}
 
               {currentStep === 4 && (
+                <div className="space-y-5" data-testid="step-community">
+                  <div className="text-center">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#C8A661] to-[#B89451] mx-auto mb-4 flex items-center justify-center">
+                      <Heart className="w-8 h-8 text-white" />
+                    </div>
+                    <h2 
+                      className="text-2xl font-bold text-[#1e3a5f] dark:text-white"
+                      data-testid="text-community-title"
+                    >
+                      Built With You
+                    </h2>
+                    <p className="text-muted-foreground mt-2 text-sm max-w-xs mx-auto">
+                      WashBizHub is a brand new platform, built for the 74K-member Facebook community. We're adding new features every week based on your requests.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 }}
+                      className="flex items-start gap-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800"
+                    >
+                      <Lightbulb className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Feature Requests Welcome</p>
+                        <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
+                          Have an idea that would help your business? We want to hear it.
+                        </p>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="flex items-start gap-3 p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800"
+                    >
+                      <Rocket className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm text-green-900 dark:text-green-100">Evolving Platform</p>
+                        <p className="text-xs text-green-700 dark:text-green-300 mt-0.5">
+                          New tools and improvements ship regularly. Your input shapes what's next.
+                        </p>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.3 }}
+                      className="flex items-start gap-3 p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800"
+                    >
+                      <MessageSquare className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm text-purple-900 dark:text-purple-100">Community First</p>
+                        <p className="text-xs text-purple-700 dark:text-purple-300 mt-0.5">
+                          Use the feedback button anytime to share ideas, report issues, or suggest improvements.
+                        </p>
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="text-center pt-2"
+                  >
+                    <p className="text-xs text-muted-foreground">
+                      Look for the <span className="text-[#C8A661] font-medium">Feedback</span> button throughout the app
+                    </p>
+                  </motion.div>
+                </div>
+              )}
+
+              {currentStep === 5 && (
                 <div className="space-y-5" data-testid="step-get-started">
                   <div className="text-center">
                     <h2 

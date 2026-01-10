@@ -33,7 +33,7 @@ export function FloatingFeedbackButton() {
 
   const mutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      return apiRequest('POST', '/api/feedback/submit', data);
+      return apiRequest('POST', '/api/feedback', data);
     },
     onSuccess: () => {
       setSubmitted(true);
