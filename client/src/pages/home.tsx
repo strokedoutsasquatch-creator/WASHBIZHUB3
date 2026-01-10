@@ -127,13 +127,15 @@ export default function Home() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "WashBizHub",
+      "alternateName": ["Laundromat Marketplace", "Coin Laundry Business Platform"],
       "url": baseUrl,
-      "description": "The laundromat industry's complete platform. Find laundromats for sale, analyze locations, access funding, and grow your business.",
+      "description": "The #1 platform for buying, selling, and operating laundromats. Find laundromats for sale, analyze locations with AI-powered CLEANBI scoring, calculate ROI, and access SBA financing. Built for 74K+ industry professionals.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": `${baseUrl}/cleanbi-explorer?address={search_term_string}`,
         "query-input": "required name=search_term_string"
-      }
+      },
+      "keywords": "laundromats for sale, buy a laundromat, coin laundry business, laundromat valuation, laundromat ROI, SBA loan laundromat"
     },
     {
       "@context": "https://schema.org",
@@ -141,26 +143,57 @@ export default function Home() {
       "name": "WashBizHub",
       "url": baseUrl,
       "logo": `${baseUrl}/washbizhub-logo.png`,
+      "description": "The laundromat industry's leading platform connecting buyers, sellers, operators, and service providers. Access professional tools, marketplace listings, and expert consulting.",
       "sameAs": [
         "https://www.facebook.com/groups/thelaundromat"
-      ]
+      ],
+      "knowsAbout": ["Laundromat Business", "Coin Laundry Operations", "Laundromat Valuation", "Commercial Laundry Equipment", "SBA Financing"]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "CLEANBI Location Analyzer",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "description": "AI-powered laundromat location analysis tool. Get instant scores for any address with demographics, competition mapping, and investment insights.",
+      "url": `${baseUrl}/cleanbi-explorer`,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "Free location analysis included"
+      }
     }
   ];
 
   return (
     <>
       <SEO
-        title="Laundromats for Sale | Buy, Sell & Analyze | WashBizHub"
-        description="Browse laundromats for sale nationwide. Use CLEANBI location scoring, access SBA funding, calculate ROI. Built for the laundry industry's 74K Facebook community."
+        title="Laundromats for Sale Near Me | Buy a Laundromat | Coin Laundry Business | WashBizHub"
+        description="Find laundromats for sale nationwide. Calculate laundromat ROI, get SBA loan funding, analyze locations with CLEANBI scoring. The #1 platform for buying, selling & operating coin laundry businesses. Built for 74K+ industry professionals."
         canonicalUrl="/"
         ogType="website"
         keywords={[
           "laundromats for sale",
-          "buy laundromat",
+          "laundromats for sale near me",
+          "buy a laundromat",
           "coin laundry for sale",
+          "laundromat business for sale",
           "laundromat valuation",
+          "how much is a laundromat worth",
+          "laundromat ROI calculator",
+          "laundromat profit margin",
+          "SBA loan laundromat",
+          "laundromat financing",
           "laundromat location analysis",
-          "laundromat business for sale"
+          "coin laundry business",
+          "self service laundry for sale",
+          "washateria for sale",
+          "laundromat investment",
+          "passive income laundromat",
+          "laundromat due diligence",
+          "buy coin laundry",
+          "laundromat marketplace"
         ]}
         structuredData={structuredData}
       />
