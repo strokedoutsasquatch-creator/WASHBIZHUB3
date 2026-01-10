@@ -57,6 +57,7 @@ const DEFAULT_LINKS = [
   { href: "/cleanbi-explorer", label: "CLEANBI Explorer", icon: MapPin },
   { href: "/marketplace", label: "Marketplace", icon: Target },
   { href: "/calculators", label: "Calculators", icon: Calculator },
+  { href: "/events", label: "Events", icon: GraduationCap },
   { href: "/consultation", label: "Consultation", icon: Phone },
 ];
 
