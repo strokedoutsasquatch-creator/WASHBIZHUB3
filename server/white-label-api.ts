@@ -18,12 +18,40 @@ import {
 import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
 import crypto from "crypto";
 import Stripe from "stripe";
+import { z } from "zod";
+
+const createTenantSchema = z.object({
+  businessName: z.string().min(1, "Business name is required").max(200),
+  businessEmail: z.string().email("Valid email is required"),
+  businessPhone: z.string().optional(),
+  businessWebsite: z.string().url().optional().or(z.literal("")),
+  tier: z.enum(["starter", "professional", "enterprise"]).default("starter"),
+});
+
+const updateBrandingSchema = z.object({
+  logoUrl: z.string().url().optional().nullable(),
+  faviconUrl: z.string().url().optional().nullable(),
+  primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Invalid hex color").optional(),
+  secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Invalid hex color").optional(),
+  companyName: z.string().max(200).optional(),
+  tagline: z.string().max(500).optional(),
+  supportEmail: z.string().email().optional(),
+  showPoweredBy: z.boolean().optional(),
+  customCss: z.string().max(50000).optional(),
+});
+
+const createApiKeySchema = z.object({
+  name: z.string().min(1, "Key name is required").max(100),
+  clientName: z.string().max(200).optional(),
+  clientEmail: z.string().email().optional().or(z.literal("")),
+  clientWebsite: z.string().url().optional().or(z.literal("")),
+});
 
 const router = Router();
 
-// Initialize Stripe
+// Initialize Stripe with valid API version
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
-  apiVersion: "2025-10-29.clover",
+  apiVersion: "2024-06-20" as Stripe.LatestApiVersion,
 });
 
 // ========================================
@@ -47,8 +75,20 @@ function generateVerificationToken(): string {
 }
 
 function verifyHmacSignature(secret: string, payload: string, signature: string): boolean {
+  if (!signature || typeof signature !== 'string') {
+    return false;
+  }
   const expectedSignature = crypto.createHmac("sha256", secret).update(payload).digest("hex");
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
+  const signatureBuffer = Buffer.from(signature, 'utf8');
+  const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+  if (signatureBuffer.length !== expectedBuffer.length) {
+    return false;
+  }
+  try {
+    return crypto.timingSafeEqual(signatureBuffer, expectedBuffer);
+  } catch {
+    return false;
+  }
 }
 
 // ========================================
@@ -124,11 +164,16 @@ router.get("/my-tenant", requireAuth, async (req: Request, res: Response) => {
 // Create new tenant
 router.post("/tenants", requireAuth, async (req: Request, res: Response) => {
   const user = req.user as any;
-  const { businessName, businessEmail, businessPhone, businessWebsite, tier } = req.body;
-
-  if (!businessName || !businessEmail) {
-    return res.status(400).json({ error: "Business name and email are required" });
+  
+  const validation = createTenantSchema.safeParse(req.body);
+  if (!validation.success) {
+    return res.status(400).json({ 
+      error: "Validation failed", 
+      details: validation.error.errors.map(e => e.message).join(", ")
+    });
   }
+  
+  const { businessName, businessEmail, businessPhone, businessWebsite, tier } = validation.data;
 
   try {
     // Check if user already has a tenant
@@ -288,7 +333,16 @@ router.get("/branding/:tenantId", requireAuth, async (req: Request, res: Respons
 router.put("/branding/:tenantId", requireAuth, async (req: Request, res: Response) => {
   const user = req.user as any;
   const { tenantId } = req.params;
-  const brandingData = req.body;
+  
+  const validation = updateBrandingSchema.safeParse(req.body);
+  if (!validation.success) {
+    return res.status(400).json({ 
+      error: "Validation failed", 
+      details: validation.error.errors.map(e => e.message).join(", ")
+    });
+  }
+  
+  const brandingData = validation.data;
 
   try {
     // Verify access
@@ -521,11 +575,17 @@ router.get("/api-keys/:tenantId", requireAuth, async (req: Request, res: Respons
 router.post("/api-keys/:tenantId", requireAuth, async (req: Request, res: Response) => {
   const user = req.user as any;
   const { tenantId } = req.params;
-  const { name, clientName, clientEmail, permissions, rateLimit, dailyLimit, monthlyLimit } = req.body;
-
-  if (!name) {
-    return res.status(400).json({ error: "Key name is required" });
+  
+  const validation = createApiKeySchema.safeParse(req.body);
+  if (!validation.success) {
+    return res.status(400).json({ 
+      error: "Validation failed", 
+      details: validation.error.errors.map(e => e.message).join(", ")
+    });
   }
+  
+  const { name, clientName, clientEmail } = validation.data;
+  const { permissions, rateLimit, dailyLimit, monthlyLimit } = req.body;
 
   try {
     // Verify access
