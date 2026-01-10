@@ -1,26 +1,21 @@
-// Replit Auth integration for WashBizHub
-// Reference: javascript_log_in_with_replit blueprint
+// Session and Auth configuration for WashBizHub
+// Consolidated on Google OAuth - single source of truth
 
-import * as client from "openid-client";
-import { Strategy, type VerifyFunction } from "openid-client/passport";
 import passport from "passport";
 import session from "express-session";
-import type { Express, RequestHandler } from "express";
-import memoize from "memoizee";
+import type { Express, RequestHandler, Request, Response, NextFunction } from "express";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 import { db } from "./db";
-import { adminActivityLog } from "@shared/schema";
+import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
-const getOidcConfig = memoize(
-  async () => {
-    return await client.discovery(
-      new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
-      process.env.REPL_ID!
-    );
-  },
-  { maxAge: 3600 * 1000 }
-);
+// Platform owner emails with full admin access
+const ADMIN_EMAILS = [
+  "nick@washbizhub.com",
+  "rzrbackreb444@gmail.com", 
+  "thelaundromatfb@gmail.com"
+];
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
@@ -31,276 +26,100 @@ export function getSession() {
     ttl: sessionTtl,
     tableName: "sessions",
   });
-  // Determine if we should set cross-subdomain cookies for washbizhub.com
-  // Only enable domain cookies in actual Replit deployments where REPLIT_DEPLOYMENT is explicitly set
+  
   const isProductionDeployment = process.env.REPLIT_DEPLOYMENT === '1';
-  // Use different session names to prevent dev/prod cookie conflicts
-  const sessionName = isProductionDeployment ? 'washbizhub.sid' : 'washbizhub.dev.sid';
+  // CRITICAL: Different cookie names for dev vs prod to prevent session conflicts
+  const sessionName = isProductionDeployment ? 'wbh.prod.sid' : 'wbh.dev.sid';
+  console.log(`🔐 Session config: ${sessionName} (production: ${isProductionDeployment})`);
   
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
-    name: sessionName, // Different names for dev vs prod to avoid conflicts
+    name: sessionName,
     cookie: {
       httpOnly: true,
-      secure: !process.env.REPLIT_DEV_DOMAIN, // Allow insecure in dev
-      sameSite: 'lax', // Required for OAuth redirects
+      secure: isProductionDeployment,
+      sameSite: 'lax',
       maxAge: sessionTtl,
-      // Set domain for production deployments to share cookies across subdomains
       ...(isProductionDeployment && { domain: '.washbizhub.com' }),
     },
   });
 }
 
-function updateUserSession(
-  user: any,
-  tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers
-) {
-  user.claims = tokens.claims();
-  user.access_token = tokens.access_token;
-  user.refresh_token = tokens.refresh_token;
-  user.expires_at = user.claims?.exp;
-}
-
-async function upsertUser(claims: any) {
-  // Check if user already exists (to log new signups)
-  const existingUser = await storage.getUser(claims["sub"]);
-  const isNewUser = !existingUser;
-  
-  await storage.upsertUser({
-    id: claims["sub"],
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-  });
-  
-  // Log new user signups
-  if (isNewUser) {
-    try {
-      await db.insert(adminActivityLog).values({
-        type: 'user_signup',
-        description: `New user registered: ${claims["email"]}`,
-        email: claims["email"] || null,
-        metadata: {
-          userId: claims["sub"],
-          firstName: claims["first_name"],
-          lastName: claims["last_name"],
-        },
-        tenant: 'washbizhub.com',
-      });
-    } catch (e) {
-      console.error('Failed to log user signup:', e);
-    }
-  }
-}
-
+// Initialize session and passport (Google OAuth is set up separately in googleAuth.ts)
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
-
-  const config = await getOidcConfig();
-
-  const verify: VerifyFunction = async (
-    tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
-    verified: passport.AuthenticateCallback
-  ) => {
-    const user = {};
-    updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
-    verified(null, user);
-  };
-
-  // Keep track of registered strategies
-  const registeredStrategies = new Set<string>();
-
-  // Helper function to ensure strategy exists for a domain
-  const ensureStrategy = (domain: string) => {
-    const strategyName = `replitauth:${domain}`;
-    if (!registeredStrategies.has(strategyName)) {
-      const strategy = new Strategy(
-        {
-          name: strategyName,
-          config,
-          scope: "openid email profile offline_access",
-          callbackURL: `https://${domain}/api/callback`,
-        },
-        verify,
-      );
-      passport.use(strategy);
-      registeredStrategies.add(strategyName);
-    }
-  };
-
+  
+  // Passport serialization for Google OAuth
   passport.serializeUser((user: Express.User, cb) => cb(null, user));
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
-
-  app.get("/api/login", (req, res, next) => {
-    ensureStrategy(req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`, {
-      prompt: "login consent",
-      scope: ["openid", "email", "profile", "offline_access"],
-    })(req, res, next);
-  });
-
-  app.get("/api/callback", (req, res, next) => {
-    ensureStrategy(req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`, {
-      successReturnToOrRedirect: "/auth/callback",
-      failureRedirect: "/api/login",
-    })(req, res, next);
-  });
-
-  app.get("/api/logout", (req, res) => {
-    req.logout(() => {
-      res.redirect(
-        client.buildEndSessionUrl(config, {
-          client_id: process.env.REPL_ID!,
-          post_logout_redirect_uri: `${req.protocol}://${req.hostname}/signed-out`,
-        }).href
-      );
-    });
-  });
 }
 
-export const isAuthenticated: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
-
-  // Check if passport is initialized and user is authenticated
-  if (typeof req.isAuthenticated !== 'function' || !req.isAuthenticated() || !user?.expires_at) {
-    return res.status(401).json({ message: "Unauthorized" });
+// Get current user from session - unified helper for all features
+export async function getCurrentUser(req: Request): Promise<any | null> {
+  const passportUser = (req as any).user;
+  let userId = (req as any).session?.userId;
+  
+  // Try passport auth (Google OAuth)
+  if (!userId && passportUser?.claims?.sub) {
+    userId = passportUser.claims.sub;
   }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (now <= user.expires_at) {
-    return next();
+  
+  if (!userId && passportUser?.id) {
+    userId = passportUser.id;
   }
+  
+  if (!userId) return null;
+  
+  const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return user || null;
+}
 
-  const refreshToken = user.refresh_token;
-  if (!refreshToken) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
+// Check if email is admin
+export function isAdminEmail(email: string): boolean {
+  return ADMIN_EMAILS.includes(email?.toLowerCase());
+}
 
-  try {
-    const config = await getOidcConfig();
-    const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
-    updateUserSession(user, tokenResponse);
-    return next();
-  } catch (error) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
+// Middleware: Require authentication (Google OAuth)
+export const requireAuth: RequestHandler = async (req, res, next) => {
+  const user = await getCurrentUser(req);
+  if (!user) {
+    return res.status(401).json({ message: "Unauthorized - Please sign in with Google" });
   }
+  (req as any).currentUser = user;
+  next();
 };
 
-// Platform owner emails with full admin access
-const ADMIN_EMAILS = [
-  "nick@washbizhub.com",
-  "rzrbackreb444@gmail.com", 
-  "thelaundromatfb@gmail.com"
-];
-
-/**
- * Optional authentication middleware - populates req.user if logged in
- * but doesn't reject anonymous requests. Use for routes that work for
- * both authenticated and anonymous users with different limits.
- */
-export const optionalAuth: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
-
-  // If not authenticated, continue without user
-  if (typeof req.isAuthenticated !== 'function' || !req.isAuthenticated() || !user?.expires_at) {
-    return next();
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (now <= user.expires_at) {
-    return next();
-  }
-
-  // Try to refresh token if expired
-  const refreshToken = user.refresh_token;
-  if (!refreshToken) {
-    // Token expired and can't refresh, continue as anonymous
-    return next();
-  }
-
-  try {
-    const config = await getOidcConfig();
-    const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
-    updateUserSession(user, tokenResponse);
-    return next();
-  } catch (error) {
-    // Token refresh failed, continue as anonymous
-    return next();
-  }
-};
-
+// Middleware: Require admin access
 export const isAdmin: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
-
-  // Check if passport is initialized and user is authenticated
-  if (typeof req.isAuthenticated !== 'function' || !req.isAuthenticated() || !user?.expires_at) {
+  const user = await getCurrentUser(req);
+  
+  if (!user) {
     return res.status(401).json({ message: "Unauthorized" });
   }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (now <= user.expires_at) {
-    // Check if user is admin
-    const userId = user.claims?.sub;
-    const userEmail = user.claims?.email?.toLowerCase();
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    // Platform owner emails always have admin access
-    if (userEmail && ADMIN_EMAILS.includes(userEmail)) {
-      return next();
-    }
-
-    const dbUser = await storage.getUser(userId);
-    if (!dbUser || !dbUser.isAdmin) {
-      return res.status(403).json({ message: "Forbidden: Admin access required" });
-    }
-
+  
+  // Check if user is admin by email or database flag
+  if (isAdminEmail(user.email) || user.isAdmin) {
+    (req as any).currentUser = user;
     return next();
   }
-
-  const refreshToken = user.refresh_token;
-  if (!refreshToken) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
-
-  try {
-    const config = await getOidcConfig();
-    const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
-    updateUserSession(user, tokenResponse);
-
-    // Check if user is admin after token refresh
-    const userId = user.claims?.sub;
-    const userEmail = user.claims?.email?.toLowerCase();
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    // Platform owner emails always have admin access
-    if (userEmail && ADMIN_EMAILS.includes(userEmail)) {
-      return next();
-    }
-
-    const dbUser = await storage.getUser(userId);
-    if (!dbUser || !dbUser.isAdmin) {
-      return res.status(403).json({ message: "Forbidden: Admin access required" });
-    }
-
-    return next();
-  } catch (error) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
+  
+  return res.status(403).json({ message: "Forbidden: Admin access required" });
 };
+
+// Middleware: Optional auth - populates user if logged in but doesn't require it
+export const optionalAuth: RequestHandler = async (req, res, next) => {
+  const user = await getCurrentUser(req);
+  if (user) {
+    (req as any).currentUser = user;
+  }
+  next();
+};
+
+// Alias for backward compatibility
+export const isAuthenticated = requireAuth;
