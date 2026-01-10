@@ -8,6 +8,8 @@ import {
   CheckCircle, ArrowRight, Crown, Award, Shield
 } from "lucide-react";
 import { RoadshowPromo } from "@/components/RoadshowPromo";
+import aadvantageLogo from "@assets/als_logo_1768011670089.png";
+import dexterLogo from "@assets/dexter_logo_transparent_1768011670098.png";
 
 const EVENTS = [
   {
@@ -285,6 +287,47 @@ export default function Events() {
               <h2 className="text-2xl font-bold text-foreground">Industry Roadshow</h2>
             </div>
             <RoadshowPromo variant="card" />
+          </div>
+        </section>
+
+        {/* Industry Partners / Sponsors */}
+        <section className="py-10 border-y border-border/50 bg-card/30">
+          <div className="max-w-4xl mx-auto px-6">
+            <div className="text-center mb-6">
+              <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Proud Partners</p>
+              <h3 className="text-lg font-semibold text-foreground">Trusted by Industry Leaders</h3>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16">
+              <a 
+                href="https://go.laundry.equipment/laundromat-fb-group-aadvantage-laundry"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                data-testid="link-sponsor-aadvantage"
+              >
+                <img 
+                  src={aadvantageLogo} 
+                  alt="AAdvantage Laundry Systems" 
+                  className="h-12 md:h-14 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity"
+                />
+              </a>
+              <a 
+                href="https://Dexter.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                data-testid="link-sponsor-dexter"
+              >
+                <img 
+                  src={dexterLogo} 
+                  alt="Dexter Laundry" 
+                  className="h-14 md:h-16 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity dark:invert dark:brightness-200"
+                />
+              </a>
+            </div>
+            <p className="text-center text-xs text-muted-foreground mt-6">
+              Interested in becoming a partner? <a href="/contact" className="text-[#C8A661] hover:underline">Contact us</a>
+            </p>
           </div>
         </section>
 
