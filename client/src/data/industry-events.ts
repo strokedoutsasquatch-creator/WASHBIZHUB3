@@ -245,33 +245,36 @@ Perfect for operators who can't attend multi-day conferences, the workshop provi
   },
 
   {
-    slug: "cla-excellence-workshop-dallas-2025",
-    name: "CLA Excellence Workshop Dallas",
-    tagline: "One-Day Intensive Training for Texas Laundromat Owners",
-    city: "Dallas",
+    slug: "aadvantage-dallas-workshop-2025",
+    name: "AAdvantage Laundry Workshop Dallas",
+    tagline: "Hands-On Training & Equipment Demos at AAdvantage HQ",
+    city: "Garland",
     state: "Texas",
-    venue: "Dallas/Fort Worth Marriott Hotel & Golf Club",
+    venue: "AAdvantage Laundry Systems - 2510 National Dr, Garland, TX 75041",
     startDate: "2025-05-15",
     endDate: "2025-05-15",
     year: 2025,
-    organizer: "Coin Laundry Association",
+    organizer: "AAdvantage Laundry Systems",
+    website: "https://www.eventbrite.com/o/aadvantage-laundry-systems-68472837013",
     featuredImage: dallasImg,
-    isHighlight: false,
-    description: `The CLA Excellence Workshop comes to Dallas for Texas and Southwest laundromat owners. This intensive one-day training covers the unique challenges and opportunities of operating laundromats in the rapidly growing Texas market.
+    isHighlight: true,
+    description: `Join AAdvantage Laundry Systems at their Dallas-area headquarters in Garland, TX for an exclusive hands-on workshop. As one of the largest commercial laundry equipment distributors in the South, AAdvantage offers unparalleled access to Dexter, Continental Girbau, and Speed Queen equipment.
 
-Topics include handling high-volume stores, managing utility costs in hot climates, and capitalizing on Texas's booming population growth.`,
+This intensive workshop covers equipment selection, service training, and business growth strategies for Texas and Southwest laundromat owners. Meet directly with funding partners, see equipment demos, and get exclusive show pricing available only to attendees.`,
     highlights: [
-      "Texas market-specific content",
-      "Utility cost management for hot climates",
-      "High-volume store operations",
-      "Networking with Texas operators",
-      "Local equipment dealer connections"
+      "Live equipment demonstrations at AAdvantage HQ",
+      "Meet pre-vetted funding partners face-to-face",
+      "Exclusive show pricing on Dexter and Continental equipment",
+      "Service and maintenance training sessions",
+      "Networking with Texas laundromat professionals",
+      "One-on-one consultations with industry experts"
     ],
-    audienceType: ["Laundromat Owners", "Store Managers", "Investors"],
-    expectedAttendance: "100-150",
-    focusKeyphrases: ["CLA workshop Dallas", "laundromat training Texas", "coin laundry workshop DFW", "laundromat owner education Dallas"],
-    metaTitle: "CLA Excellence Workshop Dallas 2025 | Texas Laundromat Training | WashBizHub",
-    metaDescription: "CLA Excellence Workshop in Dallas, TX. One-day intensive training for Texas laundromat owners on operations, utility management, and growth strategies."
+    audienceType: ["Laundromat Owners", "Store Managers", "Investors", "First-Time Buyers"],
+    expectedAttendance: "75-100",
+    focusKeyphrases: ["AAdvantage Laundry Dallas", "laundromat workshop Texas", "Dexter equipment training DFW", "laundromat owner education Dallas"],
+    metaTitle: "AAdvantage Laundry Workshop Dallas 2025 | Texas Equipment Training | WashBizHub",
+    metaDescription: "AAdvantage Laundry Systems workshop in Dallas/Garland, TX. Hands-on equipment demos, funding partners, and exclusive pricing for Texas laundromat owners.",
+    equipmentBrands: ["Dexter", "Continental Girbau", "Speed Queen"]
   },
 
   {
