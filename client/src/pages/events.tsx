@@ -7,6 +7,7 @@ import {
   Calendar, Video, Users, Clock, Star, 
   CheckCircle, ArrowRight, Crown, Award, Shield
 } from "lucide-react";
+import { RoadshowPromo } from "@/components/RoadshowPromo";
 
 const EVENTS = [
   {
@@ -273,6 +274,17 @@ export default function Events() {
                 <span>Money-Back Guarantee</span>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Featured Live Event - AAdvantage Houston Roadshow */}
+        <section className="py-12 bg-gradient-to-b from-muted/10 to-transparent">
+          <div className="max-w-4xl mx-auto px-6">
+            <div className="text-center mb-6">
+              <Badge className="bg-[#C8A661] text-[#0A1628] mb-3">Featured Live Event</Badge>
+              <h2 className="text-2xl font-bold text-foreground">Industry Roadshow</h2>
+            </div>
+            <RoadshowPromo variant="card" />
           </div>
         </section>
 
