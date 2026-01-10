@@ -2389,8 +2389,11 @@ Return ONLY valid JSON (no markdown):
       let lastError: Error | null = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
+          console.log(`[PERFECT-BLOG] Attempt ${attempt + 1}: Calling Gemini...`);
           const result = await model.generateContent(prompt);
+          console.log(`[PERFECT-BLOG] Attempt ${attempt + 1}: Got response, extracting text...`);
           const responseText = result.response.text();
+          console.log(`[PERFECT-BLOG] Attempt ${attempt + 1}: Response length: ${responseText.length} chars`);
 
           // Try to extract JSON from the response
           const jsonMatch = responseText.match(/\{[\s\S]*\}/);
@@ -2426,8 +2429,9 @@ Return ONLY valid JSON (no markdown):
             faqAdded: optimized.faqAdded || [],
             perfectedAt: new Date().toISOString()
           });
-        } catch (parseError) {
-          console.warn(`Attempt ${attempt + 1} failed:`, parseError);
+        } catch (parseError: any) {
+          console.error(`[PERFECT-BLOG] Attempt ${attempt + 1} FAILED:`, parseError?.message || parseError);
+          console.error(`[PERFECT-BLOG] Full error:`, JSON.stringify(parseError, Object.getOwnPropertyNames(parseError)));
           lastError = parseError as Error;
         }
       }
