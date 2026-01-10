@@ -651,7 +651,7 @@ export default function Home() {
                     <div className="w-12 h-12 mx-auto rounded-lg bg-[#0A1628] flex items-center justify-center mb-4">
                       <Play className="w-6 h-6 text-[#C8A661]" />
                     </div>
-                    <h3 className="font-bold text-foreground mb-2 group-hover:text-[#C8A661] transition-colors">Video Courses</h3>
+                    <h3 className="font-bold text-foreground mb-2 group-hover:text-[#C8A661] transition-colors">Courses</h3>
                     <p className="text-sm text-muted-foreground">Learn from experts</p>
                   </CardContent>
                 </Card>
