@@ -253,6 +253,13 @@ export default function AdminBar() {
   const [kdpMargins, setKdpMargins] = useState("standard");
   const [kdpBleed, setKdpBleed] = useState(true);
   
+  // Rank #1 Suite State
+  const [serpKeywords, setSerpKeywords] = useState<any>(null);
+  const [webVitals, setWebVitals] = useState<any>(null);
+  const [contentGaps, setContentGaps] = useState<any>(null);
+  const [schemaMarkup, setSchemaMarkup] = useState<any>(null);
+  const [competitorData, setCompetitorData] = useState<any>(null);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -813,6 +820,109 @@ export default function AdminBar() {
       });
     },
     onError: (error: Error) => toast({ title: "Perfection Failed", description: error.message || "AI could not optimize. Try again.", variant: "destructive" })
+  });
+
+  // ==================== RANK #1 SUITE MUTATIONS ====================
+  
+  // SERP Keyword Research (live from Google)
+  const serpKeywordMutation = useMutation({
+    mutationFn: async (query: string) => {
+      const response = await apiRequest("POST", "/api/admin/page-seo/keyword-research", { query });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setSerpKeywords(data.keywords);
+      toast({ title: "SERP Keywords Found!", description: data.message || "Live keyword data retrieved" });
+    },
+    onError: (error: Error) => toast({ title: "SERP Research Failed", description: error.message, variant: "destructive" })
+  });
+
+  // Core Web Vitals
+  const webVitalsMutation = useMutation({
+    mutationFn: async (url?: string) => {
+      const response = await apiRequest("GET", `/api/admin/seo/web-vitals?url=${encodeURIComponent(url || window.location.origin + location)}`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setWebVitals(data);
+      toast({ title: `Performance: ${data.scores?.performance || 0}/100`, description: `SEO: ${data.scores?.seo || 0}, Accessibility: ${data.scores?.accessibility || 0}` });
+    },
+    onError: (error: Error) => toast({ title: "Web Vitals Failed", description: error.message, variant: "destructive" })
+  });
+
+  // Content Gap Analysis
+  const contentGapMutation = useMutation({
+    mutationFn: async (topic: string) => {
+      const response = await apiRequest("POST", "/api/admin/seo/content-gaps", { topic });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setContentGaps(data);
+      toast({ title: "Content Gaps Found!", description: `${data.gaps?.length || 0} opportunities discovered` });
+    },
+    onError: (error: Error) => toast({ title: "Gap Analysis Failed", description: error.message, variant: "destructive" })
+  });
+
+  // Schema Markup Generator
+  const schemaMarkupMutation = useMutation({
+    mutationFn: async () => {
+      const pageContext = location.includes('blog') ? 'blog' : location.includes('calculator') ? 'calculator' : 'content';
+      const response = await apiRequest("POST", "/api/admin/seo/schema-markup", {
+        pagePath: location,
+        pageType: pageContext,
+        title: seoTitle || document.title,
+        description: seoDescription
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setSchemaMarkup(data);
+      toast({ title: "Schema Generated!", description: "JSON-LD ready for rich snippets" });
+    },
+    onError: (error: Error) => toast({ title: "Schema Failed", description: error.message, variant: "destructive" })
+  });
+
+  // Competitor Analysis
+  const competitorMutation = useMutation({
+    mutationFn: async (keyword: string) => {
+      const response = await apiRequest("POST", "/api/admin/seo/competitor-analysis", { keyword });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCompetitorData(data);
+      toast({ title: "Competitors Analyzed!", description: `Found ${data.competitors?.length || 0} top competitors` });
+    },
+    onError: (error: Error) => toast({ title: "Analysis Failed", description: error.message, variant: "destructive" })
+  });
+
+  // IndexNow Instant Indexing
+  const indexNowMutation = useMutation({
+    mutationFn: async (urls?: string[]) => {
+      const response = await apiRequest("POST", "/api/admin/seo/indexnow", { 
+        urls: urls || [location] 
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({ title: "Indexed!", description: data.message || `Submitted ${data.submitted} URLs to search engines` });
+    },
+    onError: (error: Error) => toast({ title: "Indexing Failed", description: error.message, variant: "destructive" })
+  });
+
+  // Internal Links Analysis (page-level)
+  const pageLinksMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/admin/seo/internal-links", { 
+        pagePath: location,
+        content: generatedContent || document.body.innerText.substring(0, 3000)
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setInternalLinkResults(data);
+      toast({ title: "Link Opportunities Found!", description: `${data.opportunities?.length || 0} internal linking suggestions` });
+    },
+    onError: (error: Error) => toast({ title: "Link Analysis Failed", description: error.message, variant: "destructive" })
   });
 
   // AI Image Generation
@@ -2019,7 +2129,7 @@ export default function AdminBar() {
 
               <ScrollArea className="max-h-[50vh]">
                 <Tabs value={seoTab} onValueChange={setSeoTab} className="w-full">
-                  <TabsList className="w-full grid grid-cols-4 bg-[#32373c]">
+                  <TabsList className="w-full grid grid-cols-5 bg-[#32373c]">
                     <TabsTrigger value="basic" className="text-xs data-[state=active]:bg-[#1d2327]" data-testid="tab-seo-basic">
                       <Target className="w-3 h-3 mr-1" />
                       Basic
@@ -2035,6 +2145,10 @@ export default function AdminBar() {
                     <TabsTrigger value="audit" className="text-xs data-[state=active]:bg-[#1d2327]" data-testid="tab-seo-audit">
                       <Eye className="w-3 h-3 mr-1" />
                       Audit
+                    </TabsTrigger>
+                    <TabsTrigger value="rank1" className="text-xs data-[state=active]:bg-amber-500 data-[state=active]:text-white" data-testid="tab-seo-rank1">
+                      <Award className="w-3 h-3 mr-1" />
+                      Rank #1
                     </TabsTrigger>
                   </TabsList>
 
@@ -2496,6 +2610,208 @@ export default function AdminBar() {
                       <div className="text-center py-8 text-[#8c8f91]">
                         <Eye className="w-12 h-12 mx-auto mb-3 opacity-50" />
                         <p>Run an audit to see detailed SEO analysis</p>
+                      </div>
+                    )}
+                  </TabsContent>
+
+                  {/* Rank #1 Suite Tab */}
+                  <TabsContent value="rank1" className="space-y-4 mt-4">
+                    <div className="p-3 bg-gradient-to-r from-amber-900/30 to-orange-900/30 border border-amber-600/40 rounded-lg">
+                      <h4 className="text-sm font-semibold text-amber-400 mb-1 flex items-center gap-2">
+                        <Award className="w-4 h-4" />
+                        Rank #1 Command Center
+                      </h4>
+                      <p className="text-xs text-[#8c8f91]">
+                        SERP research, Web Vitals, content gaps, schema markup, and instant indexing.
+                      </p>
+                    </div>
+
+                    {/* Action Buttons Grid */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-auto py-2 flex-col gap-1 border-blue-500/50 text-blue-400 hover:bg-blue-500/20"
+                        onClick={() => serpKeywordMutation.mutate(focusKeyphrase || "laundromat")}
+                        disabled={serpKeywordMutation.isPending}
+                        data-testid="button-serp-research"
+                      >
+                        {serpKeywordMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                        <span className="text-[10px]">SERP Keywords</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-auto py-2 flex-col gap-1 border-green-500/50 text-green-400 hover:bg-green-500/20"
+                        onClick={() => webVitalsMutation.mutate()}
+                        disabled={webVitalsMutation.isPending}
+                        data-testid="button-web-vitals"
+                      >
+                        {webVitalsMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+                        <span className="text-[10px]">Web Vitals</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-auto py-2 flex-col gap-1 border-purple-500/50 text-purple-400 hover:bg-purple-500/20"
+                        onClick={() => contentGapMutation.mutate(focusKeyphrase || "laundromat business")}
+                        disabled={contentGapMutation.isPending}
+                        data-testid="button-content-gaps"
+                      >
+                        {contentGapMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <TrendingUp className="w-4 h-4" />}
+                        <span className="text-[10px]">Content Gaps</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-auto py-2 flex-col gap-1 border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/20"
+                        onClick={() => schemaMarkupMutation.mutate()}
+                        disabled={schemaMarkupMutation.isPending}
+                        data-testid="button-schema-markup"
+                      >
+                        {schemaMarkupMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileCheck className="w-4 h-4" />}
+                        <span className="text-[10px]">Schema</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-auto py-2 flex-col gap-1 border-orange-500/50 text-orange-400 hover:bg-orange-500/20"
+                        onClick={() => competitorMutation.mutate(focusKeyphrase || "laundromat")}
+                        disabled={competitorMutation.isPending}
+                        data-testid="button-competitors"
+                      >
+                        {competitorMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                        <span className="text-[10px]">Competitors</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-auto py-2 flex-col gap-1 border-amber-500/50 text-amber-400 hover:bg-amber-500/20"
+                        onClick={() => pageLinksMutation.mutate()}
+                        disabled={pageLinksMutation.isPending}
+                        data-testid="button-internal-links"
+                      >
+                        {pageLinksMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
+                        <span className="text-[10px]">Internal Links</span>
+                      </Button>
+                    </div>
+
+                    {/* Index Now Button - Prominent */}
+                    <Button
+                      className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white gap-2"
+                      onClick={() => indexNowMutation.mutate()}
+                      disabled={indexNowMutation.isPending}
+                      data-testid="button-index-now-full"
+                    >
+                      {indexNowMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Globe className="w-4 h-4" />
+                      )}
+                      Index This Page Now (Bing, Yandex, Google)
+                    </Button>
+
+                    {/* Results Display */}
+                    {serpKeywords && (
+                      <div className="p-3 bg-[#0f1215] rounded-lg border border-blue-500/30">
+                        <h5 className="text-xs font-semibold text-blue-400 mb-2">Live SERP Keywords</h5>
+                        <div className="space-y-1 text-xs text-[#c3c4c7]">
+                          {serpKeywords.autocomplete?.slice(0, 5).map((kw: string, i: number) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <Search className="w-3 h-3 text-blue-400" />
+                              <span className="cursor-pointer hover:text-blue-400" onClick={() => setFocusKeyphrase(kw)}>{kw}</span>
+                            </div>
+                          ))}
+                          {serpKeywords.peopleAlsoAsk?.slice(0, 3).map((q: any, i: number) => (
+                            <div key={`paa-${i}`} className="flex items-center gap-2 text-amber-400">
+                              <Target className="w-3 h-3" />
+                              <span>{typeof q === 'string' ? q : q.question}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {webVitals && (
+                      <div className="p-3 bg-[#0f1215] rounded-lg border border-green-500/30">
+                        <h5 className="text-xs font-semibold text-green-400 mb-2">Core Web Vitals</h5>
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div>
+                            <div className={`text-lg font-bold ${(webVitals.scores?.performance || 0) >= 90 ? 'text-green-400' : (webVitals.scores?.performance || 0) >= 50 ? 'text-amber-400' : 'text-red-400'}`}>
+                              {webVitals.scores?.performance || 0}
+                            </div>
+                            <div className="text-[10px] text-[#8c8f91]">Performance</div>
+                          </div>
+                          <div>
+                            <div className={`text-lg font-bold ${(webVitals.scores?.seo || 0) >= 90 ? 'text-green-400' : 'text-amber-400'}`}>
+                              {webVitals.scores?.seo || 0}
+                            </div>
+                            <div className="text-[10px] text-[#8c8f91]">SEO</div>
+                          </div>
+                          <div>
+                            <div className={`text-lg font-bold ${(webVitals.scores?.accessibility || 0) >= 90 ? 'text-green-400' : 'text-amber-400'}`}>
+                              {webVitals.scores?.accessibility || 0}
+                            </div>
+                            <div className="text-[10px] text-[#8c8f91]">Access</div>
+                          </div>
+                        </div>
+                        <div className="mt-2 text-[10px] text-[#8c8f91]">
+                          LCP: {webVitals.coreWebVitals?.lcp || 'N/A'} | CLS: {webVitals.coreWebVitals?.cls || 'N/A'}
+                        </div>
+                      </div>
+                    )}
+
+                    {contentGaps && (
+                      <div className="p-3 bg-[#0f1215] rounded-lg border border-purple-500/30">
+                        <h5 className="text-xs font-semibold text-purple-400 mb-2">Content Gaps to Rank #1</h5>
+                        <div className="space-y-1 text-xs">
+                          {contentGaps.gaps?.slice(0, 5).map((gap: any, i: number) => (
+                            <div key={i} className="flex items-center justify-between">
+                              <span className="text-[#c3c4c7]">{gap.topic}</span>
+                              <Badge variant="outline" className={`text-[10px] ${gap.priority > 7 ? 'border-green-500 text-green-400' : 'border-amber-500 text-amber-400'}`}>
+                                P{gap.priority}
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {schemaMarkup && (
+                      <div className="p-3 bg-[#0f1215] rounded-lg border border-cyan-500/30">
+                        <h5 className="text-xs font-semibold text-cyan-400 mb-2 flex items-center justify-between">
+                          Schema Markup
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-5 px-2 text-[10px] text-cyan-400"
+                            onClick={() => {
+                              navigator.clipboard.writeText(schemaMarkup.htmlSnippet || '');
+                              toast({ title: "Copied!", description: "Schema copied to clipboard" });
+                            }}
+                          >
+                            <Copy className="w-3 h-3 mr-1" /> Copy
+                          </Button>
+                        </h5>
+                        <pre className="text-[10px] text-[#8c8f91] overflow-x-auto max-h-20">
+                          {JSON.stringify(schemaMarkup.schemas?.[0], null, 2)?.substring(0, 300)}...
+                        </pre>
+                      </div>
+                    )}
+
+                    {competitorData && (
+                      <div className="p-3 bg-[#0f1215] rounded-lg border border-orange-500/30">
+                        <h5 className="text-xs font-semibold text-orange-400 mb-2">Top Competitors</h5>
+                        <div className="space-y-1 text-xs">
+                          {competitorData.competitors?.slice(0, 5).map((comp: any, i: number) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-[10px] w-5 h-5 flex items-center justify-center border-orange-500">
+                                {comp.position || i + 1}
+                              </Badge>
+                              <span className="text-[#c3c4c7] truncate flex-1">{comp.title || comp.name}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </TabsContent>

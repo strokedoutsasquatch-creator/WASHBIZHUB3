@@ -14084,6 +14084,9 @@ export const pageSeoMetadata = pgTable("page_seo_metadata", {
   lastEditedBy: varchar("last_edited_by"),
   lastEditedAt: timestamp("last_edited_at"),
   
+  // Indexing tracking
+  lastIndexedAt: timestamp("last_indexed_at"),
+  
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({

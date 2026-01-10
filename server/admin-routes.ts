@@ -1670,4 +1670,176 @@ router.get("/seo/dashboard", requireAdmin, async (req: Request, res: Response) =
   }
 });
 
+// ==================== INDEXNOW INSTANT INDEXING ====================
+// Submit URLs to search engines instantly
+router.post("/seo/indexnow", requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const { urls } = req.body;
+    const urlList = Array.isArray(urls) ? urls : [urls];
+
+    if (!urlList.length) {
+      return res.status(400).json({ error: "At least one URL is required" });
+    }
+
+    const host = "washbizhub.com";
+    const key = process.env.INDEXNOW_KEY || "washbizhub2024indexkey";
+    const keyLocation = `https://${host}/${key}.txt`;
+
+    // Normalize URLs to full URLs
+    const fullUrls = urlList.map(u => 
+      u.startsWith('http') ? u : `https://${host}${u.startsWith('/') ? u : '/' + u}`
+    );
+
+    // Submit to IndexNow (Microsoft, Yandex, Seznam, Naver)
+    const indexNowUrl = "https://api.indexnow.org/indexnow";
+    const payload = {
+      host,
+      key,
+      keyLocation,
+      urlList: fullUrls
+    };
+
+    const results: any[] = [];
+    
+    try {
+      const response = await fetch(indexNowUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      results.push({
+        engine: "IndexNow (Bing, Yandex, Seznam, Naver)",
+        status: response.status === 200 || response.status === 202 ? "success" : "failed",
+        code: response.status
+      });
+    } catch (e) {
+      results.push({ engine: "IndexNow", status: "failed", error: String(e) });
+    }
+
+    // Also submit to Google's Indexing API if available
+    if (process.env.GOOGLE_INDEXING_API_KEY) {
+      try {
+        for (const url of fullUrls.slice(0, 5)) {
+          const googleResponse = await fetch(
+            `https://indexing.googleapis.com/v3/urlNotifications:publish?key=${process.env.GOOGLE_INDEXING_API_KEY}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url, type: "URL_UPDATED" })
+            }
+          );
+          if (googleResponse.ok) {
+            results.push({ engine: "Google", url, status: "success" });
+          }
+        }
+      } catch (e) {
+        results.push({ engine: "Google", status: "failed", error: String(e) });
+      }
+    }
+
+    // Update pageSeoMetadata with index date
+    for (const url of fullUrls) {
+      const pagePath = url.replace(`https://${host}`, '').replace(`http://${host}`, '') || '/';
+      try {
+        await db.update(pageSeoMetadata)
+          .set({ lastIndexedAt: new Date() })
+          .where(eq(pageSeoMetadata.pagePath, pagePath));
+      } catch (e) {
+        // Ignore if page doesn't exist in metadata
+      }
+    }
+
+    res.json({
+      success: true,
+      submitted: fullUrls.length,
+      urls: fullUrls,
+      results,
+      message: `Submitted ${fullUrls.length} URL(s) to search engines for instant indexing`
+    });
+
+  } catch (error) {
+    console.error("IndexNow error:", error);
+    res.status(500).json({ error: "Indexing submission failed" });
+  }
+});
+
+// ==================== COMPETITOR ANALYSIS ====================
+// Analyze top competitors for any keyword
+router.post("/seo/competitor-analysis", requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const { keyword } = req.body;
+
+    if (!keyword) {
+      return res.status(400).json({ error: "Keyword is required" });
+    }
+
+    if (!process.env.SERP_API_KEY) {
+      // Use AI to generate competitor insights without SERP
+      const { GoogleGenerativeAI } = await import("@google/generative-ai");
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ error: "AI not configured" });
+      }
+
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      const prompt = `Analyze the top competitors for the keyword "${keyword}" in the laundromat industry.
+
+Return JSON:
+{
+  "competitors": [
+    {"name": "competitor name", "strengths": ["strength 1"], "weaknesses": ["weakness 1"]}
+  ],
+  "contentGaps": ["topic WashBizHub should cover"],
+  "winningStrategies": ["strategy to outrank them"],
+  "estimatedDifficulty": "easy/medium/hard"
+}`;
+
+      const result = await model.generateContent(prompt);
+      const responseText = result.response.text();
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      
+      if (!jsonMatch) {
+        return res.status(500).json({ error: "AI response was not valid JSON" });
+      }
+
+      return res.json({
+        success: true,
+        keyword,
+        ...JSON.parse(jsonMatch[0]),
+        source: "ai-analysis"
+      });
+    }
+
+    // With SERP API
+    const serpUrl = `https://serpapi.com/search.json?engine=google&q=${encodeURIComponent(keyword)}&location=United%20States&num=10&api_key=${process.env.SERP_API_KEY}`;
+    const serpRes = await fetch(serpUrl);
+    const serpData = await serpRes.json();
+
+    const competitors = serpData.organic_results?.slice(0, 5).map((r: any) => ({
+      position: r.position,
+      title: r.title,
+      url: r.link,
+      domain: new URL(r.link).hostname,
+      snippet: r.snippet,
+      hasFeaturedSnippet: r.position === 1 && !!serpData.answer_box
+    })) || [];
+
+    res.json({
+      success: true,
+      keyword,
+      competitors,
+      featuredSnippet: serpData.answer_box || null,
+      relatedQuestions: serpData.related_questions?.slice(0, 5) || [],
+      relatedSearches: serpData.related_searches?.slice(0, 8) || [],
+      source: "serp-analysis"
+    });
+
+  } catch (error) {
+    console.error("Competitor analysis error:", error);
+    res.status(500).json({ error: "Analysis failed" });
+  }
+});
+
 export default router;
