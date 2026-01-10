@@ -5,17 +5,89 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { SEO } from "@/components/SEO";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   MapPin, Search, TrendingUp, DollarSign, Users, Building2,
   ArrowRight, CheckCircle, Star, Calculator, BarChart3,
   FileText, Wrench, ShoppingBag, BookOpen, MessageSquare,
-  Shield, Zap, Award, Target, ChevronRight, Play, Phone
+  Shield, Zap, Award, Target, ChevronRight, Play, Phone, Mail, Loader2
 } from "lucide-react";
 import heroImage from "@assets/big_dexter_laundromat_1765733391377.jpg";
 import aadvantageLogo from "@assets/als_logo_1768011670089.png";
 import dexterLogo from "@assets/dexter_logo_transparent_1768011670098.png";
 import atmDepotLogo from "@assets/WhatsApp_Image_2026-01-09_at_8.43.24_PM_1768013143062.jpeg";
+
+function NewsletterForm() {
+  const [email, setEmail] = useState("");
+  const { toast } = useToast();
+
+  const subscribeMutation = useMutation({
+    mutationFn: async (email: string) => {
+      const response = await apiRequest("POST", "/api/newsletter/subscribe", {
+        email,
+        source: "homepage_footer"
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Subscription failed");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "You're subscribed!",
+        description: "Watch your inbox for industry insights and deal alerts.",
+      });
+      setEmail("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Subscription failed",
+        description: error.message || "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) {
+      subscribeMutation.mutate(email.trim());
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" data-testid="form-newsletter">
+      <div className="relative flex-1">
+        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="pl-10 h-11 bg-background"
+          disabled={subscribeMutation.isPending}
+          required
+          data-testid="input-newsletter-email"
+        />
+      </div>
+      <Button
+        type="submit"
+        disabled={subscribeMutation.isPending || !email.trim()}
+        className="h-11 bg-[#C8A661] hover:bg-[#B8964F] text-[#0A1628] font-semibold px-6"
+        data-testid="button-newsletter-subscribe"
+      >
+        {subscribeMutation.isPending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          "Subscribe"
+        )}
+      </Button>
+    </form>
+  );
+}
 
 interface Listing {
   id: string;
@@ -732,6 +804,23 @@ export default function Home() {
                 />
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* NEWSLETTER SIGNUP */}
+        <section className="py-16 bg-muted/30" data-testid="section-newsletter">
+          <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
+            <Badge variant="outline" className="mb-4 border-[#C8A661]/40 text-[#C8A661] bg-[#C8A661]/10">
+              <MessageSquare className="w-3 h-3 mr-1.5" />
+              Stay Informed
+            </Badge>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+              Get Industry Insights Delivered
+            </h2>
+            <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
+              Join 74,000+ laundromat professionals receiving market updates, deal alerts, and expert tips.
+            </p>
+            <NewsletterForm />
           </div>
         </section>
 

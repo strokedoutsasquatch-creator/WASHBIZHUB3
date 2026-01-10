@@ -19,7 +19,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSignOut } from "@/components/SignOutConfirmation";
 import { MobileMenu } from "@/components/MobileMenu";
-import { useAuthModal } from "@/components/AuthModal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,7 +63,7 @@ function UserDropdown() {
           data-testid="button-user-menu"
         >
           <Avatar className="h-8 w-8 ring-2 ring-[#C8A661]/30">
-            <AvatarImage src={user?.profileImage || undefined} alt={displayName} />
+            <AvatarImage src={user?.profileImageUrl || undefined} alt={displayName} />
             <AvatarFallback className="bg-[#0A1628] text-[#C8A661] text-sm font-medium">
               {userInitials}
             </AvatarFallback>
@@ -128,7 +127,6 @@ export function Header() {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const { user, isAuthenticated, isLoading } = useAuth();
-  const { openAuthModal } = useAuthModal();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -702,23 +700,25 @@ export function Header() {
                 </div>
               ) : (
                 <div className="hidden sm:flex items-center gap-2">
-                  <Button 
-                    variant="ghost"
-                    size="sm"
-                    onClick={openAuthModal}
-                    data-testid="button-signin"
-                  >
-                    <LogIn className="h-4 w-4 mr-1.5" />
-                    Sign In
-                  </Button>
-                  <Button 
-                    size="sm"
-                    className="bg-[#C8A661] hover:bg-[#B8964F] text-white font-medium"
-                    onClick={openAuthModal}
-                    data-testid="button-get-started"
-                  >
-                    Get Started
-                  </Button>
+                  <Link href="/signin">
+                    <Button 
+                      variant="ghost"
+                      size="sm"
+                      data-testid="button-signin"
+                    >
+                      <LogIn className="h-4 w-4 mr-1.5" />
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link href="/signup">
+                    <Button 
+                      size="sm"
+                      className="bg-[#C8A661] hover:bg-[#B8964F] text-white font-medium"
+                      data-testid="button-get-started"
+                    >
+                      Get Started
+                    </Button>
+                  </Link>
                 </div>
               )}
               

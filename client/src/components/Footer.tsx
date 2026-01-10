@@ -4,7 +4,7 @@ import { ExternalLink, Facebook, Twitter, MapPin, Building2, Phone, Mail, Messag
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { LazyImage } from "@/components/LazyImage";
 import logoUrl from "@assets/WBH_LOGO_TRANSPARENT_1766327248095.png";
-import laundryHeroImage from "@assets/AdobeStock_711286802_1767591275671.jpeg";
+import laundryHeroImage from "@assets/AdobeStock_711286802_1768016879279.jpeg";
 import whatsappQR from "@assets/image_1765639493747.png";
 
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "consult@washbizhub.com";
