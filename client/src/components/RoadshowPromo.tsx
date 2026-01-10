@@ -10,7 +10,7 @@ import {
 
 const HOUSTON_ROADSHOW = {
   name: "Houston Roadshow",
-  date: "Coming Soon",
+  date: "February 21, 2026",
   location: "Houston, TX",
   venue: "TBA",
   link: "https://www.eventzilla.net/e/houston-roadshow-2138678638",
