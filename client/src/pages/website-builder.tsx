@@ -1498,7 +1498,7 @@ export default function WebsiteBuilder() {
 
                   <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
+                      <CardTitle className="flex items-center gap-2">https://www.facebook.com/gaming/play/?store_visit_source=gaming_tab
                         <Zap className="w-5 h-5 text-primary" />
                         Capabilities
                       </CardTitle>
