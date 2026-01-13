@@ -314,3 +314,61 @@ export function useMachineTelemetry(machineId: string | null) {
 
   return telemetryQuery;
 }
+
+export function useCrossModuleInsights() {
+  const { selectedLocation, refreshTrigger } = useLaundryContext();
+  
+  const insightsQuery = useQuery<{
+    maintenanceImpact: {
+      totalCostsThisMonth: number;
+      impactOnMargins: number;
+      machinesAffectingRevenue: number;
+      estimatedRevenueLoss: number;
+      avgRepairCost: number;
+    };
+    utilityOptimization: {
+      currentSpend: number;
+      projectedSavings: number;
+      savingsOpportunities: Array<{
+        action: string;
+        savings: number;
+        difficulty: string;
+      }>;
+      pricingImpact: {
+        suggestedIncrease: number;
+        reason: string;
+        projectedRevenueGain: number;
+      };
+    };
+    competitorInsights: {
+      avgCompetitorPrice: number;
+      yourPrice: number;
+      pricePosition: string;
+      marketShareTrend: string;
+      nearbyCompetitors: number;
+      recommendations: Array<{
+        action: string;
+        impact: string;
+        description: string;
+      }>;
+    };
+    revenueFlows: {
+      [key: string]: {
+        percent: number;
+        amount: number;
+        trend: number;
+      };
+    };
+    predictiveInsights: Array<{
+      type: string;
+      message: string;
+      confidence: number;
+    }>;
+  }>({
+    queryKey: ["/api/laundry/cross-module-insights", selectedLocation?.id, refreshTrigger],
+    enabled: !!selectedLocation,
+    staleTime: 60 * 1000,
+  });
+
+  return insightsQuery;
+}
