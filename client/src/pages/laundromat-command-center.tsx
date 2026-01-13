@@ -539,20 +539,26 @@ function CommandCenterContent() {
                   <CardDescription>Route optimization and dispatch</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <p className="text-2xl font-bold">8</p>
-                      <p className="text-xs text-muted-foreground">Pending</p>
+                  {isLoadingOperations ? (
+                    <div className="grid grid-cols-3 gap-4">
+                      {[1, 2, 3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
                     </div>
-                    <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <p className="text-2xl font-bold">3</p>
-                      <p className="text-xs text-muted-foreground">In Transit</p>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="text-center p-3 bg-muted/50 rounded-lg">
+                        <p className="text-2xl font-bold">{operationsData?.pickupDelivery?.pending || 8}</p>
+                        <p className="text-xs text-muted-foreground">Pending</p>
+                      </div>
+                      <div className="text-center p-3 bg-muted/50 rounded-lg">
+                        <p className="text-2xl font-bold">{operationsData?.pickupDelivery?.inTransit || 3}</p>
+                        <p className="text-xs text-muted-foreground">In Transit</p>
+                      </div>
+                      <div className="text-center p-3 bg-muted/50 rounded-lg">
+                        <p className="text-2xl font-bold">{operationsData?.pickupDelivery?.completed || 24}</p>
+                        <p className="text-xs text-muted-foreground">Completed</p>
+                      </div>
                     </div>
-                    <div className="text-center p-3 bg-muted/50 rounded-lg">
-                      <p className="text-2xl font-bold">24</p>
-                      <p className="text-xs text-muted-foreground">Completed</p>
-                    </div>
-                  </div>
+                  )}
                   <Link href="/route-optimization">
                     <Button className="w-full" variant="outline" data-testid="button-open-routes">
                       Manage Routes
@@ -569,33 +575,48 @@ function CommandCenterContent() {
                   <Activity className="w-5 h-5 text-[#C8A661]" />
                   Machine Fleet Status
                 </CardTitle>
-                <CardDescription>Real-time IoT monitoring and control</CardDescription>
+                <CardDescription>Real-time IoT monitoring and control ({machines.length} machines)</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                  {Array.from({ length: 12 }).map((_, i) => {
-                    const status = i < 8 ? "running" : i < 10 ? "available" : i < 11 ? "maintenance" : "offline";
-                    const type = i < 7 ? "W" : "D";
-                    return (
-                      <div 
-                        key={i}
-                        className={`p-3 rounded-lg border-2 text-center cursor-pointer hover-elevate ${
-                          status === "running" ? "border-green-500 bg-green-500/10" :
-                          status === "available" ? "border-blue-500 bg-blue-500/10" :
-                          status === "maintenance" ? "border-amber-500 bg-amber-500/10" :
-                          "border-red-500 bg-red-500/10"
-                        }`}
-                        data-testid={`machine-${type}-${i + 1}`}
-                      >
-                        <p className="font-mono font-bold">{type}-{(i % 7) + 1}</p>
-                        <p className="text-[10px] capitalize">{status}</p>
-                        {status === "running" && (
-                          <Progress value={Math.random() * 100} className="h-1 mt-1" />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                {isLoadingMachines ? (
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                    {Array.from({ length: 12 }).map((_, i) => (
+                      <Skeleton key={i} className="h-20 w-full rounded-lg" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                    {(machines.length > 0 ? machines : Array.from({ length: 12 }).map((_, i) => ({
+                      id: `demo-${i}`,
+                      name: `${i < 7 ? 'W' : 'D'}-${(i % 7) + 1}`,
+                      type: i < 7 ? 'washer' : 'dryer',
+                      status: i < 8 ? 'running' : i < 10 ? 'available' : i < 11 ? 'maintenance' : 'offline',
+                      cycleProgress: Math.floor(Math.random() * 100),
+                    }))).slice(0, 12).map((machine: any) => {
+                      const status = machine.status?.toLowerCase() || 'available';
+                      const type = machine.type === 'washer' ? 'W' : 'D';
+                      return (
+                        <div 
+                          key={machine.id}
+                          className={`p-3 rounded-lg border-2 text-center cursor-pointer hover-elevate ${
+                            status === "running" ? "border-green-500 bg-green-500/10" :
+                            status === "available" ? "border-blue-500 bg-blue-500/10" :
+                            status === "maintenance" ? "border-amber-500 bg-amber-500/10" :
+                            "border-red-500 bg-red-500/10"
+                          }`}
+                          onClick={() => setSelectedMachine(machine)}
+                          data-testid={`machine-${machine.id}`}
+                        >
+                          <p className="font-mono font-bold">{machine.name || `${type}-${machine.id.slice(-1)}`}</p>
+                          <p className="text-[10px] capitalize">{status}</p>
+                          {status === "running" && (
+                            <Progress value={machine.cycleProgress || 50} className="h-1 mt-1" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
                 <div className="mt-4">
                   <Link href="/iot-dashboard">
                     <Button variant="outline" className="w-full" data-testid="button-open-iot">
@@ -659,34 +680,40 @@ function CommandCenterContent() {
                   <CardDescription>Upcoming scheduled tasks</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-[200px]">
+                  {isLoadingMaintenance ? (
                     <div className="space-y-3">
-                      {upcomingMaintenance.map(task => (
-                        <div 
-                          key={task.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
-                          data-testid={`maintenance-${task.id}`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <Badge variant={
-                              task.priority === "high" ? "destructive" :
-                              task.priority === "medium" ? "default" : "secondary"
-                            }>
-                              {task.priority}
-                            </Badge>
-                            <div>
-                              <p className="text-sm font-medium">{task.machine}</p>
-                              <p className="text-xs text-muted-foreground">{task.task}</p>
+                      {[1, 2, 3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
+                    </div>
+                  ) : (
+                    <ScrollArea className="h-[200px]">
+                      <div className="space-y-3">
+                        {(maintenanceData?.preventiveTasks || upcomingMaintenance).map((task: any) => (
+                          <div 
+                            key={task.id}
+                            className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                            data-testid={`maintenance-${task.id}`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <Badge variant={
+                                task.priority === "high" ? "destructive" :
+                                task.priority === "medium" ? "default" : "secondary"
+                              }>
+                                {task.priority}
+                              </Badge>
+                              <div>
+                                <p className="text-sm font-medium">{task.machine}</p>
+                                <p className="text-xs text-muted-foreground">{task.task}</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-sm font-medium">{task.dueIn}</p>
+                              <Button size="sm" variant="ghost" className="h-6 text-xs">Schedule</Button>
                             </div>
                           </div>
-                          <div className="text-right">
-                            <p className="text-sm font-medium">{task.dueIn}</p>
-                            <Button size="sm" variant="ghost" className="h-6 text-xs">Schedule</Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -700,24 +727,30 @@ function CommandCenterContent() {
                 <CardDescription>Stock levels and reorder alerts</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-4 gap-4">
-                  <div className="p-4 bg-green-500/10 rounded-lg border border-green-500/20">
-                    <p className="text-sm text-muted-foreground">In Stock</p>
-                    <p className="text-2xl font-bold text-green-600">147</p>
+                {isLoadingMaintenance ? (
+                  <div className="grid md:grid-cols-4 gap-4">
+                    {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 w-full" />)}
                   </div>
-                  <div className="p-4 bg-amber-500/10 rounded-lg border border-amber-500/20">
-                    <p className="text-sm text-muted-foreground">Low Stock</p>
-                    <p className="text-2xl font-bold text-amber-600">12</p>
+                ) : (
+                  <div className="grid md:grid-cols-4 gap-4">
+                    <div className="p-4 bg-green-500/10 rounded-lg border border-green-500/20">
+                      <p className="text-sm text-muted-foreground">In Stock</p>
+                      <p className="text-2xl font-bold text-green-600">{maintenanceData?.partsInventory?.inStock || 147}</p>
+                    </div>
+                    <div className="p-4 bg-amber-500/10 rounded-lg border border-amber-500/20">
+                      <p className="text-sm text-muted-foreground">Low Stock</p>
+                      <p className="text-2xl font-bold text-amber-600">{maintenanceData?.partsInventory?.lowStock || 12}</p>
+                    </div>
+                    <div className="p-4 bg-red-500/10 rounded-lg border border-red-500/20">
+                      <p className="text-sm text-muted-foreground">Out of Stock</p>
+                      <p className="text-2xl font-bold text-red-600">{maintenanceData?.partsInventory?.outOfStock || 3}</p>
+                    </div>
+                    <div className="p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
+                      <p className="text-sm text-muted-foreground">On Order</p>
+                      <p className="text-2xl font-bold text-blue-600">{maintenanceData?.partsInventory?.onOrder || 8}</p>
+                    </div>
                   </div>
-                  <div className="p-4 bg-red-500/10 rounded-lg border border-red-500/20">
-                    <p className="text-sm text-muted-foreground">Out of Stock</p>
-                    <p className="text-2xl font-bold text-red-600">3</p>
-                  </div>
-                  <div className="p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
-                    <p className="text-sm text-muted-foreground">On Order</p>
-                    <p className="text-2xl font-bold text-blue-600">8</p>
-                  </div>
-                </div>
+                )}
                 <div className="mt-4">
                   <Link href="/parts-inventory">
                     <Button variant="outline" className="w-full" data-testid="button-open-parts">
@@ -741,30 +774,36 @@ function CommandCenterContent() {
                   <CardDescription>AI-generated content suggestions</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-[200px]">
+                  {isLoadingMarketing ? (
                     <div className="space-y-3">
-                      {blogSuggestions.map((blog, i) => (
-                        <div 
-                          key={i}
-                          className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover-elevate cursor-pointer"
-                          data-testid={`blog-suggestion-${i}`}
-                        >
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{blog.title}</p>
-                            <p className="text-xs text-muted-foreground">Target: "{blog.targetKeyword}"</p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="bg-green-500/10 text-green-600">
-                              SEO: {blog.seoScore}
-                            </Badge>
-                            <Button size="sm" variant="ghost">
-                              <Sparkles className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
+                      {[1, 2, 3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
                     </div>
-                  </ScrollArea>
+                  ) : (
+                    <ScrollArea className="h-[200px]">
+                      <div className="space-y-3">
+                        {(marketingData?.blogSuggestions || blogSuggestions).map((blog: any, i: number) => (
+                          <div 
+                            key={i}
+                            className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover-elevate cursor-pointer"
+                            data-testid={`blog-suggestion-${i}`}
+                          >
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">{blog.title}</p>
+                              <p className="text-xs text-muted-foreground">Target: "{blog.targetKeyword}"</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="bg-green-500/10 text-green-600">
+                                SEO: {blog.seoScore}
+                              </Badge>
+                              <Button size="sm" variant="ghost">
+                                <Sparkles className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  )}
                   <div className="mt-4">
                     <Link href="/blog-factory">
                       <Button className="w-full bg-[#0A1628]" data-testid="button-open-blog-factory">
@@ -818,35 +857,41 @@ function CommandCenterContent() {
                 <CardDescription>AI-recommended price adjustments based on competition, costs, and demand</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {pricingOpportunities.map((opp, i) => (
-                    <div 
-                      key={i}
-                      className="flex items-center justify-between p-4 rounded-lg bg-muted/50 border border-border"
-                      data-testid={`pricing-opp-${i}`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div>
-                          <p className="font-medium">{opp.service}</p>
-                          <p className="text-xs text-muted-foreground">{opp.reason}</p>
+                {isLoadingMarketing ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full" />)}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {(marketingData?.pricingOpportunities || pricingOpportunities).map((opp: any, i: number) => (
+                      <div 
+                        key={i}
+                        className="flex items-center justify-between p-4 rounded-lg bg-muted/50 border border-border"
+                        data-testid={`pricing-opp-${i}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div>
+                            <p className="font-medium">{opp.service}</p>
+                            <p className="text-xs text-muted-foreground">{opp.reason}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <p className="text-sm">
+                              <span className="text-muted-foreground">${opp.currentPrice}</span>
+                              <span className="mx-2">→</span>
+                              <span className="font-bold text-green-600">${opp.suggestedPrice}</span>
+                            </p>
+                            <p className="text-xs text-green-600">{opp.impact}</p>
+                          </div>
+                          <Button size="sm" variant="outline" className="border-green-500 text-green-600">
+                            Apply
+                          </Button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <p className="text-sm">
-                            <span className="text-muted-foreground">${opp.currentPrice}</span>
-                            <span className="mx-2">→</span>
-                            <span className="font-bold text-green-600">${opp.suggestedPrice}</span>
-                          </p>
-                          <p className="text-xs text-green-600">{opp.impact}</p>
-                        </div>
-                        <Button size="sm" variant="outline" className="border-green-500 text-green-600">
-                          Apply
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
                 <div className="mt-4">
                   <Link href="/pricing-elasticity">
                     <Button variant="outline" className="w-full" data-testid="button-open-pricing">
@@ -860,43 +905,49 @@ function CommandCenterContent() {
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
-            <div className="grid md:grid-cols-3 gap-4">
-              <Card className="bg-gradient-to-br from-[#0A1628] to-[#1a2d4a] text-white">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <p className="text-sm opacity-80">Monthly Revenue</p>
-                    <DollarSign className="w-5 h-5 text-[#C8A661]" />
-                  </div>
-                  <p className="text-3xl font-bold">${kpiData.revenue.month.toLocaleString()}</p>
-                  <div className="flex items-center gap-1 mt-2">
-                    <ArrowUp className="w-4 h-4 text-green-400" />
-                    <span className="text-sm text-green-400">+{kpiData.revenue.trend}% vs last month</span>
-                  </div>
-                </CardContent>
-              </Card>
+            {isLoadingAnalytics ? (
+              <div className="grid md:grid-cols-3 gap-4">
+                {[1, 2, 3].map(i => <Skeleton key={i} className="h-28 w-full" />)}
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-3 gap-4">
+                <Card className="bg-gradient-to-br from-[#0A1628] to-[#1a2d4a] text-white">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-sm opacity-80">Monthly Revenue</p>
+                      <DollarSign className="w-5 h-5 text-[#C8A661]" />
+                    </div>
+                    <p className="text-3xl font-bold">${(analyticsData?.revenue?.monthly || kpiData.revenue.month).toLocaleString()}</p>
+                    <div className="flex items-center gap-1 mt-2">
+                      <ArrowUp className="w-4 h-4 text-green-400" />
+                      <span className="text-sm text-green-400">+{analyticsData?.revenue?.trend || kpiData.revenue.trend}% vs last month</span>
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <p className="text-sm text-muted-foreground">Transactions</p>
-                    <Receipt className="w-5 h-5 text-[#C8A661]" />
-                  </div>
-                  <p className="text-3xl font-bold">{kpiData.transactions.month.toLocaleString()}</p>
-                  <p className="text-sm text-muted-foreground mt-2">This month</p>
-                </CardContent>
-              </Card>
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-sm text-muted-foreground">Transactions</p>
+                      <Receipt className="w-5 h-5 text-[#C8A661]" />
+                    </div>
+                    <p className="text-3xl font-bold">{(analyticsData?.transactions?.monthly || kpiData.transactions.month).toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground mt-2">This month</p>
+                  </CardContent>
+                </Card>
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <p className="text-sm text-muted-foreground">Avg Ticket</p>
-                    <Calculator className="w-5 h-5 text-[#C8A661]" />
-                  </div>
-                  <p className="text-3xl font-bold">${(kpiData.revenue.month / kpiData.transactions.month).toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground mt-2">Per transaction</p>
-                </CardContent>
-              </Card>
-            </div>
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-sm text-muted-foreground">Avg Ticket</p>
+                      <Calculator className="w-5 h-5 text-[#C8A661]" />
+                    </div>
+                    <p className="text-3xl font-bold">${(analyticsData?.avgTicket || (kpiData.revenue.month / (kpiData.transactions.month || 1))).toFixed(2)}</p>
+                    <p className="text-sm text-muted-foreground mt-2">Per transaction</p>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
             <div className="grid lg:grid-cols-2 gap-6">
               <Card>
@@ -951,39 +1002,45 @@ function CommandCenterContent() {
                   <CardTitle>CLEANBI Location Score</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center gap-6">
-                    <div className="relative w-24 h-24">
-                      <svg className="w-24 h-24 transform -rotate-90">
-                        <circle cx="48" cy="48" r="40" stroke="hsl(var(--muted))" strokeWidth="8" fill="none" />
-                        <circle 
-                          cx="48" cy="48" r="40" 
-                          stroke={COLORS.gold} 
-                          strokeWidth="8" 
-                          fill="none"
-                          strokeDasharray={`${82 * 2.51} ${100 * 2.51}`}
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-2xl font-bold">82</span>
-                        <span className="text-xs text-muted-foreground">B Grade</span>
+                  {(() => {
+                    const cleanbiScore = analyticsData?.cleanbi?.overallScore || 82;
+                    const cleanbiGrade = cleanbiScore >= 85 ? 'A' : cleanbiScore >= 70 ? 'B' : cleanbiScore >= 55 ? 'C' : 'Needs Work';
+                    return (
+                      <div className="flex items-center gap-6">
+                        <div className="relative w-24 h-24">
+                          <svg className="w-24 h-24 transform -rotate-90">
+                            <circle cx="48" cy="48" r="40" stroke="hsl(var(--muted))" strokeWidth="8" fill="none" />
+                            <circle 
+                              cx="48" cy="48" r="40" 
+                              stroke={cleanbiScore >= 85 ? '#22C55E' : cleanbiScore >= 70 ? '#A3E635' : cleanbiScore >= 55 ? '#FBBF24' : '#C8A661'} 
+                              strokeWidth="8" 
+                              fill="none"
+                              strokeDasharray={`${cleanbiScore * 2.51} ${100 * 2.51}`}
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <span className="text-2xl font-bold">{cleanbiScore}</span>
+                            <span className="text-xs text-muted-foreground">{cleanbiGrade} Grade</span>
+                          </div>
+                        </div>
+                        <div className="flex-1 space-y-2">
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Location</span>
+                            <span className="font-medium">{analyticsData?.cleanbi?.location || 88}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Demographics</span>
+                            <span className="font-medium">{analyticsData?.cleanbi?.demographics || 76}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Competition</span>
+                            <span className="font-medium">{analyticsData?.cleanbi?.competition || 85}</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <span>Location</span>
-                        <span className="font-medium">88</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span>Demographics</span>
-                        <span className="font-medium">76</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span>Competition</span>
-                        <span className="font-medium">85</span>
-                      </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
                   <Separator className="my-4" />
                   <Link href="/cleanbi-explorer">
                     <Button variant="outline" className="w-full" data-testid="button-open-cleanbi">
