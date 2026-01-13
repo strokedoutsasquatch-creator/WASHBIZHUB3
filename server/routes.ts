@@ -24017,6 +24017,89 @@ ${pdfData.text.substring(0, 15000)}`;
     res.json(presets);
   });
 
+  // ==================== INTAKE QUALIFIER ====================
+  // Universal intake form that routes users to correct tools or contacts admin
+  
+  const intakeQualifierSchema = z.object({
+    category: z.enum(['buying', 'selling', 'operating', 'investing', 'service', 'funding', 'analysis', 'other']),
+    answers: z.record(z.string()).optional(),
+    contact: z.object({
+      name: z.string().optional(),
+      email: z.string().email().optional(),
+      phone: z.string().optional()
+    }).optional()
+  });
+  
+  app.post("/api/intake-qualifier/submit", async (req: any, res) => {
+    try {
+      const parsed = intakeQualifierSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ 
+          error: "Invalid request data", 
+          details: parsed.error.flatten() 
+        });
+      }
+      
+      const { category, answers, contact } = parsed.data;
+      
+      // Log the submission
+      console.log(`📋 Intake Qualifier Submission: ${category}`);
+      console.log(`   Answers:`, JSON.stringify(answers, null, 2));
+      console.log(`   Contact:`, contact);
+      
+      // Send notification to admin for "other" category or complex requests
+      if (category === "other" || !contact?.email) {
+        const { sendAdminNotification } = await import("./notifications");
+        
+        const answersText = Object.entries(answers || {})
+          .map(([key, value]) => `${key}: ${value}`)
+          .join('\n');
+        
+        await sendAdminNotification({
+          to: [
+            '4798834314@txt.att.net',  // SMS gateway
+            'nick@washbizhub.com'       // Email
+          ],
+          subject: `🆕 Intake Qualifier: ${category}`,
+          message: `
+NEW INTAKE QUALIFIER SUBMISSION
+
+Category: ${category}
+Name: ${contact?.name || 'Not provided'}
+Email: ${contact?.email || 'Not provided'}
+Phone: ${contact?.phone || 'Not provided'}
+
+Answers:
+${answersText || 'No additional answers'}
+
+Time: ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })}
+          `.trim(),
+          priority: 'high'
+        });
+      }
+      
+      // Store in database for tracking (use feedback table as it's similar)
+      if (contact?.email) {
+        await db.insert(feedbackSubmissions).values({
+          name: contact.name || 'Anonymous',
+          email: contact.email,
+          category: `intake-${category}`,
+          subject: `Intake Qualifier: ${category}`,
+          message: JSON.stringify({ answers, contact }),
+          status: 'new'
+        });
+      }
+      
+      res.json({ 
+        success: true, 
+        message: "Your request has been submitted. We'll be in touch within 24 hours." 
+      });
+    } catch (error) {
+      console.error("Intake qualifier submission error:", error);
+      res.status(500).json({ error: "Failed to submit request" });
+    }
+  });
+
   // ==================== FEEDBACK & FEATURE REQUESTS ====================
   // Community-driven platform improvement system
 
