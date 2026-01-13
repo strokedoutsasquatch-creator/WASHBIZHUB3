@@ -137,6 +137,50 @@ async function verifySessionFromCookie(req: IncomingMessage): Promise<{ userId: 
   }
 }
 
+export function setupLaundryWebSocket(server: Server) {
+  const wss = new WebSocketServer({
+    server,
+    path: "/ws/laundry",
+  });
+
+  wss.on("connection", (ws: WebSocket, req) => {
+    console.log("[Laundry WS] New connection");
+
+    ws.on("message", async (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        if (message.type === "subscribe_laundry" && message.locationId) {
+          subscribeLaundryLocation(ws, message.locationId);
+          ws.send(JSON.stringify({
+            type: "subscribed",
+            locationId: message.locationId,
+            timestamp: new Date().toISOString(),
+          }));
+        } else if (message.type === "ping") {
+          ws.send(JSON.stringify({ type: "pong" }));
+        } else if (message.type === "unsubscribe_laundry" && message.locationId) {
+          unsubscribeLaundryLocation(ws, message.locationId);
+        }
+      } catch (error) {
+        console.error("[Laundry WS] Message error:", error);
+      }
+    });
+
+    ws.on("close", () => {
+      cleanupLaundrySubscriber(ws);
+    });
+
+    ws.on("error", (error) => {
+      console.error("[Laundry WS] Error:", error);
+      cleanupLaundrySubscriber(ws);
+    });
+  });
+
+  console.log("✅ Laundry telemetry WebSocket server initialized (/ws/laundry)");
+  return wss;
+}
+
 export function setupCollaborationServer(server: Server) {
   const wss = new WebSocketServer({ 
     server, 

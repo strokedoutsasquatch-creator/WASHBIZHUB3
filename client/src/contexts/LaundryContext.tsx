@@ -396,7 +396,7 @@ export function useLaundryWebSocket(onUpdate?: (update: MachineWebSocketUpdate) 
     if (!selectedLocation) return;
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const wsUrl = `${protocol}//${window.location.host}/ws/laundry`;
     
     let ws: WebSocket | null = null;
     let reconnectTimer: NodeJS.Timeout | null = null;

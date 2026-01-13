@@ -1379,8 +1379,9 @@ app.use((req, res, next) => {
   }
   
   // Setup real-time collaboration WebSocket server
-  const { setupCollaborationServer } = await import("./collaboration");
+  const { setupCollaborationServer, setupLaundryWebSocket } = await import("./collaboration");
   setupCollaborationServer(server);
+  setupLaundryWebSocket(server);
 
   // Seed website templates if needed
   async function seedTemplatesIfNeeded() {
