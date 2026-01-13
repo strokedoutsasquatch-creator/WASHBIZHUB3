@@ -39,26 +39,37 @@ export default function BlogFactory() {
   const [copiedKey, setCopiedKey] = useState(false);
   const [newApiKeyName, setNewApiKeyName] = useState("");
   const [newApiKeyTier, setNewApiKeyTier] = useState("starter");
+  
+  // SEO Intelligence state
+  const [seoContent, setSeoContent] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoMetaTitle, setSeoMetaTitle] = useState("");
+  const [seoMetaDescription, setSeoMetaDescription] = useState("");
+  const [seoFocusKeyphrase, setSeoFocusKeyphrase] = useState("");
+  const [seoAnalysis, setSeoAnalysis] = useState<any>(null);
+  const [aeoResult, setAeoResult] = useState<any>(null);
+  const [geoResult, setGeoResult] = useState<any>(null);
+  const [eeatResult, setEeatResult] = useState<any>(null);
+  const [schemaResult, setSchemaResult] = useState<any>(null);
+  const [perfectAllResult, setPerfectAllResult] = useState<any>(null);
 
   // Fetch credits
-  const { data: creditsData } = useQuery({
+  const { data: creditsData } = useQuery<{ credits?: { balance?: number } }>({
     queryKey: ['/api/blog-factory/credits'],
   });
 
   // Fetch API keys
-  const { data: apiKeysData } = useQuery({
+  const { data: apiKeysData } = useQuery<{ keys?: any[] }>({
     queryKey: ['/api/blog-factory/api-keys'],
   });
 
   // Research mutation
   const researchMutation = useMutation({
     mutationFn: async (keywords: string[]) => {
-      return apiRequest('/api/blog-factory/research', {
-        method: 'POST',
-        body: JSON.stringify({ keywords })
-      });
+      const res = await apiRequest('POST', '/api/blog-factory/research', { keywords });
+      return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({
         title: "Research Complete",
         description: `Analyzed ${data.research?.length || 0} keywords successfully.`
@@ -76,22 +87,18 @@ export default function BlogFactory() {
   // Content gaps mutation
   const contentGapsMutation = useMutation({
     mutationFn: async (keyword: string) => {
-      return apiRequest('/api/blog-factory/content-gaps', {
-        method: 'POST',
-        body: JSON.stringify({ keyword })
-      });
+      const res = await apiRequest('POST', '/api/blog-factory/content-gaps', { keyword });
+      return res.json();
     }
   });
 
   // Generate blog mutation
   const generateMutation = useMutation({
     mutationFn: async (params: any) => {
-      return apiRequest('/api/blog-factory/generate', {
-        method: 'POST',
-        body: JSON.stringify(params)
-      });
+      const res = await apiRequest('POST', '/api/blog-factory/generate', params);
+      return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setGeneratedBlog(data.blog);
       toast({
         title: "Blog Generated",
@@ -110,12 +117,10 @@ export default function BlogFactory() {
   // Index mutation
   const indexMutation = useMutation({
     mutationFn: async (urls: string[]) => {
-      return apiRequest('/api/blog-factory/index', {
-        method: 'POST',
-        body: JSON.stringify({ urls })
-      });
+      const res = await apiRequest('POST', '/api/blog-factory/index', { urls });
+      return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({
         title: "Indexed Successfully",
         description: `Submitted to ${data.results?.filter((r: any) => r.success).length || 0} search engines.`
@@ -126,10 +131,8 @@ export default function BlogFactory() {
   // Create API key mutation
   const createApiKeyMutation = useMutation({
     mutationFn: async (params: { name: string; tier: string }) => {
-      return apiRequest('/api/blog-factory/api-keys', {
-        method: 'POST',
-        body: JSON.stringify(params)
-      });
+      const res = await apiRequest('POST', '/api/blog-factory/api-keys', params);
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/blog-factory/api-keys'] });
@@ -144,10 +147,80 @@ export default function BlogFactory() {
   // Generate image mutation
   const generateImageMutation = useMutation({
     mutationFn: async (prompt: string) => {
-      return apiRequest('/api/blog-factory/generate-image', {
-        method: 'POST',
-        body: JSON.stringify({ prompt, size: "1792x1024" })
-      });
+      const res = await apiRequest('POST', '/api/blog-factory/generate-image', { prompt, size: "1792x1024" });
+      return res.json();
+    }
+  });
+
+  // SEO Analysis mutation
+  const seoAnalysisMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await apiRequest('POST', '/api/blog-factory/analyze-seo', params);
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      setSeoAnalysis(data);
+      toast({ title: "SEO Analysis Complete", description: `Score: ${data.overallScore}/100 (${data.grade})` });
+    }
+  });
+
+  // AEO Optimization mutation
+  const aeoMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await apiRequest('POST', '/api/blog-factory/optimize-aeo', params);
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      setAeoResult(data.aeo);
+      toast({ title: "AEO Optimization Complete", description: `Score: ${data.aeo?.score}/100` });
+    }
+  });
+
+  // GEO Optimization mutation
+  const geoMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await apiRequest('POST', '/api/blog-factory/optimize-geo', params);
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      setGeoResult(data.geo);
+      toast({ title: "GEO Optimization Complete", description: `Score: ${data.geo?.score}/100` });
+    }
+  });
+
+  // E-E-A-T Analysis mutation
+  const eeatMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await apiRequest('POST', '/api/blog-factory/analyze-eeat', params);
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      setEeatResult(data.eeat);
+      toast({ title: "E-E-A-T Analysis Complete", description: `Score: ${data.eeat?.overallScore}/100 (${data.eeat?.grade})` });
+    }
+  });
+
+  // Schema Generator mutation
+  const schemaMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await apiRequest('POST', '/api/blog-factory/generate-schema', params);
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      setSchemaResult(data);
+      toast({ title: "Schema Generated", description: "Structured data ready to implement!" });
+    }
+  });
+
+  // Perfect All mutation
+  const perfectAllMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await apiRequest('POST', '/api/blog-factory/perfect-all', params);
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      setPerfectAllResult(data);
+      toast({ title: "Perfect All Complete!", description: `Overall Score: ${data.overallScore}/100` });
     }
   });
 
@@ -277,15 +350,12 @@ export default function BlogFactory() {
                           key={pkg.credits} 
                           className="relative cursor-pointer hover:border-[#C8A661] transition-colors"
                           data-testid={`card-credits-${pkg.credits}`}
-                          onClick={() => {
-                            apiRequest('/api/blog-factory/credits/purchase', {
-                              method: 'POST',
-                              body: JSON.stringify({ amount: pkg.credits })
-                            }).then((data: any) => {
-                              if (data.checkoutUrl) {
-                                window.location.href = data.checkoutUrl;
-                              }
-                            });
+                          onClick={async () => {
+                            const res = await apiRequest('POST', '/api/blog-factory/credits/purchase', { amount: pkg.credits });
+                            const data = await res.json();
+                            if (data.checkoutUrl) {
+                              window.location.href = data.checkoutUrl;
+                            }
                           }}
                         >
                           {pkg.discount && (
@@ -310,9 +380,10 @@ export default function BlogFactory() {
 
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 h-auto p-1 bg-muted/50">
+          <TabsList className="grid w-full grid-cols-6 h-auto p-1 bg-muted/50">
             {[
               { value: "create", icon: Wand2, label: "Create" },
+              { value: "seo", icon: Target, label: "SEO Intelligence" },
               { value: "research", icon: Search, label: "Research" },
               { value: "plans", icon: Layers, label: "Plans" },
               { value: "api", icon: Key, label: "API Keys" },
@@ -616,6 +687,539 @@ export default function BlogFactory() {
                       <Globe className="h-4 w-4 mr-2 text-[#C8A661]" />
                       Bulk Index URLs
                     </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* SEO Intelligence Tab */}
+          <TabsContent value="seo" className="space-y-6">
+            <div className="grid lg:grid-cols-3 gap-6">
+              {/* Input Panel */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* Perfect All - One-Click Optimization */}
+                <Card className="border-2 border-[#C8A661] shadow-lg overflow-hidden">
+                  <div className="h-2 bg-gradient-to-r from-[#C8A661] to-[#8B7355]" />
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#C8A661] to-[#8B7355] flex items-center justify-center">
+                        <Rocket className="h-6 w-6 text-white" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-xl flex items-center gap-2">
+                          Perfect All
+                          <Badge className="bg-green-500/10 text-green-600 border-green-200">NEW</Badge>
+                        </CardTitle>
+                        <CardDescription>One-click optimization combining SEO + AEO + GEO + E-E-A-T</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Article Title</Label>
+                        <Input
+                          data-testid="input-seo-title"
+                          placeholder="How to Buy a Laundromat: Complete 2025 Guide"
+                          value={seoTitle}
+                          onChange={(e) => setSeoTitle(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Focus Keyphrase</Label>
+                        <Input
+                          data-testid="input-seo-keyphrase"
+                          placeholder="how to buy a laundromat"
+                          value={seoFocusKeyphrase}
+                          onChange={(e) => setSeoFocusKeyphrase(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Meta Title (50-60 chars)</Label>
+                        <Input
+                          data-testid="input-seo-meta-title"
+                          placeholder="How to Buy a Laundromat | Complete Guide | WashBizHub"
+                          value={seoMetaTitle}
+                          onChange={(e) => setSeoMetaTitle(e.target.value)}
+                        />
+                        <span className="text-xs text-muted-foreground">{seoMetaTitle.length}/60 chars</span>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Meta Description (150-160 chars)</Label>
+                        <Input
+                          data-testid="input-seo-meta-desc"
+                          placeholder="Learn how to buy a laundromat with our complete guide..."
+                          value={seoMetaDescription}
+                          onChange={(e) => setSeoMetaDescription(e.target.value)}
+                        />
+                        <span className="text-xs text-muted-foreground">{seoMetaDescription.length}/160 chars</span>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Content (HTML or plain text)</Label>
+                      <Textarea
+                        data-testid="input-seo-content"
+                        placeholder="Paste your blog content here for optimization..."
+                        value={seoContent}
+                        onChange={(e) => setSeoContent(e.target.value)}
+                        rows={8}
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      <Button 
+                        onClick={() => perfectAllMutation.mutate({
+                          content: seoContent,
+                          title: seoTitle,
+                          metaTitle: seoMetaTitle,
+                          metaDescription: seoMetaDescription,
+                          focusKeyphrase: seoFocusKeyphrase
+                        })}
+                        disabled={perfectAllMutation.isPending || !seoContent}
+                        className="bg-gradient-to-r from-[#C8A661] to-[#8B7355] hover:from-[#B8964F] hover:to-[#7A6248]"
+                        data-testid="button-perfect-all"
+                      >
+                        {perfectAllMutation.isPending ? (
+                          <><RefreshCw className="h-4 w-4 mr-2 animate-spin" />Optimizing...</>
+                        ) : (
+                          <><Rocket className="h-4 w-4 mr-2" />Perfect All (SEO+AEO+GEO+E-E-A-T)</>
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Individual Analysis Cards */}
+                <div className="grid md:grid-cols-2 gap-4">
+                  {/* SEO Analysis */}
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center gap-2">
+                        <Target className="h-5 w-5 text-blue-500" />
+                        <CardTitle className="text-base">SEO Analysis</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <Button 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => seoAnalysisMutation.mutate({
+                          content: seoContent,
+                          title: seoTitle,
+                          metaTitle: seoMetaTitle,
+                          metaDescription: seoMetaDescription,
+                          focusKeyphrase: seoFocusKeyphrase
+                        })}
+                        disabled={seoAnalysisMutation.isPending || !seoContent}
+                        data-testid="button-analyze-seo"
+                      >
+                        {seoAnalysisMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Target className="h-4 w-4 mr-2" />}
+                        Analyze SEO
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* AEO Optimization */}
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center gap-2">
+                        <Brain className="h-5 w-5 text-purple-500" />
+                        <CardTitle className="text-base">AEO Optimization</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <Button 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => aeoMutation.mutate({
+                          content: seoContent,
+                          title: seoTitle
+                        })}
+                        disabled={aeoMutation.isPending || !seoContent}
+                        data-testid="button-optimize-aeo"
+                      >
+                        {aeoMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Brain className="h-4 w-4 mr-2" />}
+                        Optimize for AI Citations
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* GEO Optimization */}
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center gap-2">
+                        <Globe className="h-5 w-5 text-green-500" />
+                        <CardTitle className="text-base">GEO Optimization</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <Button 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => geoMutation.mutate({
+                          content: seoContent,
+                          title: seoTitle
+                        })}
+                        disabled={geoMutation.isPending || !seoContent}
+                        data-testid="button-optimize-geo"
+                      >
+                        {geoMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Globe className="h-4 w-4 mr-2" />}
+                        Optimize for LLMs
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* E-E-A-T Analysis */}
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center gap-2">
+                        <Shield className="h-5 w-5 text-amber-500" />
+                        <CardTitle className="text-base">E-E-A-T Analysis</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <Button 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => eeatMutation.mutate({
+                          content: seoContent,
+                          title: seoTitle,
+                          authorName: "Larry Larsen"
+                        })}
+                        disabled={eeatMutation.isPending || !seoContent}
+                        data-testid="button-analyze-eeat"
+                      >
+                        {eeatMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Shield className="h-4 w-4 mr-2" />}
+                        Analyze E-E-A-T Signals
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Schema Generator */}
+                <Card className="border shadow-sm">
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-5 w-5 text-indigo-500" />
+                      <CardTitle className="text-base">Schema Markup Generator</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-3 gap-2">
+                      {['Article', 'FAQPage', 'HowTo', 'LocalBusiness', 'Product', 'Review'].map((type) => (
+                        <Button
+                          key={type}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => schemaMutation.mutate({
+                            type,
+                            title: seoTitle,
+                            description: seoMetaDescription,
+                            content: seoContent
+                          })}
+                          disabled={schemaMutation.isPending}
+                          data-testid={`button-schema-${type.toLowerCase()}`}
+                        >
+                          {type}
+                        </Button>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Results Panel */}
+              <div className="space-y-6">
+                {/* Perfect All Results */}
+                {perfectAllResult && (
+                  <Card className="border-2 border-[#C8A661]">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Rocket className="h-5 w-5 text-[#C8A661]" />
+                        Perfect All Results
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="text-center p-4 bg-gradient-to-r from-[#C8A661]/10 to-[#8B7355]/10 rounded-lg">
+                        <p className="text-4xl font-bold text-[#C8A661]">{perfectAllResult.overallScore}</p>
+                        <p className="text-sm text-muted-foreground">Overall Score</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div className="p-2 bg-muted rounded text-center">
+                          <p className="font-semibold">{perfectAllResult.scores?.seo || 0}</p>
+                          <p className="text-xs text-muted-foreground">SEO</p>
+                        </div>
+                        <div className="p-2 bg-muted rounded text-center">
+                          <p className="font-semibold">{perfectAllResult.scores?.aeo || 0}</p>
+                          <p className="text-xs text-muted-foreground">AEO</p>
+                        </div>
+                        <div className="p-2 bg-muted rounded text-center">
+                          <p className="font-semibold">{perfectAllResult.scores?.geo || 0}</p>
+                          <p className="text-xs text-muted-foreground">GEO</p>
+                        </div>
+                        <div className="p-2 bg-muted rounded text-center">
+                          <p className="font-semibold">{perfectAllResult.scores?.eeat || 0}</p>
+                          <p className="text-xs text-muted-foreground">E-E-A-T</p>
+                        </div>
+                      </div>
+                      {perfectAllResult.appliedFixes?.length > 0 && (
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium">Applied Fixes:</p>
+                          <ul className="text-xs text-muted-foreground space-y-1">
+                            {perfectAllResult.appliedFixes.slice(0, 5).map((fix: string, i: number) => (
+                              <li key={i} className="flex items-start gap-1">
+                                <Check className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                                {fix}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* SEO Analysis Results */}
+                {seoAnalysis && (
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Target className="h-5 w-5 text-blue-500" />
+                        SEO Score: {seoAnalysis.overallScore}/100
+                        <Badge className={seoAnalysis.overallScore >= 80 ? "bg-green-500/10 text-green-600" : seoAnalysis.overallScore >= 60 ? "bg-amber-500/10 text-amber-600" : "bg-red-500/10 text-red-600"}>
+                          {seoAnalysis.grade}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[200px]">
+                        <div className="space-y-3 text-sm">
+                          {Object.entries(seoAnalysis.scores || {}).map(([key, value]: [string, any]) => (
+                            <div key={key}>
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="capitalize">{key}</span>
+                                <span className="font-medium">{value.score}/{value.max}</span>
+                              </div>
+                              <Progress value={(value.score / value.max) * 100} className="h-2" />
+                              {value.issues?.length > 0 && (
+                                <ul className="mt-1 text-xs text-red-500 space-y-0.5">
+                                  {value.issues.map((issue: string, i: number) => (
+                                    <li key={i}>• {issue}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* AEO Results */}
+                {aeoResult && (
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Brain className="h-5 w-5 text-purple-500" />
+                        AEO Score: {aeoResult.score}/100
+                        <Badge className={aeoResult.score >= 80 ? "bg-green-500/10 text-green-600" : aeoResult.score >= 60 ? "bg-amber-500/10 text-amber-600" : "bg-red-500/10 text-red-600"}>
+                          AI Ready
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[200px]">
+                        <div className="space-y-3 text-sm">
+                          {aeoResult.keyAnswers?.length > 0 && (
+                            <div>
+                              <p className="font-medium text-xs text-muted-foreground mb-1">Key Answers (for AI citations):</p>
+                              <ul className="space-y-1">
+                                {aeoResult.keyAnswers.map((answer: string, i: number) => (
+                                  <li key={i} className="flex items-start gap-1 text-xs">
+                                    <Check className="h-3 w-3 text-green-500 mt-0.5 flex-shrink-0" />
+                                    {answer}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {aeoResult.faqSchema?.length > 0 && (
+                            <div>
+                              <p className="font-medium text-xs text-muted-foreground mb-1">FAQ Schema ({aeoResult.faqSchema.length} questions):</p>
+                              <ul className="space-y-1">
+                                {aeoResult.faqSchema.slice(0, 3).map((faq: any, i: number) => (
+                                  <li key={i} className="text-xs bg-muted p-1.5 rounded">
+                                    <p className="font-medium">{faq.question}</p>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {aeoResult.voiceSearchQueries?.length > 0 && (
+                            <div>
+                              <p className="font-medium text-xs text-muted-foreground mb-1">Voice Search Queries:</p>
+                              <ul className="space-y-1">
+                                {aeoResult.voiceSearchQueries.map((query: string, i: number) => (
+                                  <li key={i} className="text-xs text-muted-foreground">"{query}"</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* GEO Results */}
+                {geoResult && (
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Globe className="h-5 w-5 text-green-500" />
+                        GEO Score: {geoResult.score}/100
+                        <Badge className={geoResult.score >= 80 ? "bg-green-500/10 text-green-600" : geoResult.score >= 60 ? "bg-amber-500/10 text-amber-600" : "bg-red-500/10 text-red-600"}>
+                          LLM Ready
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[200px]">
+                        <div className="space-y-3 text-sm">
+                          {geoResult.tldr && (
+                            <div className="p-2 bg-gradient-to-r from-green-500/10 to-blue-500/10 rounded">
+                              <p className="font-medium text-xs text-muted-foreground mb-1">TL;DR Summary:</p>
+                              <p className="text-xs">{geoResult.tldr}</p>
+                            </div>
+                          )}
+                          {geoResult.citations?.length > 0 && (
+                            <div>
+                              <p className="font-medium text-xs text-muted-foreground mb-1">Citations Added ({geoResult.citations.length}):</p>
+                              <ul className="space-y-1">
+                                {geoResult.citations.slice(0, 4).map((cite: any, i: number) => (
+                                  <li key={i} className="text-xs bg-muted p-1.5 rounded flex items-start gap-1">
+                                    <Star className="h-3 w-3 text-[#C8A661] mt-0.5 flex-shrink-0" />
+                                    <span><strong>{cite.source}:</strong> {cite.stat}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {geoResult.takeaways?.length > 0 && (
+                            <div>
+                              <p className="font-medium text-xs text-muted-foreground mb-1">Key Takeaways:</p>
+                              <ul className="space-y-1">
+                                {geoResult.takeaways.map((takeaway: string, i: number) => (
+                                  <li key={i} className="flex items-start gap-1 text-xs">
+                                    <ArrowRight className="h-3 w-3 text-blue-500 mt-0.5 flex-shrink-0" />
+                                    {takeaway}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {geoResult.topicalCoverage?.length > 0 && (
+                            <div>
+                              <p className="font-medium text-xs text-muted-foreground mb-1">Topical Coverage:</p>
+                              <div className="flex flex-wrap gap-1">
+                                {geoResult.topicalCoverage.map((topic: string, i: number) => (
+                                  <Badge key={i} variant="outline" className="text-xs">{topic}</Badge>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* E-E-A-T Results */}
+                {eeatResult && (
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Shield className="h-5 w-5 text-amber-500" />
+                        E-E-A-T: {eeatResult.overallScore}/100
+                        <Badge className={eeatResult.overallScore >= 70 ? "bg-green-500/10 text-green-600" : "bg-amber-500/10 text-amber-600"}>
+                          {eeatResult.grade}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        {['experience', 'expertise', 'authoritativeness', 'trustworthiness'].map((key) => (
+                          <div key={key} className="p-2 bg-muted rounded">
+                            <p className="font-semibold text-center">{eeatResult[key]?.score || 0}/25</p>
+                            <p className="text-xs text-muted-foreground text-center capitalize">{key}</p>
+                          </div>
+                        ))}
+                      </div>
+                      {eeatResult.recommendations?.length > 0 && (
+                        <div className="mt-3">
+                          <p className="font-medium text-xs text-muted-foreground mb-1">Recommendations:</p>
+                          <ul className="space-y-1">
+                            {eeatResult.recommendations.slice(0, 3).map((rec: string, i: number) => (
+                              <li key={i} className="flex items-start gap-1 text-xs">
+                                <Lightbulb className="h-3 w-3 text-[#C8A661] mt-0.5 flex-shrink-0" />
+                                {rec}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Schema Result */}
+                {schemaResult && (
+                  <Card className="border shadow-sm">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <BookOpen className="h-5 w-5 text-indigo-500" />
+                        Schema Markup
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[150px]">
+                        <pre className="text-xs bg-muted p-2 rounded overflow-x-auto">
+                          {schemaResult.jsonLd}
+                        </pre>
+                      </ScrollArea>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="w-full mt-2"
+                        onClick={() => {
+                          navigator.clipboard.writeText(schemaResult.jsonLd);
+                          toast({ title: "Copied!", description: "Schema markup copied to clipboard" });
+                        }}
+                        data-testid="button-copy-schema"
+                      >
+                        <Copy className="h-4 w-4 mr-2" />
+                        Copy Schema
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Tips Card */}
+                <Card className="bg-gradient-to-br from-[#0A1628] to-[#1a2a3e] text-white">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <Lightbulb className="h-5 w-5 text-[#C8A661]" />
+                      SEO Intelligence Tips
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-sm text-white/80 space-y-2">
+                    <p><strong className="text-[#C8A661]">SEO:</strong> Title 50-60 chars, description 150-160 chars</p>
+                    <p><strong className="text-[#C8A661]">AEO:</strong> Answer questions directly in first 2 sentences</p>
+                    <p><strong className="text-[#C8A661]">GEO:</strong> Add citations every 150-200 words for AI visibility</p>
+                    <p><strong className="text-[#C8A661]">E-E-A-T:</strong> Include author credentials and first-hand experience</p>
                   </CardContent>
                 </Card>
               </div>

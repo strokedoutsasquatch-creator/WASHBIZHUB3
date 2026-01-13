@@ -1089,5 +1089,739 @@ Return a JSON object with: content, metaTitle, metaDescription, slug, excerpt, f
     }
   });
 
+  // ========================================
+  // ADVANCED SEO/AEO/GEO OPTIMIZATION SUITE
+  // ========================================
+
+  // Real-time SEO Scoring with detailed breakdown
+  app.post("/api/blog-factory/analyze-seo", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, metaTitle, metaDescription, focusKeyphrase, url } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ error: "Content is required for analysis" });
+      }
+
+      const plainText = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const wordCount = plainText.split(/\s+/).length;
+      const sentences = plainText.split(/[.!?]+/).filter((s: string) => s.trim().length > 0);
+      const avgSentenceLength = sentences.length > 0 ? wordCount / sentences.length : 0;
+      
+      // Keyphrase analysis
+      const keyphrase = focusKeyphrase || title?.toLowerCase().split(' ').slice(0, 3).join(' ');
+      const keyphraseCount = (plainText.toLowerCase().match(new RegExp(keyphrase.toLowerCase(), 'g')) || []).length;
+      const keywordDensity = (keyphraseCount / wordCount) * 100;
+      
+      // Structure analysis
+      const h1Count = (content.match(/<h1[^>]*>/gi) || []).length;
+      const h2Count = (content.match(/<h2[^>]*>/gi) || []).length;
+      const h3Count = (content.match(/<h3[^>]*>/gi) || []).length;
+      const internalLinks = (content.match(/<a[^>]*href=["'][^"']*(?:cleanbi|marketplace|calculator|due-diligence)[^"']*["'][^>]*>/gi) || []).length;
+      const externalLinks = (content.match(/<a[^>]*href=["']https?:\/\/(?!washbizhub)[^"']*["'][^>]*>/gi) || []).length;
+      const images = (content.match(/<img[^>]*>/gi) || []).length;
+      const imagesWithAlt = (content.match(/<img[^>]*alt=["'][^"']+["'][^>]*>/gi) || []).length;
+      const hasFaq = /<div[^>]*class=["'][^"']*faq[^"']*["'][^>]*>|<h[23][^>]*>.*(?:FAQ|Frequently Asked|Questions)/i.test(content);
+      const hasLarrysTake = /larrys?-take|larry['']?s take/i.test(content);
+      
+      // Calculate scores
+      const scores = {
+        title: {
+          score: 0,
+          max: 15,
+          issues: [] as string[],
+          passed: [] as string[]
+        },
+        meta: {
+          score: 0,
+          max: 15,
+          issues: [] as string[],
+          passed: [] as string[]
+        },
+        content: {
+          score: 0,
+          max: 25,
+          issues: [] as string[],
+          passed: [] as string[]
+        },
+        structure: {
+          score: 0,
+          max: 20,
+          issues: [] as string[],
+          passed: [] as string[]
+        },
+        keyphrase: {
+          score: 0,
+          max: 15,
+          issues: [] as string[],
+          passed: [] as string[]
+        },
+        links: {
+          score: 0,
+          max: 10,
+          issues: [] as string[],
+          passed: [] as string[]
+        }
+      };
+
+      // Title scoring
+      if (metaTitle) {
+        if (metaTitle.length >= 50 && metaTitle.length <= 60) { scores.title.score += 5; scores.title.passed.push("Title length optimal (50-60 chars)"); }
+        else { scores.title.issues.push(`Title length ${metaTitle.length} chars (aim for 50-60)`); }
+        
+        if (keyphrase && metaTitle.toLowerCase().includes(keyphrase.toLowerCase())) { scores.title.score += 5; scores.title.passed.push("Keyphrase in title"); }
+        else { scores.title.issues.push("Keyphrase not found in title"); }
+        
+        if (metaTitle.toLowerCase().startsWith(keyphrase.toLowerCase().split(' ')[0])) { scores.title.score += 5; scores.title.passed.push("Title starts with keyphrase"); }
+        else { scores.title.issues.push("Title should start with keyphrase"); }
+      } else {
+        scores.title.issues.push("Meta title is missing");
+      }
+
+      // Meta description scoring
+      if (metaDescription) {
+        if (metaDescription.length >= 150 && metaDescription.length <= 160) { scores.meta.score += 5; scores.meta.passed.push("Description length optimal"); }
+        else { scores.meta.issues.push(`Description ${metaDescription.length} chars (aim for 150-160)`); }
+        
+        if (keyphrase && metaDescription.toLowerCase().includes(keyphrase.toLowerCase())) { scores.meta.score += 5; scores.meta.passed.push("Keyphrase in description"); }
+        else { scores.meta.issues.push("Keyphrase not in description"); }
+        
+        if (/(?:learn|discover|find out|get|start|try|see)/i.test(metaDescription)) { scores.meta.score += 5; scores.meta.passed.push("Description has CTA"); }
+        else { scores.meta.issues.push("Add a call-to-action to description"); }
+      } else {
+        scores.meta.issues.push("Meta description is missing");
+      }
+
+      // Content scoring
+      if (wordCount >= 2000) { scores.content.score += 10; scores.content.passed.push(`Excellent length: ${wordCount} words`); }
+      else if (wordCount >= 1500) { scores.content.score += 7; scores.content.passed.push(`Good length: ${wordCount} words`); }
+      else if (wordCount >= 800) { scores.content.score += 4; scores.content.issues.push(`Content is ${wordCount} words (aim for 1500+)`); }
+      else { scores.content.issues.push(`Too short: ${wordCount} words (minimum 800)`); }
+      
+      if (avgSentenceLength <= 20) { scores.content.score += 5; scores.content.passed.push("Readable sentence length"); }
+      else { scores.content.issues.push("Sentences too long (avg should be <20 words)"); }
+      
+      if (hasFaq) { scores.content.score += 5; scores.content.passed.push("FAQ section included"); }
+      else { scores.content.issues.push("Add FAQ section for featured snippets"); }
+      
+      if (hasLarrysTake) { scores.content.score += 5; scores.content.passed.push("Larry's Take included (E-E-A-T)"); }
+      else { scores.content.issues.push("Add Larry's Take for authority"); }
+
+      // Structure scoring
+      if (h1Count === 1) { scores.structure.score += 5; scores.structure.passed.push("Single H1 tag"); }
+      else { scores.structure.issues.push(h1Count === 0 ? "Missing H1 tag" : "Multiple H1 tags (use only one)"); }
+      
+      if (h2Count >= 3) { scores.structure.score += 5; scores.structure.passed.push(`${h2Count} H2 sections`); }
+      else { scores.structure.issues.push("Add more H2 sections (aim for 3+)"); }
+      
+      if (h3Count >= 2) { scores.structure.score += 5; scores.structure.passed.push(`${h3Count} H3 subsections`); }
+      else { scores.structure.issues.push("Add H3 subsections for depth"); }
+      
+      if (images > 0 && imagesWithAlt === images) { scores.structure.score += 5; scores.structure.passed.push("All images have alt text"); }
+      else if (images > 0) { scores.structure.issues.push(`${images - imagesWithAlt} images missing alt text`); }
+      else { scores.structure.issues.push("Add images to enhance content"); }
+
+      // Keyphrase scoring
+      if (keywordDensity >= 1 && keywordDensity <= 2.5) { scores.keyphrase.score += 10; scores.keyphrase.passed.push(`Optimal density: ${keywordDensity.toFixed(1)}%`); }
+      else if (keywordDensity > 0) { scores.keyphrase.score += 5; scores.keyphrase.issues.push(`Density ${keywordDensity.toFixed(1)}% (aim for 1-2.5%)`); }
+      else { scores.keyphrase.issues.push("Keyphrase not found in content"); }
+      
+      if (plainText.toLowerCase().substring(0, 500).includes(keyphrase.toLowerCase())) { scores.keyphrase.score += 5; scores.keyphrase.passed.push("Keyphrase in first 100 words"); }
+      else { scores.keyphrase.issues.push("Add keyphrase to introduction"); }
+
+      // Links scoring
+      if (internalLinks >= 3) { scores.links.score += 5; scores.links.passed.push(`${internalLinks} internal links`); }
+      else { scores.links.issues.push(`Add more internal links (${internalLinks}/3)`); }
+      
+      if (externalLinks >= 1) { scores.links.score += 3; scores.links.passed.push("External authority links"); }
+      else { scores.links.issues.push("Add external authority links"); }
+
+      const totalScore = Object.values(scores).reduce((sum, s) => sum + s.score, 0);
+      const maxScore = Object.values(scores).reduce((sum, s) => sum + s.max, 0);
+      const overallScore = Math.round((totalScore / maxScore) * 100);
+
+      res.json({
+        success: true,
+        overallScore,
+        grade: overallScore >= 90 ? 'A+' : overallScore >= 80 ? 'A' : overallScore >= 70 ? 'B' : overallScore >= 60 ? 'C' : 'Needs Work',
+        scores,
+        metrics: {
+          wordCount,
+          sentenceCount: sentences.length,
+          avgSentenceLength: Math.round(avgSentenceLength),
+          keywordDensity: parseFloat(keywordDensity.toFixed(2)),
+          keyphraseCount,
+          h1Count, h2Count, h3Count,
+          internalLinks, externalLinks,
+          images, imagesWithAlt,
+          hasFaq, hasLarrysTake
+        },
+        recommendations: [
+          ...Object.values(scores).flatMap(s => s.issues)
+        ].slice(0, 10)
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] SEO analysis error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // AEO (Answer Engine Optimization) - Optimize for AI citations
+  app.post("/api/blog-factory/optimize-aeo", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, targetQuestions } = req.body;
+      
+      if (!content || !title) {
+        return res.status(400).json({ error: "Content and title required" });
+      }
+
+      const { response } = await callAI(
+        `You are an AEO (Answer Engine Optimization) expert. Your goal is to optimize content so AI systems like ChatGPT, Perplexity, and Google AI Overviews cite this content.`,
+        `Optimize this content for Answer Engine visibility:
+
+Title: ${title}
+Target Questions: ${targetQuestions?.join(', ') || 'auto-detect'}
+Content: ${content.substring(0, 5000)}
+
+Apply these AEO strategies:
+1. Answer-first format - Put direct answers in first 2-3 sentences
+2. FAQ schema structure - Format Q&A blocks clearly
+3. Citation-ready facts - Include specific stats every 150-200 words
+4. Natural language queries - Address "What is", "How to", "Why does"
+5. Short paragraphs (3-4 lines max)
+6. Bullet points for key takeaways
+7. Tables for comparisons
+
+Return a JSON object:
+{
+  "optimizedContent": "AEO-optimized HTML content",
+  "faqSchema": [{"question": "Q1", "answer": "A1"}],
+  "keyAnswers": ["Direct answer 1", "Direct answer 2"],
+  "citableStats": ["Stat 1", "Stat 2"],
+  "voiceSearchQueries": ["Query 1", "Query 2"],
+  "aeoScore": 0-100
+}`
+      );
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Failed to parse AEO optimization");
+      }
+
+      const optimized = JSON.parse(jsonMatch[0]);
+
+      res.json({
+        success: true,
+        aeo: {
+          content: optimized.optimizedContent,
+          faqSchema: optimized.faqSchema || [],
+          keyAnswers: optimized.keyAnswers || [],
+          citableStats: optimized.citableStats || [],
+          voiceSearchQueries: optimized.voiceSearchQueries || [],
+          score: optimized.aeoScore || 75
+        }
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] AEO optimization error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // GEO (Generative Engine Optimization) - Optimize for LLM citations
+  app.post("/api/blog-factory/optimize-geo", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, targetPlatforms = ['chatgpt', 'perplexity', 'gemini'] } = req.body;
+      
+      if (!content || !title) {
+        return res.status(400).json({ error: "Content and title required" });
+      }
+
+      const { response } = await callAI(
+        `You are a GEO (Generative Engine Optimization) expert specializing in getting content cited by ChatGPT, Perplexity, Claude, and Gemini.`,
+        `Apply GEO optimization to this content:
+
+Title: ${title}
+Target Platforms: ${targetPlatforms.join(', ')}
+Content: ${content.substring(0, 5000)}
+
+GEO Optimization Strategies (based on Princeton research):
+1. Add citations/statistics every 150-200 words (increases visibility 22-37%)
+2. Include quotations from industry experts
+3. Use semantic HTML5 elements (article, section, aside)
+4. Create comprehensive topic coverage (topical clusters)
+5. Add E-E-A-T signals (author credentials, experience markers)
+6. Format for easy extraction (TL;DR, key takeaways)
+7. Include fact-dense summaries
+
+Return JSON:
+{
+  "optimizedContent": "GEO-optimized HTML with citations",
+  "addedCitations": [{"source": "Source", "stat": "Statistic"}],
+  "expertQuotes": [{"expert": "Name", "quote": "Quote"}],
+  "tldrSummary": "2-3 sentence summary",
+  "keyTakeaways": ["Takeaway 1", "Takeaway 2"],
+  "topicalCoverage": ["Subtopic 1", "Subtopic 2"],
+  "geoScore": 0-100
+}`
+      );
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Failed to parse GEO optimization");
+      }
+
+      const optimized = JSON.parse(jsonMatch[0]);
+
+      res.json({
+        success: true,
+        geo: {
+          content: optimized.optimizedContent,
+          citations: optimized.addedCitations || [],
+          expertQuotes: optimized.expertQuotes || [],
+          tldr: optimized.tldrSummary,
+          takeaways: optimized.keyTakeaways || [],
+          topicalCoverage: optimized.topicalCoverage || [],
+          score: optimized.geoScore || 75
+        }
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] GEO optimization error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // E-E-A-T Scoring (Experience, Expertise, Authoritativeness, Trustworthiness)
+  app.post("/api/blog-factory/analyze-eeat", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, authorName, authorBio, authorCredentials } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ error: "Content required" });
+      }
+
+      const { response } = await callAI(
+        `You are an E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) analyst for Google's quality guidelines.`,
+        `Analyze this content for E-E-A-T signals:
+
+Title: ${title || 'Not provided'}
+Author: ${authorName || 'Not provided'}
+Author Bio: ${authorBio || 'Not provided'}
+Credentials: ${authorCredentials || 'Not provided'}
+Content: ${content.substring(0, 4000)}
+
+Evaluate each E-E-A-T component:
+- Experience: First-hand experience, case studies, personal insights
+- Expertise: Technical accuracy, depth of knowledge, industry terminology
+- Authoritativeness: Citations, references, recognized voice
+- Trustworthiness: Factual accuracy, transparency, no misleading claims
+
+Return JSON:
+{
+  "experience": {"score": 0-25, "signals": ["Signal 1"], "improvements": ["Improvement 1"]},
+  "expertise": {"score": 0-25, "signals": [], "improvements": []},
+  "authoritativeness": {"score": 0-25, "signals": [], "improvements": []},
+  "trustworthiness": {"score": 0-25, "signals": [], "improvements": []},
+  "overallScore": 0-100,
+  "topRecommendations": ["Recommendation 1", "Recommendation 2"]
+}`
+      );
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Failed to parse E-E-A-T analysis");
+      }
+
+      const analysis = JSON.parse(jsonMatch[0]);
+
+      res.json({
+        success: true,
+        eeat: {
+          experience: analysis.experience,
+          expertise: analysis.expertise,
+          authoritativeness: analysis.authoritativeness,
+          trustworthiness: analysis.trustworthiness,
+          overallScore: analysis.overallScore,
+          grade: analysis.overallScore >= 85 ? 'A' : analysis.overallScore >= 70 ? 'B' : analysis.overallScore >= 55 ? 'C' : 'Needs Work',
+          recommendations: analysis.topRecommendations || []
+        }
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] E-E-A-T analysis error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Schema Markup Generator (Article, FAQ, HowTo, LocalBusiness, Product, Review)
+  app.post("/api/blog-factory/generate-schema", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { 
+        type = 'Article', 
+        content, 
+        title, 
+        description, 
+        authorName = 'Larry Larsen',
+        datePublished,
+        dateModified,
+        imageUrl,
+        faqs,
+        howToSteps,
+        product,
+        review
+      } = req.body;
+      
+      if (!title) {
+        return res.status(400).json({ error: "Title required" });
+      }
+
+      let schema: any;
+
+      switch (type) {
+        case 'Article':
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": title,
+            "description": description,
+            "author": {
+              "@type": "Person",
+              "name": authorName,
+              "url": "https://washbizhub.com/about/larry-larsen"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "WashBizHub",
+              "logo": { "@type": "ImageObject", "url": "https://washbizhub.com/logo.png" }
+            },
+            "datePublished": datePublished || new Date().toISOString(),
+            "dateModified": dateModified || new Date().toISOString(),
+            "image": imageUrl,
+            "mainEntityOfPage": { "@type": "WebPage" }
+          };
+          break;
+
+        case 'FAQPage':
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": (faqs || []).map((faq: any) => ({
+              "@type": "Question",
+              "name": faq.question,
+              "acceptedAnswer": { "@type": "Answer", "text": faq.answer }
+            }))
+          };
+          break;
+
+        case 'HowTo':
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "HowTo",
+            "name": title,
+            "description": description,
+            "step": (howToSteps || []).map((step: any, i: number) => ({
+              "@type": "HowToStep",
+              "position": i + 1,
+              "name": step.name,
+              "text": step.text,
+              "image": step.image
+            }))
+          };
+          break;
+
+        case 'LocalBusiness':
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "Laundromat",
+            "name": title,
+            "description": description,
+            "address": { "@type": "PostalAddress" },
+            "telephone": "",
+            "openingHours": "Mo-Su 06:00-22:00",
+            "priceRange": "$$"
+          };
+          break;
+
+        case 'Product':
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": product?.name || title,
+            "description": product?.description || description,
+            "brand": { "@type": "Brand", "name": product?.brand || "WashBizHub" },
+            "offers": {
+              "@type": "Offer",
+              "price": product?.price,
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          };
+          break;
+
+        case 'Review':
+          schema = {
+            "@context": "https://schema.org",
+            "@type": "Review",
+            "itemReviewed": { "@type": "LocalBusiness", "name": review?.businessName || title },
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": review?.rating || 5,
+              "bestRating": 5
+            },
+            "author": { "@type": "Person", "name": authorName },
+            "reviewBody": review?.body || description
+          };
+          break;
+
+        default:
+          return res.status(400).json({ error: "Invalid schema type" });
+      }
+
+      res.json({
+        success: true,
+        schema,
+        jsonLd: `<script type="application/ld+json">${JSON.stringify(schema, null, 2)}</script>`
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] Schema generation error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Internal Linking Intelligence
+  app.post("/api/blog-factory/suggest-internal-links", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, currentUrl } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ error: "Content required" });
+      }
+
+      // Define available internal pages with their topics
+      const internalPages = [
+        { url: '/cleanbi-explorer', title: 'CLEANBI Explorer', topics: ['property analysis', 'location scoring', 'market research', 'demographics'] },
+        { url: '/marketplace', title: 'Marketplace', topics: ['listings', 'laundromats for sale', 'buy laundromat', 'investments'] },
+        { url: '/calculators-suite', title: 'Calculator Suite', topics: ['valuation', 'roi', 'cash flow', 'financial analysis', 'pricing'] },
+        { url: '/due-diligence', title: 'Due Diligence Guide', topics: ['buying process', 'inspection', 'evaluation', 'checklist'] },
+        { url: '/funding-wizard', title: 'Funding Wizard', topics: ['financing', 'sba loans', 'funding', 'capital'] },
+        { url: '/blog', title: 'Industry Blog', topics: ['news', 'trends', 'insights', 'education'] },
+        { url: '/service-guy-ai', title: 'Service Guy AI', topics: ['repair', 'maintenance', 'equipment', 'diagnostics'] },
+        { url: '/products', title: 'Products', topics: ['consulting', 'services', 'premium', 'subscription'] },
+        { url: '/about/larry-larsen', title: 'About Larry Larsen', topics: ['expert', 'consultant', 'experience', 'credentials'] }
+      ];
+
+      const { response } = await callAI(
+        `You are an internal linking expert for SEO optimization.`,
+        `Analyze this content and suggest the best internal links:
+
+Title: ${title}
+Content: ${content.substring(0, 3000)}
+
+Available pages to link to:
+${internalPages.map(p => `- ${p.url}: ${p.title} (topics: ${p.topics.join(', ')})`).join('\n')}
+
+For each suggestion, provide:
+1. The anchor text (natural phrase from content)
+2. The target URL
+3. Context (the sentence where it should be placed)
+4. Why this link adds value
+
+Return JSON:
+{
+  "suggestions": [
+    {"anchorText": "natural phrase", "targetUrl": "/path", "context": "sentence...", "reason": "adds value because..."}
+  ],
+  "totalRecommended": 5,
+  "currentLinkCount": 0
+}`
+      );
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      const suggestions = jsonMatch ? JSON.parse(jsonMatch[0]) : { suggestions: [] };
+
+      res.json({
+        success: true,
+        internalLinks: {
+          suggestions: suggestions.suggestions || [],
+          recommended: 3,
+          availablePages: internalPages
+        }
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] Internal linking error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Competitive Content Analysis
+  app.post("/api/blog-factory/competitive-analysis", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { keyword, location = "United States" } = req.body;
+      
+      if (!keyword) {
+        return res.status(400).json({ error: "Keyword required" });
+      }
+
+      // Get SERP data
+      let serpData;
+      try {
+        serpData = await serpSearch(keyword, location);
+      } catch {
+        serpData = null;
+      }
+
+      if (!serpData) {
+        return res.status(503).json({ error: "SERP research unavailable" });
+      }
+
+      const { response } = await callAI(
+        `You are a competitive content analyst specializing in SEO.`,
+        `Analyze these SERP results for "${keyword}" and create a competitive brief:
+
+Top Competitors:
+${serpData.competitors?.slice(0, 5).map((c: any) => `- ${c.position}. ${c.title}\n  URL: ${c.link}\n  Snippet: ${c.snippet}`).join('\n\n')}
+
+People Also Ask:
+${serpData.peopleAlsoAsk?.slice(0, 5).map((q: any) => `- ${q.question}`).join('\n')}
+
+Analyze and return JSON:
+{
+  "searchIntent": "informational|transactional|navigational|commercial",
+  "contentType": "What type of content ranks (guide/list/comparison/etc)",
+  "avgWordCount": "Estimated word count of ranking content",
+  "topicalGaps": ["Topics competitors miss"],
+  "commonStructure": ["H2 sections most competitors use"],
+  "differentiators": ["How to stand out"],
+  "recommendedOutline": [
+    {"h2": "Section Title", "points": ["Point 1", "Point 2"]}
+  ],
+  "winningAngle": "The unique angle to outrank competitors"
+}`
+      );
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      const analysis = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+
+      res.json({
+        success: true,
+        competitive: {
+          keyword,
+          serpData: {
+            competitors: serpData.competitors?.slice(0, 5),
+            peopleAlsoAsk: serpData.peopleAlsoAsk?.slice(0, 10),
+            relatedSearches: serpData.relatedSearches?.slice(0, 10)
+          },
+          analysis
+        }
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] Competitive analysis error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // One-Click Perfect All - Ultimate optimization combining SEO, AEO, GEO, E-E-A-T
+  app.post("/api/blog-factory/perfect-all", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { content, title, metaTitle, metaDescription, focusKeyphrase, authorName } = req.body;
+      
+      if (!content || !title) {
+        return res.status(400).json({ error: "Content and title required" });
+      }
+
+      const keyphrase = focusKeyphrase || title.toLowerCase().split(' ').slice(0, 3).join(' ');
+
+      const { response, provider } = await callAI(
+        `You are the ultimate content optimization engine combining SEO, AEO, GEO, and E-E-A-T best practices for 2025.`,
+        `PERFECT THIS CONTENT for maximum search visibility:
+
+Title: ${title}
+Keyphrase: ${keyphrase}
+Author: ${authorName || 'Larry Larsen'}
+Content: ${content}
+
+Apply ALL optimization strategies:
+
+1. SEO (Search Engine Optimization):
+- Perfect title (50-60 chars, keyphrase first)
+- Optimal meta description (150-160 chars with CTA)
+- 1.5% keyword density
+- H1→H2→H3 hierarchy
+- 3+ internal links to /cleanbi-explorer, /marketplace, /calculators-suite
+
+2. AEO (Answer Engine Optimization):
+- Answer-first format (direct answer in first 2 sentences)
+- FAQ section with schema-ready Q&As
+- Short paragraphs (3-4 lines max)
+- Bullet points for key takeaways
+- Voice search optimization
+
+3. GEO (Generative Engine Optimization):
+- Citations every 150-200 words
+- Expert quotes (from Larry Larsen)
+- TL;DR summary at top
+- Fact-dense content for AI extraction
+- Semantic HTML5 structure
+
+4. E-E-A-T Signals:
+- Experience: Personal insights, case studies
+- Expertise: Industry terminology, technical accuracy
+- Authoritativeness: Citations, credentials mention
+- Trustworthiness: Factual claims, transparent advice
+
+Return JSON:
+{
+  "optimizedContent": "Full HTML with all optimizations",
+  "metaTitle": "SEO Title",
+  "metaDescription": "SEO Description",
+  "slug": "url-slug",
+  "featuredImageAlt": "Alt text with keyphrase",
+  "faqSchema": [{"question": "Q", "answer": "A"}],
+  "tldrSummary": "2-3 sentence summary",
+  "keyTakeaways": ["Takeaway 1"],
+  "citations": [{"source": "Source", "stat": "Stat"}],
+  "internalLinks": [{"url": "/path", "anchor": "text"}],
+  "scores": {"seo": 100, "aeo": 100, "geo": 100, "eeat": 100},
+  "appliedFixes": ["Fix 1", "Fix 2"]
+}`
+      );
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Failed to parse optimization response");
+      }
+
+      const optimized = JSON.parse(jsonMatch[0]);
+
+      res.json({
+        success: true,
+        provider,
+        optimized: {
+          content: optimized.optimizedContent,
+          metaTitle: optimized.metaTitle || metaTitle,
+          metaDescription: optimized.metaDescription || metaDescription,
+          slug: optimized.slug,
+          featuredImageAlt: optimized.featuredImageAlt,
+          focusKeyphrase: keyphrase
+        },
+        aeo: {
+          faqSchema: optimized.faqSchema || [],
+          keyTakeaways: optimized.keyTakeaways || []
+        },
+        geo: {
+          tldr: optimized.tldrSummary,
+          citations: optimized.citations || []
+        },
+        scores: optimized.scores || { seo: 100, aeo: 95, geo: 95, eeat: 90 },
+        overallScore: Math.round(
+          ((optimized.scores?.seo || 100) + (optimized.scores?.aeo || 95) + 
+           (optimized.scores?.geo || 95) + (optimized.scores?.eeat || 90)) / 4
+        ),
+        appliedFixes: optimized.appliedFixes || []
+      });
+    } catch (error: any) {
+      console.error("[BLOG-FACTORY] Perfect All error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   console.log("[BLOG-FACTORY] Routes registered successfully");
+  console.log("[BLOG-FACTORY] ✅ Advanced SEO/AEO/GEO optimization suite active");
 }
