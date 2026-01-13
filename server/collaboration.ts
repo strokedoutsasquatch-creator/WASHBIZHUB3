@@ -368,3 +368,72 @@ function getDocumentPresence(documentId: string): Array<{ userId: string; userNa
 export function getActiveCollaborators(documentId: string): number {
   return documentClients.get(documentId)?.size || 0;
 }
+
+const laundrySubscribers: Map<string, Set<WebSocket>> = new Map();
+
+export function subscribeLaundryLocation(ws: WebSocket, locationId: string) {
+  if (!laundrySubscribers.has(locationId)) {
+    laundrySubscribers.set(locationId, new Set());
+  }
+  laundrySubscribers.get(locationId)!.add(ws);
+  console.log(`[Laundry WS] Client subscribed to location ${locationId}`);
+}
+
+export function unsubscribeLaundryLocation(ws: WebSocket, locationId: string) {
+  laundrySubscribers.get(locationId)?.delete(ws);
+}
+
+export function broadcastMachineUpdate(locationId: string, update: {
+  type: 'status_change' | 'alert' | 'telemetry' | 'maintenance';
+  machineId: string;
+  data: any;
+}) {
+  const subscribers = laundrySubscribers.get(locationId);
+  if (!subscribers || subscribers.size === 0) return;
+
+  const message = JSON.stringify({
+    channel: 'laundry',
+    locationId,
+    ...update,
+    timestamp: new Date().toISOString(),
+  });
+
+  subscribers.forEach(ws => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(message);
+    }
+  });
+}
+
+export function broadcastLocationAlert(locationId: string, alert: {
+  severity: 'info' | 'warning' | 'critical';
+  title: string;
+  message: string;
+  machineId?: string;
+}) {
+  const subscribers = laundrySubscribers.get(locationId);
+  if (!subscribers || subscribers.size === 0) return;
+
+  const message = JSON.stringify({
+    channel: 'laundry_alert',
+    locationId,
+    ...alert,
+    id: `alert_${Date.now()}`,
+    timestamp: new Date().toISOString(),
+  });
+
+  subscribers.forEach(ws => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(message);
+    }
+  });
+}
+
+export function cleanupLaundrySubscriber(ws: WebSocket) {
+  laundrySubscribers.forEach((subscribers, locationId) => {
+    if (subscribers.has(ws)) {
+      subscribers.delete(ws);
+      console.log(`[Laundry WS] Client disconnected from location ${locationId}`);
+    }
+  });
+}

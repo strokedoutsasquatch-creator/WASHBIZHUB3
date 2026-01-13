@@ -10,6 +10,7 @@ import {
   useLaundryAnalytics, 
   useLaundryMarketing,
   useCrossModuleInsights,
+  useLaundryWebSocket,
 } from "@/contexts/LaundryContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -82,6 +83,10 @@ function CommandCenterContent() {
   const { data: analyticsData, isLoading: isLoadingAnalytics } = useLaundryAnalytics();
   const { data: marketingData, isLoading: isLoadingMarketing } = useLaundryMarketing();
   const { data: crossModuleData, isLoading: isLoadingCrossModule } = useCrossModuleInsights();
+  
+  const { isConnected: wsConnected, lastUpdate: wsLastUpdate } = useLaundryWebSocket((update) => {
+    console.log('[Command Center] WebSocket update:', update);
+  });
 
   const selectedLocationId = selectedLocation?.id || "";
   const setSelectedLocationId = (id: string) => {
@@ -187,6 +192,20 @@ function CommandCenterContent() {
                   ))}
                 </SelectContent>
               </Select>
+              
+              <div className="flex items-center gap-1">
+                {wsConnected ? (
+                  <Badge variant="outline" className="text-xs gap-1 text-green-600 border-green-600/30 bg-green-600/10" data-testid="badge-ws-connected">
+                    <Wifi className="w-3 h-3" />
+                    Live
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-xs gap-1 text-muted-foreground" data-testid="badge-ws-disconnected">
+                    <WifiOff className="w-3 h-3" />
+                    Offline
+                  </Badge>
+                )}
+              </div>
               
               <Button variant="outline" size="icon" onClick={triggerRefresh} data-testid="button-refresh">
                 <RefreshCw className={`w-4 h-4 ${isLoadingKPIs ? 'animate-spin' : ''}`} />

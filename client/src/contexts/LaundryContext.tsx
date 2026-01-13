@@ -372,3 +372,102 @@ export function useCrossModuleInsights() {
 
   return insightsQuery;
 }
+
+export interface MachineWebSocketUpdate {
+  channel: 'laundry' | 'laundry_alert';
+  locationId: string;
+  type?: 'status_change' | 'alert' | 'telemetry' | 'maintenance';
+  machineId?: string;
+  data?: any;
+  severity?: 'info' | 'warning' | 'critical';
+  title?: string;
+  message?: string;
+  id?: string;
+  timestamp: string;
+}
+
+export function useLaundryWebSocket(onUpdate?: (update: MachineWebSocketUpdate) => void) {
+  const { selectedLocation, triggerRefresh } = useLaundryContext();
+  const queryClient = useQueryClient();
+  const [isConnected, setIsConnected] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState<MachineWebSocketUpdate | null>(null);
+
+  useEffect(() => {
+    if (!selectedLocation) return;
+
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    
+    let ws: WebSocket | null = null;
+    let reconnectTimer: NodeJS.Timeout | null = null;
+    let pingTimer: NodeJS.Timeout | null = null;
+
+    const connect = () => {
+      try {
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          console.log('[Laundry WS] Connected');
+          setIsConnected(true);
+          
+          ws?.send(JSON.stringify({
+            type: 'subscribe_laundry',
+            locationId: selectedLocation.id,
+          }));
+
+          pingTimer = setInterval(() => {
+            if (ws?.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'ping' }));
+            }
+          }, 30000);
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data) as MachineWebSocketUpdate;
+            
+            if (data.channel === 'laundry' || data.channel === 'laundry_alert') {
+              setLastUpdate(data);
+              onUpdate?.(data);
+
+              if (data.type === 'status_change') {
+                queryClient.invalidateQueries({ queryKey: ['/api/laundry/machines'] });
+              } else if (data.type === 'alert' || data.channel === 'laundry_alert') {
+                queryClient.invalidateQueries({ queryKey: ['/api/laundry/dashboard'] });
+              } else if (data.type === 'maintenance') {
+                queryClient.invalidateQueries({ queryKey: ['/api/laundry/maintenance'] });
+              }
+            }
+          } catch (e) {
+          }
+        };
+
+        ws.onclose = () => {
+          console.log('[Laundry WS] Disconnected');
+          setIsConnected(false);
+          if (pingTimer) clearInterval(pingTimer);
+          
+          reconnectTimer = setTimeout(connect, 5000);
+        };
+
+        ws.onerror = (error) => {
+          console.error('[Laundry WS] Error:', error);
+        };
+      } catch (e) {
+        console.error('[Laundry WS] Connection failed:', e);
+      }
+    };
+
+    connect();
+
+    return () => {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (pingTimer) clearInterval(pingTimer);
+      if (ws) {
+        ws.close();
+      }
+    };
+  }, [selectedLocation?.id, onUpdate, queryClient]);
+
+  return { isConnected, lastUpdate };
+}
