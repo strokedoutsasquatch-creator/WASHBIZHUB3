@@ -557,7 +557,7 @@ export default function FundingWizard() {
             <GlowOrb size="lg" color="gold" />
           </div>
           <div className="absolute bottom-10 left-10 opacity-10 pointer-events-none">
-            <GlowOrb size="md" color="green" />
+            <GlowOrb size="md" color="cyan" />
           </div>
           
           <div className="max-w-4xl mx-auto px-4 relative z-10">
@@ -596,7 +596,7 @@ export default function FundingWizard() {
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-3">
-                          <ProgressRing value={partner.matchScore} size={56} strokeWidth={4} color="#22C55E" />
+                          <ProgressRing value={partner.matchScore} size="md" color="cyan" />
                           <Button className="bg-[#C8A661] text-[#0A1628]" asChild>
                             <Link href={partner.link} data-testid={`button-partner-${partner.name.toLowerCase().replace(/\s+/g, '-')}`}>
                               Apply Now
@@ -624,7 +624,7 @@ export default function FundingWizard() {
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-3">
-                          <ProgressRing value={partner.matchScore} size={48} strokeWidth={3} color="#06B6D4" />
+                          <ProgressRing value={partner.matchScore} size="sm" color="cyan" />
                           <Button variant="outline" className="border-cyan-500/30 text-cyan-400" asChild>
                             <Link href={partner.link} data-testid={`button-partner-${partner.name.toLowerCase().replace(/\s+/g, '-')}`}>
                               Apply Now
@@ -640,7 +640,7 @@ export default function FundingWizard() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-4 mb-8">
-              <FuturisticCard glowColor="green">
+              <FuturisticCard glowColor="cyan">
                 <div className="p-4 text-center">
                   <div className="text-2xl font-bold text-green-400"><AnimatedCounter value={87} duration={1000} />%</div>
                   <div className="text-sm text-gray-500">Avg approval rate</div>
