@@ -338,7 +338,7 @@ Then came me - the third generation. I learned to lift machines before I learned
 
 ### The Stroke That Changed Everything
 
-That legacy didn't end when a stroke almost took me out at 35.
+That legacy didn't end when a stroke almost took me out at 36.
 
 One day I'm running service calls. The next day I'm in a hospital bed wondering if I'll ever walk again.
 
@@ -1242,7 +1242,7 @@ The softmount vs. hardmount debate has divided the industry for decades. Here's 
 
 ### Larry's Recommendation
 
-> "In 2025, softmount makes sense for most new installations. The energy savings and customer preference for faster cycles outweigh the slightly shorter lifespan. But if you're buying an existing store with well-maintained hardmount machines, there's no reason to rip them out." - Larry Larsen
+> "In 2026, softmount makes sense for most new installations. The energy savings and customer preference for faster cycles outweigh the slightly shorter lifespan. But if you're buying an existing store with well-maintained hardmount machines, there's no reason to rip them out." - Larry Larsen
 
 **When to Choose Hardmount:**
 - Buying existing store with hardmount in good condition
@@ -3881,6 +3881,7 @@ Larry specializes in:
 **Connect with Larry:**
 - Website: Laundromat123.com
 - Through WashBizHub.com
+- Email: larry@washbizhub.com
 
 ---
 
