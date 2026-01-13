@@ -79,6 +79,7 @@ The frontend is built with Vite, TanStack Query, and PWA support. The backend us
 - **Service Guy AI:** A protected diagnostic field tool for laundromat equipment repair with tiered subscriptions, voice input, photo diagnosis via Gemini Vision AI, job tracking, and invoicing.
 - **Distributor Command Center:** Enterprise AI hub for equipment distributors with Fleet Health Dashboard, Parts Intelligence, AI Receptionist Console, and Technician Dispatch.
 - **Unified Operator Dashboard:** Command center for laundromat operations with KPI cards, revenue charts, machine status, and activity feed.
+- **Laundromat Command Center:** Unified workspace integrating all WashBizHub tools (POS, Service Guy AI, IoT Dashboard, Blog Factory, Design Studio, CLEANBI, Dynamic Pricing) with shared LaundryContext for synchronized location/machine selection across all widgets. Five tabs: Overview, Operations, Maintenance, Marketing, Analytics.
 - **Machine Booking System:** Time-slot reservation system with customer booking, real-time availability, and Stripe payment.
 - **QR Code Generator:** Reusable component for loyalty cards, coupons, and custom text with WashBizHub branding.
 - **POS Suite:** Complete point-of-sale system with transaction register, WDF pricing calculator, and shift management.

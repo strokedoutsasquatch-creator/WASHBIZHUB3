@@ -456,6 +456,7 @@ const DistributorCommandCenter = lazy(() => import("@/pages/distributor-command-
 const ServiceAIEnterpriseDemo = lazy(() => import("@/pages/service-ai-enterprise-demo"));
 const ServiceGuyAdmin = lazy(() => import("@/pages/service-guy-admin"));
 const ServiceGuyDemo = lazy(() => import("@/pages/service-guy-demo"));
+const LaundromatCommandCenter = lazy(() => import("@/pages/laundromat-command-center"));
 
 // Funding Pages
 const FundingMatcher = lazy(() => import("@/pages/funding-matcher"));
@@ -2328,6 +2329,11 @@ function Router() {
       <Route path="/command-center">
         <Suspense fallback={<FullPageLoadingFallback />}>
           <CommandCenter />
+        </Suspense>
+      </Route>
+      <Route path="/laundromat-command-center">
+        <Suspense fallback={<FullPageLoadingFallback />}>
+          <LaundromatCommandCenter />
         </Suspense>
       </Route>
 
