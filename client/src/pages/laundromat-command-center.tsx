@@ -2,8 +2,16 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
-import { LaundryProvider, useLaundryContext } from "@/contexts/LaundryContext";
+import { 
+  LaundryProvider, 
+  useLaundryContext, 
+  useLaundryOperations, 
+  useLaundryMaintenance, 
+  useLaundryAnalytics, 
+  useLaundryMarketing 
+} from "@/contexts/LaundryContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -55,10 +63,23 @@ function CommandCenterContent() {
   const { 
     selectedLocation, 
     setSelectedLocation, 
-    locations, 
+    locations,
+    isLoadingLocations,
+    machines,
+    machineStats,
+    isLoadingMachines,
+    kpis,
+    isLoadingKPIs,
+    alerts,
     selectedMachine, 
-    setSelectedMachine 
+    setSelectedMachine,
+    triggerRefresh,
   } = useLaundryContext();
+
+  const { data: operationsData, isLoading: isLoadingOperations } = useLaundryOperations();
+  const { data: maintenanceData, isLoading: isLoadingMaintenance } = useLaundryMaintenance();
+  const { data: analyticsData, isLoading: isLoadingAnalytics } = useLaundryAnalytics();
+  const { data: marketingData, isLoading: isLoadingMarketing } = useLaundryMarketing();
 
   const selectedLocationId = selectedLocation?.id || "";
   const setSelectedLocationId = (id: string) => {
@@ -66,15 +87,12 @@ function CommandCenterContent() {
     if (loc) setSelectedLocation(loc);
   };
 
-  const selectedLocationData = selectedLocation;
-
-  const kpiData = {
-    revenue: { today: 847.50, week: 5842.00, month: 24680.00, trend: 12.4 },
-    transactions: { today: 142, week: 892, month: 3841 },
-    machines: { total: 24, running: 18, available: 4, maintenance: 2, offline: 0 },
-    customers: { active: 342, new: 28, returning: 89 },
-    utilitySpend: { electric: 1240, water: 680, gas: 420, total: 2340, trend: -8.2 },
-    competition: { nearby: 5, avgRating: 4.2, yourRating: 4.7, threatLevel: "medium" },
+  const kpiData = kpis || {
+    revenue: { today: 0, week: 0, month: 0, trend: 0, vsLastMonth: 0 },
+    transactions: { today: 0, week: 0, month: 0, avgTicket: 0 },
+    customers: { active: 0, new: 0, returning: 0, retentionRate: 0 },
+    utilitySpend: { electric: 0, water: 0, gas: 0, total: 0, trend: 0 },
+    efficiency: { machineUtilization: 0, avgCycleTime: 0, peakHours: "", downtime: 0 },
   };
 
   const revenueData = [
@@ -95,15 +113,16 @@ function CommandCenterContent() {
   ];
 
   const machineStatus = [
-    { status: "Running", count: 18, color: COLORS.green },
-    { status: "Available", count: 4, color: COLORS.blue },
-    { status: "Maintenance", count: 2, color: COLORS.orange },
-    { status: "Offline", count: 0, color: COLORS.red },
+    { status: "Running", count: machineStats.running, color: COLORS.green },
+    { status: "Available", count: machineStats.available, color: COLORS.blue },
+    { status: "Maintenance", count: machineStats.maintenance, color: COLORS.orange },
+    { status: "Offline", count: machineStats.offline, color: COLORS.red },
   ];
 
-  const recentAlerts = [
-    { id: 1, type: "maintenance", machine: "Washer #7", message: "Belt wear detected - schedule replacement", severity: "warning", time: "2h ago" },
-    { id: 2, type: "competitor", message: "New laundromat opened 0.8mi away", severity: "info", time: "5h ago" },
+  const displayAlerts = alerts.length > 0 ? alerts : [
+    { id: "1", type: "maintenance", message: "System operational", severity: "success", time: "Now" },
+    { id: "2", type: "maintenance", message: "Belt wear detected - Washer #7", severity: "warning", time: "2h ago" },
+    { id: "3", type: "competitor", message: "New laundromat opened 0.8mi away", severity: "info", time: "5h ago" },
     { id: 3, type: "utility", message: "Water usage 15% above baseline", severity: "warning", time: "1d ago" },
     { id: 4, type: "revenue", message: "Weekend revenue up 18% vs last month", severity: "success", time: "2d ago" },
   ];
@@ -167,8 +186,8 @@ function CommandCenterContent() {
                 </SelectContent>
               </Select>
               
-              <Button variant="outline" size="icon" data-testid="button-refresh">
-                <RefreshCw className="w-4 h-4" />
+              <Button variant="outline" size="icon" onClick={triggerRefresh} data-testid="button-refresh">
+                <RefreshCw className={`w-4 h-4 ${isLoadingKPIs ? 'animate-spin' : ''}`} />
               </Button>
               
               <Button variant="outline" size="icon" className="relative" data-testid="button-alerts">
@@ -331,7 +350,7 @@ function CommandCenterContent() {
                 <CardContent>
                   <ScrollArea className="h-[250px] pr-4">
                     <div className="space-y-3">
-                      {recentAlerts.map(alert => (
+                      {displayAlerts.map((alert: any) => (
                         <div 
                           key={alert.id} 
                           className="flex items-start gap-3 p-2 rounded-lg bg-muted/50 hover-elevate"

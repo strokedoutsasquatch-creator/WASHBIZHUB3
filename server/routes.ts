@@ -32,6 +32,7 @@ import bookingRoutes from "./booking-routes";
 import singleAnalysisRoutes from "./single-analysis-routes";
 import userDashboardRoutes from "./user-dashboard-routes";
 import operatorDashboardRoutes from "./operator-dashboard-routes";
+import { laundryCommandCenterRouter } from "./laundry-command-center";
 import aiToolsRoutes from "./routes/ai-tools";
 import savedAnalysesRoutes from "./routes/saved-analyses";
 import googleExportRoutes from "./routes/google-export";
@@ -735,6 +736,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/profile", profileRoutes);
   app.use("/api/user-dashboard", userDashboardRoutes);
   app.use("/api/operator", operatorDashboardRoutes);
+  app.use("/api/laundry", laundryCommandCenterRouter);
   console.log("✅ Operator Dashboard routes registered");
   
   // Machine Booking System
