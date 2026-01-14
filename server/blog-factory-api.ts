@@ -6,6 +6,88 @@ import { isAdmin } from "./replitAuth";
 import crypto from "crypto";
 import Stripe from "stripe";
 
+// ========================================
+// READABILITY ANALYSIS UTILITIES
+// ========================================
+
+function countSyllables(word: string): number {
+  word = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (word.length <= 3) return 1;
+  
+  word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+  word = word.replace(/^y/, '');
+  
+  const matches = word.match(/[aeiouy]{1,2}/g);
+  return matches ? matches.length : 1;
+}
+
+function calculateFleschScore(text: string): number {
+  // Strip HTML tags
+  const cleanText = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  
+  // Count sentences (split on . ! ?)
+  const sentences = cleanText.split(/[.!?]+/).filter(s => s.trim().length > 0);
+  const sentenceCount = Math.max(1, sentences.length);
+  
+  // Count words
+  const words = cleanText.split(/\s+/).filter(w => w.length > 0);
+  const wordCount = Math.max(1, words.length);
+  
+  // Count syllables
+  const syllableCount = words.reduce((sum, word) => sum + countSyllables(word), 0);
+  
+  // Flesch Reading Ease = 206.835 - 1.015(words/sentences) - 84.6(syllables/words)
+  const asl = wordCount / sentenceCount; // Average Sentence Length
+  const asw = syllableCount / wordCount; // Average Syllables per Word
+  
+  const score = 206.835 - (1.015 * asl) - (84.6 * asw);
+  
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function countInternalLinks(html: string, linkCatalog: string[]): { 
+  count: number; 
+  found: string[]; 
+  catalogMatches: { url: string; anchor: string }[];
+  catalogMatchCount: number;
+} {
+  const found: string[] = [];
+  const catalogMatches: { url: string; anchor: string }[] = [];
+  const seenUrls = new Set<string>();
+  
+  // Find all <a> tags with href and capture anchor text
+  const linkRegex = /<a\s+[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi;
+  let match;
+  
+  while ((match = linkRegex.exec(html)) !== null) {
+    const href = match[1];
+    const anchorText = match[2].replace(/<[^>]*>/g, '').trim(); // Strip inner HTML tags
+    
+    // Check if it's an internal link (starts with / and not //)
+    if (href.startsWith('/') && !href.startsWith('//')) {
+      found.push(href);
+      
+      // Check if it matches a catalog URL (case-insensitive, ignore trailing slashes)
+      const normalizedHref = href.toLowerCase().replace(/\/$/, '');
+      const catalogMatch = linkCatalog.find(url => 
+        normalizedHref === url.toLowerCase().replace(/\/$/, '')
+      );
+      
+      if (catalogMatch && !seenUrls.has(normalizedHref)) {
+        seenUrls.add(normalizedHref);
+        catalogMatches.push({ url: catalogMatch, anchor: anchorText || 'Link' });
+      }
+    }
+  }
+  
+  return { 
+    count: found.length, 
+    found, 
+    catalogMatches,
+    catalogMatchCount: catalogMatches.length 
+  };
+}
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", { apiVersion: "2025-05-28.basil" as any });
 
 // ========================================
@@ -1718,6 +1800,7 @@ Analyze and return JSON:
   });
 
   // One-Click Perfect All - Ultimate optimization combining SEO, AEO, GEO, E-E-A-T
+  // WITH ENFORCED QUALITY THRESHOLDS AND RETRY LOGIC
   app.post("/api/blog-factory/perfect-all", isAdmin, async (req: Request, res: Response) => {
     try {
       const { content, title, metaTitle, metaDescription, focusKeyphrase, authorName } = req.body;
@@ -1727,72 +1810,243 @@ Analyze and return JSON:
       }
 
       const keyphrase = focusKeyphrase || title.toLowerCase().split(' ').slice(0, 3).join(' ');
+      
+      // Count original word count to ensure we don't shrink content
+      const originalWordCount = content.replace(/<[^>]*>/g, ' ').split(/\s+/).filter((w: string) => w.length > 0).length;
+      const targetWordCount = Math.max(1500, originalWordCount);
+      
+      // Quality thresholds
+      const MIN_WORD_RATIO = 0.7; // Must retain at least 70% of original words
+      const MIN_FLESCH_SCORE = 30; // Minimum readable score
+      const MIN_INTERNAL_LINKS = 5; // Minimum 5 distinct catalog URLs
+      const MIN_META_DESC_LENGTH = 140; // Minimum meta description length
+      const MAX_RETRIES = 2; // Try up to 2 times with different providers
+      
+      // Comprehensive internal link catalog for the laundromat industry
+      const internalLinkCatalog = [
+        { url: "/cleanbi-explorer", anchor: "CLEANBI Property Analysis", context: "location/property intelligence" },
+        { url: "/marketplace", anchor: "Laundromat Marketplace", context: "buying/listings" },
+        { url: "/calculators-suite", anchor: "Business Calculators", context: "ROI/valuation calculations" },
+        { url: "/what-if-engine", anchor: "What-If Analysis Engine", context: "financial projections" },
+        { url: "/funding-wizard", anchor: "Funding Marketplace", context: "financing/loans" },
+        { url: "/forensic-investor-academy", anchor: "Forensic Investor Academy", context: "due diligence training" },
+        { url: "/valuation-tool", anchor: "Business Valuation Tool", context: "valuing a laundromat" },
+        { url: "/products", anchor: "AI Consultation Council", context: "expert analysis" },
+        { url: "/pos-command-center", anchor: "POS Command Center", context: "operations/transactions" },
+        { url: "/service-guy-ai", anchor: "Service Guy AI", context: "equipment repair/diagnostics" },
+        { url: "/operator-dashboard", anchor: "Operator Dashboard", context: "managing laundromats" },
+        { url: "/equipment-hub", anchor: "Equipment Hub", context: "commercial equipment" },
+        { url: "/sell-my-laundromat", anchor: "Sell Your Laundromat", context: "selling process" },
+        { url: "/brokers", anchor: "Broker Directory", context: "finding a broker" }
+      ];
 
-      const { response, provider } = await callAI(
-        `You are the ultimate content optimization engine combining SEO, AEO, GEO, and E-E-A-T best practices for 2025.`,
-        `PERFECT THIS CONTENT for maximum search visibility:
+      // Build the optimization prompt
+      const buildPrompt = (isRetry: boolean = false) => `ENHANCE AND OPTIMIZE this content while PRESERVING and EXPANDING its substance.
+${isRetry ? '\n⚠️ PREVIOUS ATTEMPT FAILED QUALITY CHECKS. You MUST meet ALL requirements this time.\n' : ''}
+=== CRITICAL REQUIREMENTS (MUST FOLLOW) ===
+1. WORD COUNT: Output MUST be at least ${targetWordCount} words. EXPAND content, never shrink it.
+2. READABILITY: Target Flesch Reading Ease score of 60-70 (easy to read)
+   - Use simple words, short sentences (under 20 words average)
+   - Active voice, conversational tone
+   - Avoid jargon or explain it when used
+3. INTERNAL LINKS: Insert at least 5 contextual links using these EXACT URLs and anchor text:
+${internalLinkCatalog.map(l => `   - <a href="${l.url}">${l.anchor}</a> (use when discussing: ${l.context})`).join('\n')}
 
+=== CONTENT TO OPTIMIZE ===
 Title: ${title}
-Keyphrase: ${keyphrase}
+Focus Keyphrase: ${keyphrase}
 Author: ${authorName || 'Larry Larsen'}
-Content: ${content}
+Current Word Count: ${originalWordCount}
+Content:
+${content}
 
-Apply ALL optimization strategies:
+=== OPTIMIZATION CHECKLIST ===
+SEO: Title 50-60 chars, Meta 150-160 chars, 1.5% keyword density, H1→H2→H3 hierarchy, 5+ internal links
+AEO: Answer-first format, FAQ section, short paragraphs, bullet points
+GEO: Citations every 150-200 words, expert quotes, TL;DR summary
+E-E-A-T: Experience insights, technical expertise, source citations, transparent advice
 
-1. SEO (Search Engine Optimization):
-- Perfect title (50-60 chars, keyphrase first)
-- Optimal meta description (150-160 chars with CTA)
-- 1.5% keyword density
-- H1→H2→H3 hierarchy
-- 3+ internal links to /cleanbi-explorer, /marketplace, /calculators-suite
+=== READABILITY RULES ===
+- Sentences: 15-20 words average
+- Paragraphs: 3-4 lines max
+- Use transition words (however, therefore, additionally)
+- Subheadings every 300 words
 
-2. AEO (Answer Engine Optimization):
-- Answer-first format (direct answer in first 2 sentences)
-- FAQ section with schema-ready Q&As
-- Short paragraphs (3-4 lines max)
-- Bullet points for key takeaways
-- Voice search optimization
-
-3. GEO (Generative Engine Optimization):
-- Citations every 150-200 words
-- Expert quotes (from Larry Larsen)
-- TL;DR summary at top
-- Fact-dense content for AI extraction
-- Semantic HTML5 structure
-
-4. E-E-A-T Signals:
-- Experience: Personal insights, case studies
-- Expertise: Industry terminology, technical accuracy
-- Authoritativeness: Citations, credentials mention
-- Trustworthiness: Factual claims, transparent advice
-
-Return JSON:
+Return valid JSON (no markdown):
 {
-  "optimizedContent": "Full HTML with all optimizations",
-  "metaTitle": "SEO Title",
-  "metaDescription": "SEO Description",
+  "optimizedContent": "Full HTML with ${targetWordCount}+ words and 5+ internal <a href> links",
+  "metaTitle": "SEO Title 50-60 chars",
+  "metaDescription": "SEO Description 150-160 chars with CTA",
   "slug": "url-slug",
-  "featuredImageAlt": "Alt text with keyphrase",
+  "featuredImageAlt": "Alt text",
   "faqSchema": [{"question": "Q", "answer": "A"}],
-  "tldrSummary": "2-3 sentence summary",
-  "keyTakeaways": ["Takeaway 1"],
+  "tldrSummary": "2-3 sentences",
+  "keyTakeaways": ["Takeaway"],
   "citations": [{"source": "Source", "stat": "Stat"}],
   "internalLinks": [{"url": "/path", "anchor": "text"}],
-  "scores": {"seo": 100, "aeo": 100, "geo": 100, "eeat": 100},
-  "appliedFixes": ["Fix 1", "Fix 2"]
-}`
-      );
+  "scores": {"seo": 0-100, "aeo": 0-100, "geo": 0-100, "eeat": 0-100},
+  "appliedFixes": ["Fix description"]
+}`;
 
-      const jsonMatch = response.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        throw new Error("Failed to parse optimization response");
+      // Quality validation function - uses CATALOG MATCH COUNT, not just any internal link
+      const validateOutput = (optimized: any) => {
+        const outputContent = optimized.optimizedContent || '';
+        const cleanContent = outputContent.replace(/<[^>]*>/g, ' ');
+        const words = cleanContent.split(/\s+/).filter((w: string) => w.length > 0);
+        const actualWordCount = words.length;
+        const actualFleschScore = calculateFleschScore(outputContent);
+        const linkAnalysis = countInternalLinks(outputContent, internalLinkCatalog.map(l => l.url));
+        const metaDescLength = (optimized.metaDescription || '').length;
+        
+        const issues: string[] = [];
+        let passed = true;
+        
+        // Check word count (must retain at least 70% of original)
+        if (actualWordCount < originalWordCount * MIN_WORD_RATIO) {
+          issues.push(`Content shortened to ${actualWordCount} words (need ${Math.round(originalWordCount * MIN_WORD_RATIO)}+)`);
+          passed = false;
+        }
+        
+        // Check readability
+        if (actualFleschScore < MIN_FLESCH_SCORE) {
+          issues.push(`Readability too low: Flesch ${actualFleschScore} (need ${MIN_FLESCH_SCORE}+)`);
+          passed = false;
+        }
+        
+        // Check internal links - require 5 distinct CATALOG URLs (not just any /path)
+        if (linkAnalysis.catalogMatchCount < MIN_INTERNAL_LINKS) {
+          issues.push(`Only ${linkAnalysis.catalogMatchCount} WashBizHub catalog links (need ${MIN_INTERNAL_LINKS}+). Found: ${linkAnalysis.catalogMatches.map(l => l.url).join(', ') || 'none'}`);
+          passed = false;
+        }
+        
+        // Check meta description length
+        if (metaDescLength < MIN_META_DESC_LENGTH) {
+          issues.push(`Meta description too short: ${metaDescLength} chars (need ${MIN_META_DESC_LENGTH}+)`);
+          passed = false;
+        }
+        
+        return { passed, issues, actualWordCount, actualFleschScore, linkAnalysis, metaDescLength };
+      };
+      
+      // Retry loop - try up to MAX_RETRIES times
+      let bestResult: any = null;
+      let bestProvider = '';
+      let attempts = 0;
+      let allIssues: string[] = [];
+      
+      for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+        attempts++;
+        console.log(`[BLOG-FACTORY] Perfect All attempt ${attempt + 1}/${MAX_RETRIES}`);
+        
+        try {
+          const { response, provider } = await callAI(
+            `You are an elite content optimization engine for the laundromat industry. You MUST follow ALL requirements EXACTLY - word count, readability, and internal links are MANDATORY.`,
+            buildPrompt(attempt > 0)
+          );
+          
+          const jsonMatch = response.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            allIssues.push(`Attempt ${attempt + 1}: Failed to parse JSON response`);
+            continue;
+          }
+          
+          const optimized = JSON.parse(jsonMatch[0]);
+          const validation = validateOutput(optimized);
+          
+          console.log(`[BLOG-FACTORY] Attempt ${attempt + 1} quality: Words=${validation.actualWordCount}, Flesch=${validation.actualFleschScore}, Links=${validation.linkAnalysis.count}`);
+          
+          if (validation.passed) {
+            bestResult = { optimized, validation, provider };
+            bestProvider = provider;
+            console.log(`[BLOG-FACTORY] ✓ Quality thresholds met on attempt ${attempt + 1}`);
+            break;
+          } else {
+            // Keep best attempt so far (highest word count)
+            if (!bestResult || validation.actualWordCount > bestResult.validation.actualWordCount) {
+              bestResult = { optimized, validation, provider };
+              bestProvider = provider;
+            }
+            allIssues.push(...validation.issues.map(i => `Attempt ${attempt + 1}: ${i}`));
+          }
+        } catch (parseError: any) {
+          allIssues.push(`Attempt ${attempt + 1}: ${parseError.message}`);
+        }
       }
-
-      const optimized = JSON.parse(jsonMatch[0]);
-
+      
+      // If no result at all, fail
+      if (!bestResult) {
+        return res.status(422).json({
+          success: false,
+          error: "Perfect All failed: no valid response from any AI provider",
+          issues: allIssues,
+          attempts
+        });
+      }
+      
+      const { optimized, validation } = bestResult;
+      const { actualWordCount, actualFleschScore, linkAnalysis, metaDescLength } = validation;
+      
+      // CRITICAL: If quality thresholds failed after ALL retries, reject with 422
+      if (!validation.passed) {
+        console.log(`[BLOG-FACTORY] ✗ All ${attempts} attempts failed quality thresholds - REJECTING`);
+        return res.status(422).json({
+          success: false,
+          error: "Perfect All failed: content quality thresholds not met after all attempts",
+          issues: allIssues,
+          attempts,
+          qualityMetrics: {
+            actualWordCount,
+            requiredWordCount: Math.round(originalWordCount * MIN_WORD_RATIO),
+            actualFleschScore,
+            requiredFleschScore: MIN_FLESCH_SCORE,
+            catalogLinkCount: linkAnalysis.catalogMatchCount,
+            requiredCatalogLinks: MIN_INTERNAL_LINKS,
+            metaDescLength,
+            requiredMetaDescLength: MIN_META_DESC_LENGTH
+          },
+          tip: "Try reducing content complexity or splitting into smaller sections before optimizing"
+        });
+      }
+      
+      // Build quality issues list for response
+      const qualityIssues: string[] = [];
+      const qualityPassed = validation.passed;
+      
+      if (actualWordCount < originalWordCount * MIN_WORD_RATIO) {
+        qualityIssues.push(`Content was shortened (${actualWordCount} vs ${originalWordCount} original)`);
+      } else if (actualWordCount < targetWordCount * 0.8) {
+        qualityIssues.push(`Content is shorter than target (${actualWordCount} vs ${targetWordCount} target)`);
+      }
+      
+      if (actualFleschScore < MIN_FLESCH_SCORE) {
+        qualityIssues.push(`Readability is low (Flesch: ${actualFleschScore})`);
+      } else if (actualFleschScore < 40) {
+        qualityIssues.push(`Readability could be improved (Flesch: ${actualFleschScore}, target: 60+)`);
+      }
+      
+      // Since validation.passed=true here, these are just informational warnings
+      if (linkAnalysis.catalogMatchCount < 7) {
+        qualityIssues.push(`${linkAnalysis.catalogMatchCount} catalog links (7+ optimal for SEO)`);
+      }
+      
+      if (metaDescLength < 150) {
+        qualityIssues.push(`Meta description: ${metaDescLength} chars (150-160 optimal)`);
+      }
+      
+      // Calculate real scores based on actual metrics (not AI self-report)
+      // Uses catalogMatchCount for link scoring (must be WashBizHub URLs)
+      const realSeoScore = Math.min(100, Math.round(
+        (actualWordCount >= targetWordCount ? 25 : (actualWordCount / targetWordCount) * 25) +
+        (linkAnalysis.catalogMatchCount >= 5 ? 25 : (linkAnalysis.catalogMatchCount / 5) * 25) +
+        (metaDescLength >= 140 ? 25 : (metaDescLength / 140) * 25) +
+        (actualFleschScore >= 60 ? 25 : (actualFleschScore / 60) * 25)
+      ));
+      
       res.json({
         success: true,
-        provider,
+        qualityPassed,
+        attempts,
+        provider: bestProvider,
         optimized: {
           content: optimized.optimizedContent,
           metaTitle: optimized.metaTitle || metaTitle,
@@ -1809,12 +2063,30 @@ Return JSON:
           tldr: optimized.tldrSummary,
           citations: optimized.citations || []
         },
-        scores: optimized.scores || { seo: 100, aeo: 95, geo: 95, eeat: 90 },
-        overallScore: Math.round(
-          ((optimized.scores?.seo || 100) + (optimized.scores?.aeo || 95) + 
-           (optimized.scores?.geo || 95) + (optimized.scores?.eeat || 90)) / 4
-        ),
-        appliedFixes: optimized.appliedFixes || []
+        // Use real calculated scores, not AI self-reported
+        scores: {
+          seo: realSeoScore,
+          aeo: optimized.scores?.aeo || 85,
+          geo: optimized.scores?.geo || 85,
+          eeat: optimized.scores?.eeat || 85
+        },
+        overallScore: Math.round((realSeoScore + (optimized.scores?.aeo || 85) + 
+                                  (optimized.scores?.geo || 85) + (optimized.scores?.eeat || 85)) / 4),
+        appliedFixes: optimized.appliedFixes || [],
+        // Use catalogMatches to preserve anchor text from AI response
+        internalLinks: linkAnalysis.catalogMatches,
+        qualityMetrics: {
+          originalWordCount,
+          targetWordCount,
+          actualWordCount,
+          internalLinkCount: linkAnalysis.catalogMatchCount,
+          catalogLinksFound: linkAnalysis.catalogMatches.map(l => l.url),
+          allInternalLinksFound: linkAnalysis.found,
+          readabilityScore: actualFleschScore,
+          readabilityGrade: actualFleschScore >= 60 ? 'Easy' : actualFleschScore >= 40 ? 'Standard' : 'Difficult',
+          metaDescriptionLength: metaDescLength
+        },
+        qualityIssues
       });
     } catch (error: any) {
       console.error("[BLOG-FACTORY] Perfect All error:", error);

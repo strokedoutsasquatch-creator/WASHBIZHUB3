@@ -964,6 +964,65 @@ export default function BlogFactory() {
                           <p className="text-xs text-muted-foreground">E-E-A-T</p>
                         </div>
                       </div>
+                      
+                      {perfectAllResult.qualityMetrics && (
+                        <div className="p-3 bg-muted/50 rounded-lg space-y-2">
+                          <p className="text-xs font-medium">Quality Metrics (Server-Verified):</p>
+                          <div className="grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                              <span className="text-muted-foreground">Words: </span>
+                              <span className={perfectAllResult.qualityMetrics.actualWordCount >= perfectAllResult.qualityMetrics.targetWordCount * 0.8 ? "text-green-600" : "text-amber-600"}>
+                                {perfectAllResult.qualityMetrics.actualWordCount}/{perfectAllResult.qualityMetrics.targetWordCount}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Internal Links: </span>
+                              <span className={perfectAllResult.qualityMetrics.internalLinkCount >= 3 ? "text-green-600" : "text-amber-600"}>
+                                {perfectAllResult.qualityMetrics.internalLinkCount}/5+
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Readability: </span>
+                              <span className={perfectAllResult.qualityMetrics.readabilityScore >= 40 ? "text-green-600" : "text-amber-600"}>
+                                {perfectAllResult.qualityMetrics.readabilityScore || 0} ({perfectAllResult.qualityMetrics.readabilityGrade || 'N/A'})
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Meta Desc: </span>
+                              <span className={perfectAllResult.qualityMetrics.metaDescriptionLength >= 140 ? "text-green-600" : "text-amber-600"}>
+                                {perfectAllResult.qualityMetrics.metaDescriptionLength || 0}/160
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {perfectAllResult.qualityIssues?.length > 0 && (
+                        <div className="p-2 bg-amber-500/10 rounded border border-amber-500/20">
+                          <p className="text-xs font-medium text-amber-600">Quality Warnings:</p>
+                          <ul className="text-xs text-amber-600/80 mt-1">
+                            {perfectAllResult.qualityIssues.map((issue: string, i: number) => (
+                              <li key={i}>• {issue}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      {perfectAllResult.internalLinks?.length > 0 && (
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium">Internal Links Added:</p>
+                          <ul className="text-xs text-muted-foreground space-y-1">
+                            {perfectAllResult.internalLinks.slice(0, 5).map((link: any, i: number) => (
+                              <li key={i} className="flex items-start gap-1">
+                                <ExternalLink className="h-3 w-3 text-blue-500 mt-0.5 flex-shrink-0" />
+                                <span>{link.anchor}</span>
+                                <span className="text-muted-foreground/50">→ {link.url}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
                       {perfectAllResult.appliedFixes?.length > 0 && (
                         <div className="space-y-1">
                           <p className="text-xs font-medium">Applied Fixes:</p>
@@ -976,6 +1035,22 @@ export default function BlogFactory() {
                             ))}
                           </ul>
                         </div>
+                      )}
+                      
+                      {perfectAllResult.optimized?.content && (
+                        <Button 
+                          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                          onClick={() => {
+                            setSeoContent(perfectAllResult.optimized.content);
+                            if (perfectAllResult.optimized.metaTitle) setSeoMetaTitle(perfectAllResult.optimized.metaTitle);
+                            if (perfectAllResult.optimized.metaDescription) setSeoMetaDescription(perfectAllResult.optimized.metaDescription);
+                            toast({ title: "Content Applied!", description: "Optimized content has been applied to your post." });
+                          }}
+                          data-testid="button-apply-perfect-all"
+                        >
+                          <Check className="h-4 w-4 mr-2" />
+                          Apply Optimized Content
+                        </Button>
                       )}
                     </CardContent>
                   </Card>
