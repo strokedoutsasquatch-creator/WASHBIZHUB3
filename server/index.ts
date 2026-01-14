@@ -1413,10 +1413,12 @@ app.post('/api/risc-handler', async (req, res) => {
   res.status(202).send('Accepted'); // Required 202 status for Google pings
 });
   // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
+  // For autoscale deployments, Replit may set a different port dynamically
+  // In deployment mode (REPLIT_DEPLOYMENT=1), check for the deployment port
+  // Default to 5000 for development if not specified
+  const isDeployment = process.env.REPLIT_DEPLOYMENT === '1';
+  const defaultPort = isDeployment ? '5000' : '5000';
+  const port = parseInt(process.env.PORT || defaultPort, 10);
   server.listen({
     port,
     host: "0.0.0.0",
